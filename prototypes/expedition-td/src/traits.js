@@ -106,9 +106,9 @@ function foeStep(e, dt) {
     const hurt = state.units.filter(u => u.down <= 0 && u.hp < stats(u).maxhp * 0.7 && near(u, e, R.dive_r)).sort((a, b) => a.hp / stats(a).maxhp - b.hp / stats(b).maxhp)[0];
     if (hurt) { e.dived = true; hurtUnit(hurt, R.dive_dmg); popup(e, T.shriek, '#ff8a5a', 'popT', 0); fx({ type: 'beam', x: e.x, y: e.y - ALT, x2: hurt.x, y2: hurt.y - 20, t: 0.3 }); }
   }
-  if (D.circles) {
+  if (D.circles && !((e.circled || 0) > 8)) { // gives up after 8 s, or a downed companion could never rise and the wave never ends
     const u = state.units.find(v => v.down > 0 && !v.pet);
-    if (u) { u.down += dt * R.down_slow; const a = e.anim * 2, tx = u.x + Math.cos(a) * 46, ty = u.y + Math.sin(a) * 24; e.x += (tx - e.x) * Math.min(1, dt * 2); e.y += (ty - e.y) * Math.min(1, dt * 2); popup(e, T.circling, '#d89a8a', 'popT', 2.5); return true; }
+    if (u) { e.circled = (e.circled || 0) + dt; u.down += dt * R.down_slow; const a = e.anim * 2, tx = u.x + Math.cos(a) * 46, ty = u.y + Math.sin(a) * 24; e.x += (tx - e.x) * Math.min(1, dt * 2); e.y += (ty - e.y) * Math.min(1, dt * 2); popup(e, T.circling, '#d89a8a', 'popT', 2.5); return true; }
   }
   if (D.dizzy) for (const u of state.units) if (near(u, e, R.dizzy_r)) u.dizzyT = 0.3;
   if (D.veil) for (const o of state.enemies) if (o !== e && near(o, e, R.veil_r)) o.veilT = 0.2;

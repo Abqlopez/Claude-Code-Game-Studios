@@ -14,6 +14,7 @@ const lookLabel = (k, i) => typeof LOOKS[k][i] === 'string' && LOOKS[k][i][0] !=
 function pickClass(c) { const d = newHero(c, CLASSES[c].weapons[0], draft.name); d.look = draft.look; draft = d; }
 function finishCreate() {
   if (practice) { hero = unlockAll(draft); saveHero(); scene = 'maps'; return; }
+  if (camp) { hero = draft; saveHero(); scene = 'route'; return; }
   hero = draft; newJourney(); J.hero = hero; saveHero(); scene = 'journey'; }
 function drawCreate() {
   buttons = []; clear('#241d14');
@@ -36,8 +37,8 @@ function drawCreate() {
   btn(60, 660, 160, 36, T.back, () => { scene = practice ? 'maps' : 'title'; });
 }
 function openHero(back) { heroBack = back; heroTab = 'stats'; heroNote = ''; page = 0; scene = 'hero'; }
-const wallet = () => J ? J.supplies : 0;
-function pay(n) { if (wallet() < n) { heroNote = T.not_enough_lasting; sfx.deny(); return false; } J.supplies -= n; saveJ(); return true; }
+const wallet = () => camp ? camp.crowns : J ? J.supplies : 0;
+function pay(n) { if (wallet() < n) { heroNote = T.not_enough_lasting; sfx.deny(); return false; } if (camp) { camp.crowns -= n; saveCamp(); } else { J.supplies -= n; saveJ(); } return true; }
 function buyItem(id, price) { if (pay(price)) { hero.owned[id] = true; saveHero(); } }
 function pager(list, per) { const pages = Math.ceil(list.length / per) || 1; page %= pages; if (pages > 1) btn(1060, 660, 160, 36, T.more(page + 1, pages), () => { page++; }); return list.slice(page * per, page * per + per); }
 const cell = i => ({ x: 60 + (i % 3) * 390, y: 150 + Math.floor(i / 3) * 70 });
@@ -78,7 +79,7 @@ function drawStatsTab() {
   const st = baseHeroSheet();
   [T.sheet_weapon(HWEAPONS[hero.weapon].name, TYPE_NAME[HWEAPONS[hero.weapon].type]), T.sheet_dmg(st.dmg.toFixed(1), st.rate.toFixed(2)), T.sheet_range(Math.round(st.range), Math.round(st.maxhp)), T.sheet_echo(ECHOES[echoId()] ? ECHOES[echoId()].name : T.no_echo_short)]
     .forEach((s, i) => text(s, 420, 170 + i * 32, 17, '#9ee7ff', 'left'));
-  btn(420, 330, 300, 44, T.reset_stats(HERO.resetCost * (hero.resets + 1)), () => { const p = resetStats(wallet()); if (p) { J.supplies -= p; saveJ(); } else heroNote = T.not_enough_lasting; }, { off: gold < HERO.resetCost * (hero.resets + 1) });
+  btn(420, 330, 300, 44, T.reset_stats(HERO.resetCost * (hero.resets + 1)), () => { const p = resetStats(wallet()); if (p) { if (camp) { camp.crowns -= p; saveCamp(); } else { J.supplies -= p; saveJ(); } } else heroNote = T.not_enough_lasting; }, { off: gold < HERO.resetCost * (hero.resets + 1) });
 }
 function baseHeroSheet() { // the hero's numbers outside a battle
   const s = state.mcLevel, hb = state.hb; state.mcLevel = 1; state.hb = {};

@@ -40,7 +40,7 @@ const ABIL = {
     : u.c >= 5 ? [['advance', 'E', T.advance], ['hold', 'R', T.hold], ['assault', 'T', T.assault]].map(([order, key, name]) => ({ id: 'order', order, key, name, cd: 'orderCd', on: 'orderT' })) // formation orders share one cooldown
     : u.c >= 4 ? [{ id: 'order', order: 'all', key: 'E', name: T.order, cd: 'orderCd', on: 'orderT' }] : [],
 };
-const ABIL_KEYS = ['E', 'R', 'T', 'Y', 'U', 'I', 'O'];
+const ABIL_KEYS = ['E', 'R', 'T', 'Y', 'J', 'K', 'L'];
 const abils = () => { // every person with a button, in the order they were placed
   const out = [];
   for (const u of state.units) {

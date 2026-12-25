@@ -16,7 +16,7 @@ function drawHUD() {
   if (M.twist === 'tide') extra += T.tide(tidePhase() === 'high' ? 'HIGH' : tidePhase() === 'warn' ? 'rising' : 'low');
   if (M.twist === 'merchants') extra += T.stalls_standing(state.stalls.filter(s => s.hp > 0).length, state.stalls.length);
   text(extra, 690, 24, 16, '#d8c49a', 'left');
-  text(state.speed > 1 ? T.speed_x2_f : T.speed_x1_f, 1260, 24, 16, '#c9b48a', 'right');
+  text(T.speed_n(state.speed), 1205, 20, 15, '#c9b48a', 'right'); text(state.auto ? T.auto_on : T.auto_off, 1205, 39, 13, state.auto ? '#9ee7ff' : '#8a7a62', 'right');
   let m = '';
   if (state.msgT > 0) m = state.msg;
   else if (!heroUnit()) m = T.place_your_hero_move_the;

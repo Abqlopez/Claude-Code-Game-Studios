@@ -72,7 +72,7 @@ function drawWorld() {
     ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(mouse.x, mouse.y, st.range, st.range * PERSP, 0, 0, 7); ctx.fill(); ctx.stroke();
     if (!prob) for (const b of bondsAt(state.placing, mouse.x, mouse.y, null)) bondLine({ x: mouse.x, y: mouse.y }, b.partner, b.name);
   }
-  drawCrewGround(); drawRuin();
+  drawCrewGround(); drawRuin(); drawTwist();
   const items = [];
   for (const p of PROPS) items.push({ y: p.y, draw: () => drawProp(p) });
   for (const b of M.buildings) items.push({ y: b.y, draw: () => drawBuilding(b) });

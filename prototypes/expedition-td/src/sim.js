@@ -424,11 +424,11 @@ function simStep(dt) {
   for (const z of state.zones) z.t -= dt;
   state.zones = state.zones.filter(z => z.t > 0);
   if (state.phase === 'wave') simWave(dt);
-  tickRuin(dt); companyTick(dt);
+  tickRuin(dt); companyTick(dt); tickTwist(dt);
   simUnits(dt); tickWalls(dt); SRC = null; simEnemies(dt); simShots(dt); SRC = null;
   for (const f of state.fx) f.t -= dt;
   state.fx = state.fx.filter(f => f.t > 0);
   if (state.gate <= 0) {
-    state.gate = 0; state.gained = T.the_gate_has_fallen; companyEnd(false); scene = 'over'; sfx.lose(); events.push({ type: 'lose' });
+    state.gate = 0; state.gained = T.the_gate_has_fallen; companyEnd(false); clearBattle(); scene = 'over'; sfx.lose(); events.push({ type: 'lose' });
   }
 }

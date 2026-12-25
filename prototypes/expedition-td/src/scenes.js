@@ -80,6 +80,15 @@ const scenes = {
     draw: drawNote,
   },
   create: { update() { clickButtons(); if (pressed('Escape')) scene = 'title'; }, draw() { drawCreate(); } },
+  story: { update() { storyStep(); }, draw() { drawStory(); } },
+  bear: { update() { clickButtons(); }, draw() { drawBear(); } },
+  route: { update() { clickButtons(); if (pressed('Escape')) leaveCamp(); }, draw() { drawRoute(); } },
+  campfire: { update() { clickButtons(); if (pressed('Escape')) scene = 'route'; }, draw() { drawCampfire(); } },
+  campsquad: { update() { clickButtons(); if (pressed('Escape')) scene = 'campfire'; }, draw() { drawCampSquad(); } },
+  trader: { update() { clickButtons(); if (pressed('Escape')) scene = 'campfire'; }, draw() { drawTrader(); } },
+  journal: { update() { clickButtons(); if (pressed('Escape')) scene = 'campfire'; }, draw() { drawJournal(); } },
+  cordelia: { update() { if (clicks.length || pressed('Escape') || pressed('Enter') || pressed('Space')) { clicks.length = 0; scene = 'campfire'; } }, draw() { drawCordelia(); } },
+  atlas: { update() { clickButtons(); if (pressed('Escape')) scene = 'maps'; }, draw() { drawAtlas(); } },
   company: { update() { clickButtons(); if (pressed('Escape')) scene = 'squad'; }, draw() { drawCompany(); } },
   squad: { update() { clickButtons(); if (pressed('Escape') || pressed('KeyQ')) scene = 'maps'; }, draw() { drawSquadScreen(); } },
   hero: { update() { clickButtons(); if (pressed('Enter') || pressed('Escape') || pressed('KeyH')) scene = heroBack; }, draw() { drawHero(); } },
@@ -94,7 +103,7 @@ const scenes = {
       if (pressed('KeyL')) testSquad = (testSquad + 1) % 7;
       ['Digit1', 'Digit2', 'Digit3'].forEach((c, i) => { if (pressed(c)) startMap(i); });
       if (scene === 'maps' && (pressed('Enter') || pressed('Space'))) startMap(mapSel);
-      while (scene === 'maps' && clicks.length) { const c = clicks.shift(); for (let i = 0; i < 3; i++) if (inR(cardRect(i), c.x, c.y)) { if (testSquad === SQUAD) testSquad = 0; startMap(i); } if (inR(MAP_SQUAD, c.x, c.y)) openSquad(); mapClick(c); }
+      while (scene === 'maps' && clicks.length) { const c = clicks.shift(); for (let i = 0; i < 3; i++) if (inR(cardRect(i), c.x, c.y)) { if (testSquad === SQUAD) testSquad = 0; startMap(i); } if (inR(MAP_SQUAD, c.x, c.y)) openSquad(); if (inR(MAP_ATLAS, c.x, c.y)) openAtlas(); mapClick(c); }
       if (pressed('KeyN')) openCreate();
       if (pressed('KeyQ')) openSquad();
       if (pressed('KeyH')) openHero('maps');
@@ -114,7 +123,9 @@ const scenes = {
     update(dt) {
       if (pressed('KeyP') || (pressed('Escape') && !state.placing)) { scene = 'pause'; clicks.length = 0; return; }
       if (pressed('Escape')) state.placing = null;
-      if (pressed('KeyF')) state.speed = state.speed > 1 ? 1 : 2;
+      if (pressed('KeyF')) state.speed = state.speed % 3 + 1;
+      if (pressed('KeyG')) state.auto = !state.auto;
+      if (state.auto && state.phase === 'build' && state.wave > 0) { state.autoT = (state.autoT || 0) + dt; if (state.autoT > 2) { state.autoT = 0; startWave(); } } else state.autoT = 0;
       const mv = 420 * dt;
       if (down.has('ArrowLeft')) mouse.x -= mv; if (down.has('ArrowRight')) mouse.x += mv;
       if (down.has('ArrowUp')) mouse.y -= mv; if (down.has('ArrowDown')) mouse.y += mv;
@@ -134,7 +145,7 @@ const scenes = {
       if (pressed('KeyE')) useAbility(0);
       if (pressed('KeyR')) useAbility(1);
       if (pressed('KeyT')) useAbility(2);
-      ['KeyY', 'KeyU', 'KeyI', 'KeyO'].forEach((c, i) => { if (pressed(c)) useAbility(3 + i); });
+      ['KeyY', 'KeyJ', 'KeyK', 'KeyL'].forEach((c, i) => { if (pressed(c)) useAbility(3 + i); });
       if (pressed('KeyW')) castEcho();
       if (pressed('Space')) startWave();
       for (let i = 0; i < state.speed && scene === 'play'; i++) simStep(dt);
@@ -147,6 +158,7 @@ const scenes = {
   },
   over: {
     update() {
+      if (camp) { if (pressed('Enter') || clicks.length) scene = 'route'; if (pressed('KeyR') && state.stop) playStop(state.stop); clicks.length = 0; return; }
       if (state.mode === 'journey') { if (pressed('Enter')) finishJourneyBattle(false); clicks.length = 0; return; }
       if (pressed('KeyR')) { reset(); scene = 'play'; } else if (pressed('Enter')) scene = 'maps'; clicks.length = 0;
     },
@@ -159,6 +171,7 @@ const scenes = {
   },
   results: {
     update() {
+      if (camp) { if (pressed('Enter') || clicks.length) scene = 'route'; clicks.length = 0; return; }
       if (state.mode === 'journey') { if (pressed('Enter')) finishJourneyBattle(true); clicks.length = 0; return; }
       if (pressed('KeyR')) { reset(); scene = 'play'; } else if (pressed('Enter')) scene = 'maps'; clicks.length = 0;
     },

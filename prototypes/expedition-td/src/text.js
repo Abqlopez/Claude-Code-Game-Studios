@@ -1,6 +1,17 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  lantern_lit: 'The lantern is lit: Hidden enemies show themselves.', camp_won: (n, c) => n + ' is safe. +' + c + ' Crowns.', joins: n => n + ' joins the crew!', quest_failed: (n, q) => n + ' did not join. ' + q, slots_now: n => 'Leader slots: ' + n + '.',
+  camp_lost: (n, c) => 'Lost at ' + n + '. You dropped ' + c + ' Crowns there. Win to take them back.', hunt_won: c => 'Hunt won. +' + c + ' Crowns.', hunt_lost: 'The Hunt got away.',
+  story_next: (a, b) => a + ' / ' + b + '  ·  click to go on, Esc to skip', bear_q: 'The bear watches you. It has not moved.', bear_spare: 'Lower your weapon', bear_fight: 'Drive it off',
+  route_title: 'The Long Road', route_line: (c, j, s) => c + ' Crowns  ·  ' + j + ' leaders joined  ·  ' + s + ' leader slots', region_name: [null, 'Emberwheat Vale', 'Frostroot Wilds', 'Breathing Coast', 'Testament Sands', 'Kneeling City', 'Unmoving Summit'],
+  main_road: 'Main road', side_stops: 'Side stops', stop_line: (w, b) => w + ' waves' + (b ? '  ·  BOSS' : ''), hunt_button: 'Hunt (repeat)', to_camp: 'Campfire', camp_title: 'The Campfire',
+  spot_smith: 'Smith and hero', spot_fire: 'Pick squad', spot_leaders: 'The leaders', spot_trader: 'Trader', spot_journal: 'Journal', spot_cordelia: 'Cordelia', spot_map: 'The map', camp_squad: s => 'Who walks with you? (' + s + ' slots, one per class)',
+  trader_title: c => 'Trader  ·  ' + c + ' Crowns', buy_potion: n => 'Health potion (you have ' + n + ')', buy_lantern: n => 'Lantern (you have ' + n + ')', buy_amulet: 'Old amulet', have_amulet: 'You have the amulet', price: c => c + ' Crowns', journal_empty: 'No pages yet.', get_up: 'Press any button to get up.',
+  campaign_item: 'Campaign', campaign_new: 'New campaign', campaign_new_sure: 'New campaign (again to erase)',
+  lamp_out: 'A lamp went out!', fire: 'FIRE', campfire_word: 'Fire', lamp_word: 'Lamp', pillar_word: 'Pillar', bell_word: 'Bell', ground_shakes: 'The ground shakes. A new way in opens next wave.',
+  tower_falls: 'The tower falls. The top road is closed.', in_wave_only: 'Wait for a wave.', used_up: 'Already used this wave.', snowstorm: 'SNOWSTORM: stay near a fire', gust: 'GUST: get behind a wall', it_rises: 'It gets up!',
+  atlas_title: 'All Maps', atlas_sub: 'Skirmish on any of the 17 maps with your picked squad. The battle saves every wave.', atlas_line: (r, w) => 'Region ' + r + ' · ' + w + ' waves', continue_battle: 'Continue battle', all_maps: 'All 17 maps (A)', speed_n: n => 'Speed x' + n + ' (F)', auto_on: 'Auto: on (G)', auto_off: 'Auto: off (G)',
   company_title: 'The Company', company_sub: 'Trust grows from what they like. Empty bar: they leave. Full bar: they stay for good. Click a leader to talk or bond.', company_button: 'The Company',
   stays: n => n + ' is with you for good.', left: n => n + ' packed up and left.', argues: n => n + ' is shouting at camp.', complains: n => n + ' is complaining at camp.',
   bonded: (a, b) => a + ' and ' + b + ' are bonded.', co_fell: n => n + ' died.', s_hurt: n => n + ' is hurt and sits out one battle.', sworn: 'Sworn',

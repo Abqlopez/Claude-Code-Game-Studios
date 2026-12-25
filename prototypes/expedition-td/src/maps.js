@@ -8,7 +8,7 @@ function loadMap(i) {
   M.vPath = m.vpath ? makePath(m.vpath) : null;
   const last = m.roads[0][m.roads[0].length - 1];
   M.gate = { x: last[0] + 8, y: last[1] };
-  M.waves = CONFIG.maps_waves[m.id];
+  M.waves = CONFIG.maps_waves[m.id] || campaignWaves(m); M.blocks = M.blocks || [];
   groundCache = null; makeProps();
 }
 function nearestRoad(x, y) {

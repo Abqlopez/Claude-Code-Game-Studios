@@ -109,22 +109,21 @@ function buy(item) {
 }
 function adoptHero() { practice = false; if (J.hero && HWEAPONS[J.hero.weapon]) hero = J.hero; else J.hero = hero; }
 function titleItems() {
-  const s = loadJ(), out = [];
-  if (s && !s.over) out.push({ id: 'continue', label: T.continue_journey_won_fought(s.won, s.fought) });
-  out.push({ id: 'new', label: confirmNew ? T.new_journey_enter_again_to : T.new_journey });
+  const s = readCamp(), out = [];
+  if (s) out.push({ id: 'continue', label: T.campaign_item });
+  out.push({ id: 'new', label: confirmNew ? T.campaign_new_sure : T.campaign_new });
   out.push({ id: 'hero', label: T.your_hero_item(hero.name) });
   out.push({ id: 'skirmish', label: T.skirmish_any_map_any_people });
   return out;
 }
 const titleRect = i => ({ x: W / 2 - 260, y: 300 + i * 56, w: 520, h: 46 });
 function titleAction(id) {
-  if (id === 'continue') { J = loadJ(); adoptHero(); confirmNew = false; scene = 'journey'; return; }
+  if (id === 'continue') { confirmNew = false; enterCamp(false); return; }
   if (id === 'new') {
-    const s = loadJ();
-    if (s && !s.over && !confirmNew) { confirmNew = true; return; }
-    confirmNew = false; openCreate(); return;
+    if (readCamp() && !confirmNew) { confirmNew = true; return; }
+    confirmNew = false; enterCamp(true); openCreate(); return;
   }
-  confirmNew = false; if (id === 'hero') { leavePractice(); openHero('title'); return; } enterPractice(); scene = 'maps';
+  confirmNew = false; leaveCamp(); if (id === 'hero') { leavePractice(); openHero('title'); return; } enterPractice(); scene = 'maps';
 }
 const squadRect = i => ({ x: 70 + (i % 4) * 290, y: 170 + Math.floor(i / 4) * 160, w: 270, h: 140 });
 const noteShopRect = i => ({ x: W / 2 - 300, y: 470 + i * 44, w: 600, h: 38 });

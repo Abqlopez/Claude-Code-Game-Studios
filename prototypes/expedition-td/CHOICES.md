@@ -111,3 +111,15 @@
 - Special Order gives Cassia damage and Octavia speed (the design says wider splash).
 - Morwenna/Rosalind split damage is 50/50; Ryo rises twice as fast beside EverDean.
 - Test: node tools/stage5-test.js
+
+## v26 (Stages 6 and 7)
+- 14 new maps follow the grid layouts on Campaign Maps, drawn as placeholder shapes. The three old maps keep their own layouts.
+- Campaign waves are generated from a health budget per wave and each region's enemy pool (src/world/waves.js). Early waves hold back fliers, flocks and resistant kinds.
+- Short-road and harder maps have lighter waves (ease, at the bottom of src/world/maps17.js). The bot is weak: it wins most maps; Fogwatch, Wreckers' Cove, Sunderstone and the Last Ascent were losing late and were eased again after the last full run.
+- Campaign battles start with 650 gold. Early boss visits have 35% health. Bosses are still Old Greyback until Stage 8.
+- Vultures give up after 8 s of circling (they could freeze a wave forever). Fixed a Spearman crash against resistant enemies.
+- The battle saves at the start and end of every wave. Speed 1x/2x/3x (F or click), auto-start (G).
+- Campaign replaces the old Journey on the title screen (old code is left in, unused).
+- Crowns: 30 + 2 per wave, +50 first win; a loss drops 20% there. Potion 50, lantern 60, amulet 120.
+- Join quests are simplified checks (gate health, nobody down, potion, amulet). Cassia's "more kills than her" reads as "gate untouched".
+- Story lines are short placeholders (src/campaign/stops.js).

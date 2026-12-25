@@ -55,7 +55,7 @@ function startWave() {
   else if (M.twist === 'tide' && state.wave === 1) say(T.watch_the_flats_the_tide, 4);
 }
 function endWave() {
-  let bonus = tune.wave_clear_base + tune.wave_clear_per_wave * state.wave
+  let bonus = tune.wave_clear_base + tune.wave_clear_per_wave * Math.min(20, state.wave)
     + state.units.filter(u => u.kind === 'support' && u.b >= 3).length * NUM.endWave.bonus;
   for (const m of state.units) if (m.kind === 'merchant' && m.a >= 2) bonus += Math.min(NUM.endWave.bonus_2, Math.floor(state.gold * NUM.endWave.bonus_3));
   let stalls = 0;
@@ -74,6 +74,8 @@ function trySelectOrPlace(x, y) {
   for (let i = 0; i < abils().length; i++) if (inR(abilRect(i), x, y)) { useAbility(i); return; }
   if (state.mode !== 'journey' && !usingSquad() && inR(SHELF_RECT, x, y)) { toggleShelf(); return; }
   if (tabClick(x, y)) return;
+  if (y < TOP && x > 1090 && x < 1215) { if (y < 27) state.speed = state.speed % 3 + 1; else state.auto = !state.auto; return; }
+  if (y <= BOTTOM && twistClick(x, y)) return;
   if (y <= BOTTOM && ruinClick(x, y)) return;
   if (y > BOTTOM) { panelClick(x, y); return; }
   let best = null;

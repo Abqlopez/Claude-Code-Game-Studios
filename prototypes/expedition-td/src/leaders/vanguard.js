@@ -48,7 +48,7 @@ function knightAttack(u, st, foes) {
   fx({ type: u.b >= 4 ? 'ring' : 'swing', x: u.x, y: u.y, face: u.face, r: st.range, t: 0.2, c: '#d8dde6' }); sfx.hit();
 }
 function spearmanAttack(u, st, foes) {
-  const t = foes.find(e => e.res.length && e.res.length.includes('finesse')) || foes[0]; // Armored first: that is his job
+  const t = foes.find(e => e.res.includes('finesse')) || foes[0]; // Armored first: that is his job
   for (const e of thrust(u, t, st.range, st.targets)) {
     let d = st.dmg; if ((e.res).includes('finesse')) d *= tune.spear_armor;
     if (u.a >= 3 && ELITE[e.kind]) d *= NUM.spearmanAttack.d; // Brace

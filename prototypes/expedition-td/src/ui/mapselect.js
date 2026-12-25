@@ -4,7 +4,8 @@ let mapSel = 0, testSquad = Number(params.get('test')) || 0; // L on the map scr
 const MAP_NEW = { x: 340, y: 576, w: 290, h: 38 }, MAP_BUILD = { x: 650, y: 576, w: 290, h: 38 };
 function mapClick(c) { if (inR(MAP_NEW, c.x, c.y)) openCreate(); else if (inR(MAP_BUILD, c.x, c.y)) openHero('maps'); }
 const MAP_SQUAD = { x: 24, y: 40, w: 300, h: 50 };
-function drawMapHeroButtons() { panelBox(MAP_SQUAD, true, true); text(T.squad_button, MAP_SQUAD.x + 150, MAP_SQUAD.y + 31, 17, '#ffe2a0', 'center', true); for (const [r, s] of [[MAP_NEW, T.skirmish_new_hero], [MAP_BUILD, T.skirmish_build]]) { panelBox(r, true, false); text(s, r.x + r.w / 2, r.y + 25, 16, '#fff4d8', 'center', true); } }
+const MAP_ATLAS = { x: 956, y: 40, w: 300, h: 50 };
+function drawMapHeroButtons() { panelBox(MAP_ATLAS, true, true); text(T.all_maps, MAP_ATLAS.x + 150, MAP_ATLAS.y + 31, 17, '#ffe2a0', 'center', true); panelBox(MAP_SQUAD, true, true); text(T.squad_button, MAP_SQUAD.x + 150, MAP_SQUAD.y + 31, 17, '#ffe2a0', 'center', true); for (const [r, s] of [[MAP_NEW, T.skirmish_new_hero], [MAP_BUILD, T.skirmish_build]]) { panelBox(r, true, false); text(s, r.x + r.w / 2, r.y + 25, 16, '#fff4d8', 'center', true); } }
 const cardRect = i => ({ x: 70 + i * 390, y: 170, w: 360, h: 400 });
 function drawMapCard(i) {
   const r = cardRect(i), m = MAPS[i], on = i === mapSel;

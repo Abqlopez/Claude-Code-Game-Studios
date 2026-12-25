@@ -35,6 +35,14 @@ function botUpgrade() { // leaders first, one main path and a splash of the next
     }
   }
 }
+function botSquad(mine) { // a picked squad: a leader from every class first, then followers spread across the classes
+  if (mine.length >= 30 || (mine.length >= BOT_CREW + 2 * (pickedClasses().length - 1) && state.gold < 900)) return null;
+  const all = [];
+  for (const c of pickedClasses()) { shopTab = c; customShop().forEach((e, i) => { if (i) all.push({ c, i, k: e.kind, n: mine.filter(u => u.kind === e.kind).length }); }); }
+  const inClass = c => mine.filter(u => KINDS[u.kind] && KINDS[u.kind].cls === c).length;
+  return all.filter(e => !(e.n && (isLeader(e.k) || isSupport(e.k))) && !(bot.noSupport && isSupport(e.k)) && !state.gone[e.k])
+    .sort((a, b) => isLeader(b.k) - isLeader(a.k) || inClass(a.c) - inClass(b.c) || a.n - b.n || a.i - b.i)[0];
+}
 function botStep() {
   if (bot.wait-- > 0) return;
   bot.wait = BOT_WAIT;
@@ -43,7 +51,10 @@ function botStep() {
   const have = k => mine.filter(u => u.kind === k).length;
   const want = shop.map((e, i) => ({ i, k: e.kind, n: have(e.kind), pid: e.pid })).slice(1)
     .filter(e => !(bot.noSupport && (isSupport(e.k) || e.k === 'support')) && !(e.n && (isLeader(e.k) || isSupport(e.k) || e.pid)) && !(e.pid && state.gone[e.pid])).sort((a, b) => a.n - b.n || a.i - b.i)[0];
-  if (want && (bot.lazy || mine.length < BOT_CREW)) { if (state.gold >= costOf(want.k) && botBuy(want.i)) return; }
+  if (usingSquad() && pickedClasses().length > 1) {
+    const s = botSquad(mine);
+    if (s) { shopTab = s.c; if (state.gold >= costOf(s.k) && botBuy(s.i)) return; } else if (!bot.lazy) botUpgrade();
+  } else if (want && (bot.lazy || mine.length < BOT_CREW)) { if (state.gold >= costOf(want.k) && botBuy(want.i)) return; }
   else if (!bot.lazy) botUpgrade();
   if (state.phase === 'build') { startWave(); return; }
   if (!bot.skills || !state.enemies.length) return;

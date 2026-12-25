@@ -3,7 +3,7 @@
 const freshCompany = () => ({ trust: {}, gone: {}, hurt: {}, side: {}, made: [], sat: {}, talked: {}, log: [], battles: 0 });
 let company = freshCompany();
 try { company = Object.assign(freshCompany(), JSON.parse(localStorage.getItem('xtd-company'))); } catch (e) { /* first visit */ }
-const saveCompany = () => { try { localStorage.setItem('xtd-company', JSON.stringify(company)); } catch (e) { /* private window */ } };
+let saveCompany = () => { try { localStorage.setItem('xtd-company', JSON.stringify(company)); } catch (e) { /* private window */ } };
 const LEADERS = () => CLASS_ORDER.flatMap(leadersOf);
 const trustOf = k => company.trust[k] ?? TRUST.start;
 const unavailable = k => company.gone[k] || (company.hurt[k] ? 'hurt' : null);
