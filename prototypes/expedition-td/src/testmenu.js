@@ -30,6 +30,9 @@ function drawMenu() {
   row(T.test_ending, ...[true, false].map((won, i) => button(T.endings[i], () => { Object.assign(journey(), { over: true, victory: won }); scene = 'end'; })));
   row(T.test_add, button(T.add_gold, () => { toBattle(); state.gold += 1000; }),
     button(T.add_supplies, () => { journey().supplies += 100; saveJ(); }), button(T.add_crowns, () => { journey().crowns = (J.crowns || 0) + 100; saveJ(); }));
+  row(T.test_enemy, ...Object.keys(ENEMY).filter(k => !ENEMY[k].small).map(k => button(ENEMY[k].name, () => {
+    toBattle(); Object.assign(state, { phase: 'wave', wave: Math.max(1, state.wave), queue: [] }); const f = ENEMY[k].flock || (k === 'fieldrats' ? 8 : 1);
+    for (let i = 0; i < f; i++) { const e = spawn(k, 0); e.d = i * 14; } say(T.foe_tip(ENEMY[k].name, T.tip[k]), 6); })));
   row(T.test_status, ...[['Burn', addBurn], ['Poison', addPoison], ['Hushed', addHush]].map(([label, add]) => button(label, () => { toBattle(); state.enemies.forEach(e => add(e)); })));
   row(T.test_bot, button(bot.on ? T.bot_on : T.bot_off, () => { bot.on = !bot.on; if (bot.on) toBattle(); }),
     ...[1, 2, 8].map(k => button('x' + k, () => { toBattle(); state.speed = k; })));

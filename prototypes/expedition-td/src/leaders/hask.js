@@ -45,7 +45,7 @@ function springTrap(t, u, seen = new Set()) {
   if (t.big) {
     let eaten = 0;
     for (const e of hits) {
-      if ((e.kind === 'pip' || e.kind === 'swarm') && eaten < tune.pit_swallow) { eaten++; hurtEnemy(e, e.hp + 1); }
+      if ((e.kind === 'brushhare' || e.kind === 'fieldrats') && eaten < tune.pit_swallow) { eaten++; hurtEnemy(e, e.hp + 1); }
       else { e.stun = Math.max(e.stun, NUM.springTrap.stun); hurtEnemy(e, tune.trap_damage * NUM.springTrap.hurtEnemy, false, 'finesse'); }
     }
     fx({ type: 'text', x: t.x, y: t.y - 30, s: T.pitfall, c: '#ffcf8a', t: 0.9 });
@@ -66,7 +66,7 @@ function haskSpecials(u, st, dt) {
   if (u.b >= 4 && u.pitCd <= 0) { u.pitCd = tune.pit_every / grow(u.b - 1, GOLDEN.haskTraps); if (mine.filter(t => t.big).length < NUM.haskSpecials.length_limit_2) { const q = trapSpot(u, true); if (q) state.traps.push(q); } }
   for (const t of mine) {
     if (t.done) continue;
-    if (u.b >= 4) { const b = state.enemies.find(e => e.kind === 'burrower' && e.mode === 'tell' && Math.hypot(e.x - t.x, e.y - t.y) < NUM.haskSpecials.hypot_limit); // caught underground
+    if (u.b >= 4) { const b = state.enemies.find(e => e.kind === 'badger' && e.mode === 'tell' && Math.hypot(e.x - t.x, e.y - t.y) < NUM.haskSpecials.hypot_limit); // caught underground
       if (b) { b.t = 0; b.snareT = tune.snare_time * NUM.haskSpecials.snareT; t.done = true; fx({ type: 'text', x: b.x, y: b.y - 30, s: T.caught, c: '#bff0a0', t: 0.9 }); continue; } }
     if (state.enemies.some(e => e.hp > 0 && !isAir(e) && e.mode === 'walk' && Math.hypot(e.x - t.x, e.y - t.y) < (t.big ? NUM.haskSpecials.hypot_limit_2 : NUM.haskSpecials.hypot_limit_3))) springTrap(t, u);
   }

@@ -6,7 +6,7 @@ g.run(`startMap(0); var K = () => addUnit('knight', 400, 300);
   var fresh = () => { startMap(0); state.gold = 9999; state.wave = 1; state.phase = 'wave'; state.queue = [{ t: 1e9, kind: 'villager' }]; };
   var run = s => { for (let i = 0; i < s * 60; i++) step(); };
   var sup = (k, a, b, x = 440) => Object.assign(addUnit(k, x, 300), { a, b });
-  var foe = () => { const e = spawn('walker', 0); e.x = 420; e.y = 300; e.hp = e.maxhp = 9999; e.stun = 1e9; return e; };`);
+  var foe = () => { const e = spawn('tuskback', 0); e.x = 420; e.y = 300; e.hp = e.maxhp = 9999; e.stun = 1e9; return e; };`);
 
 // Bannerman: heals on kills, protects
 is(`fresh(); var k = K(); sup('bannerman', 1, 0); k.hp = 50; var e = foe(); step(); hurtEnemy(e, 1e9); k.hp > 50`, 'bannerman heals on a kill');
@@ -30,5 +30,5 @@ is(`[2,3,4].every(t => grow(t - 1, GOLDEN.houndHidden) > grow(t - 2, GOLDEN.houn
 is(`fresh(); var e = foe(); addBurn(e); run(0.5); var first = 9999 - e.hp; addBurn(e); run(1.5); addBurn(e); var mid = e.hp; run(0.5); mid - e.hp > first`, 'burn grows while lit');
 is(`run(4); var h = e.hp; run(1); h === e.hp && (addBurn(e), e.burnFor === 0)`, 'burn goes out and starts over');
 is(`fresh(); var e = foe(); addPoison(e, 3); addPoison(e, 1); e.poisonDps === 3 && !canHeal(e)`, 'strongest poison wins');
-is(`fresh(); var a = spawn('alpha', 0), w = spawn('walker', 0); addHush(a); addHush(w); a.hushT < w.hushT && w.hushT === tune.hush_time`, 'hush is shorter on bosses');
+is(`fresh(); var a = spawn('greyback', 0), w = spawn('tuskback', 0); addHush(a); addHush(w); a.hushT < w.hushT && w.hushT === tune.hush_time`, 'hush is shorter on bosses');
 console.log('stage 1 test passed');

@@ -154,13 +154,8 @@ window.CONFIG = {
   spearman_rate: { value: 1, min: 0.2, max: 5, step: 0.1 },
   spearman_range: { value: 100, min: 30, max: 300, step: 5 },
   spear_armor: { value: 4, min: 1, max: 10, step: 0.25 },  // extra damage to Armored enemies (his job), on top of Puncture
-  wolf_hp: { value: 34, min: 5, max: 300, step: 2 },
-  wolf_speed: { value: 80, min: 20, max: 250, step: 5 },
-  wolf_dps: { value: 9, min: 0, max: 60, step: 1 },
   wolf_circle: { value: 1.6, min: 0, max: 10, step: 0.2 },  // seconds they circle before they bite
   wolf_hunt_time: { value: 10, min: 1, max: 40, step: 1 },
-  bounty_wolf: { value: 5, min: 0, max: 30, step: 1 },
-  gate_dmg_wolf: { value: 2, min: 0, max: 20, step: 1 },
   // v9 Cassia + Catchpole + Arbalist (Build Timeline Step 7): rough numbers
   cost_cassia: { value: 320, min: 50, max: 900, step: 10 },
   cassia_hp: { value: 240, min: 50, max: 1500, step: 10 },
@@ -224,22 +219,11 @@ window.CONFIG = {
   puncture_mul: { value: 0.6, min: 0, max: 1, step: 0.05 }, // a Puncture hit on a resistant enemy does this much
   mark_time_hunter: { value: 4, min: 0.5, max: 15, step: 0.5 }, // Mark lasts this long when the Hunter applies it
   hero_detect: { value: 90, min: 0, max: 300, step: 10 },   // the hero sees camo this close
-  badger_hp: { value: 55, min: 5, max: 300, step: 5 },      // Delver Badger: Hidden (camo)
-  badger_speed: { value: 46, min: 10, max: 150, step: 2 },
-  badger_dps: { value: 6, min: 0, max: 50, step: 1 },
-  bounty_badger: { value: 9, min: 0, max: 60, step: 1 },
-  gate_dmg_badger: { value: 2, min: 0, max: 20, step: 1 },
   cost_archer: { value: 150, min: 50, max: 400, step: 5 },
   cost_shield: { value: 200, min: 50, max: 400, step: 5 },
   cost_support: { value: 175, min: 50, max: 400, step: 5 },
   cost_hunter: { value: 160, min: 50, max: 400, step: 5 },   // v2 Specialist (guessed)
   cost_merchant: { value: 120, min: 50, max: 400, step: 5 }, // v2 Economy (guessed)
-  bounty_pip: { value: 2, min: 0, max: 30, step: 1 },
-  bounty_walker: { value: 5, min: 0, max: 30, step: 1 },
-  bounty_swarm: { value: 2, min: 0, max: 30, step: 1 },
-  bounty_burrower: { value: 15, min: 0, max: 60, step: 1 },
-  bounty_flyer: { value: 6, min: 0, max: 30, step: 1 },
-  bounty_alpha: { value: 100, min: 0, max: 300, step: 5 },
   wave_clear_base: { value: 80, min: 0, max: 200, step: 5 },
   wave_clear_per_wave: { value: 15, min: 0, max: 50, step: 1 },
   villager_gold: { value: 25, min: 0, max: 100, step: 5 },
@@ -250,13 +234,6 @@ window.CONFIG = {
   upgrade_t4: { value: 350, min: 10, max: 1000, step: 5 },
 
   // Gate damage by size — from the doc (Alpha's and Flyer's guessed)
-  gate_dmg_pip: { value: 1, min: 0, max: 20, step: 1 },
-  gate_dmg_walker: { value: 2, min: 0, max: 20, step: 1 },
-  gate_dmg_swarm: { value: 1, min: 0, max: 20, step: 1 },
-  gate_dmg_burrower: { value: 5, min: 0, max: 30, step: 1 },
-  gate_dmg_flyer: { value: 3, min: 0, max: 30, step: 1 },
-  gate_dmg_alpha: { value: 75, min: 0, max: 200, step: 5 }, // v9: only a nearly untouched gate survives one leak
-  gate_dmg_alpha_journey: { value: 40, min: 0, max: 200, step: 5 },
 
   // Hero (MC). px = logical pixels on a 1280x720 field
   mc_hp: { value: 240, min: 50, max: 600, step: 10 },
@@ -330,25 +307,10 @@ window.CONFIG = {
 
   // Enemies
   enemy_hp_growth: { value: 0.08, min: 0, max: 0.5, step: 0.01 },
-  pip_hp: { value: 14, min: 2, max: 100, step: 1 },        // the weakest monster: early waves
-  pip_speed: { value: 46, min: 10, max: 150, step: 2 },
-  walker_hp: { value: 40, min: 5, max: 300, step: 5 },
-  walker_speed: { value: 42, min: 10, max: 150, step: 2 },
-  walker_dps: { value: 8, min: 0, max: 50, step: 1 },
-  swarm_hp: { value: 9, min: 1, max: 60, step: 1 },
-  swarm_speed: { value: 95, min: 20, max: 250, step: 5 },
   swarm_gather: { value: 1.6, min: 0, max: 5, step: 0.1 },
-  burrower_hp: { value: 110, min: 10, max: 500, step: 5 },
-  burrower_speed: { value: 40, min: 10, max: 150, step: 2 },
-  burrower_dps: { value: 14, min: 0, max: 60, step: 1 },
   burrower_tell: { value: 2.5, min: 2, max: 3, step: 0.1 },
   burrower_attack_time: { value: 4, min: 1, max: 10, step: 0.5 },
-  flyer_hp: { value: 30, min: 5, max: 200, step: 5 },
-  flyer_speed: { value: 70, min: 20, max: 200, step: 5 },
   flyer_tell: { value: 2, min: 0.5, max: 5, step: 0.1 },       // seconds its shadow shows first
-  alpha_hp: { value: 3000, min: 200, max: 20000, step: 50 },     // v9: the wall (like BTD's first MOAB). Skirmish only
-  alpha_hp_journey: { value: 1700, min: 200, max: 20000, step: 50 }, // Journey battles are 6 waves: the old boss until Step 8
-  alpha_speed: { value: 22, min: 5, max: 80, step: 1 },
   boss_hold: { value: 3, min: 0.5, max: 10, step: 0.5 },
   alpha_slam_damage: { value: 60, min: 0, max: 300, step: 5 },
   alpha_slam_radius: { value: 100, min: 30, max: 250, step: 5 },
@@ -384,40 +346,40 @@ window.CONFIG = {
   // Not sliders.
   maps_waves: {
     village: [
-      { groups: [{ kind: 'pip', count: 10, gap: 1.2, delay: 0 }] },
-      { groups: [{ kind: 'pip', count: 10, gap: 1.0, delay: 0 }, { kind: 'walker', count: 4, gap: 2, delay: 6 }] },
-      { villagers: true, groups: [{ kind: 'walker', count: 9, gap: 1.3, delay: 0 }, { kind: 'pip', count: 8, gap: 0.8, delay: 3 }] },
-      { groups: [{ kind: 'swarm', count: 10, delay: 0 }, { kind: 'swarm', count: 10, delay: 9 }, { kind: 'badger', count: 2, gap: 2.4, delay: 5 }] },
-      { groups: [{ kind: 'walker', count: 8, gap: 1.4, delay: 0 }, { kind: 'swarm', count: 10, delay: 6 }] },
-      { villagers: true, groups: [{ kind: 'walker', count: 10, gap: 1.2, delay: 0 }, { kind: 'swarm', count: 10, delay: 4 }, { kind: 'swarm', count: 12, delay: 12 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }] },
-      { groups: [{ kind: 'walker', count: 8, gap: 1.5, delay: 0 }, { kind: 'burrower', count: 2, gap: 8, delay: 4 }, { kind: 'wolf', count: 4, gap: 0.35, delay: 10, road: 0 }] },
-      { groups: [{ kind: 'walker', count: 12, gap: 1.1, delay: 0 }, { kind: 'swarm', count: 10, delay: 5 }, { kind: 'burrower', count: 2, gap: 6, delay: 8 }, { kind: 'swarm', count: 12, delay: 15 }, { kind: 'badger', count: 4, gap: 2.4, delay: 5 }] },
-      { villagers: true, groups: [{ kind: 'walker', count: 14, gap: 1.0, delay: 0 }, { kind: 'swarm', count: 12, delay: 4 }, { kind: 'burrower', count: 3, gap: 5, delay: 7 }, { kind: 'swarm', count: 12, delay: 14 }, { kind: 'swarm', count: 10, delay: 20 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }, { kind: 'wolf', count: 5, gap: 0.35, delay: 16, road: 0 }] },
-      { groups: [{ kind: 'walker', count: 8, gap: 1.4, delay: 0 }, { kind: 'alpha', count: 1, delay: 6 }, { kind: 'swarm', count: 10, delay: 12 }, { kind: 'burrower', count: 2, gap: 6, delay: 16 }] },
+      { groups: [{ kind: 'brushhare', count: 10, gap: 1.2, delay: 0 }] },
+      { groups: [{ kind: 'brushhare', count: 10, gap: 1.0, delay: 0 }, { kind: 'tuskback', count: 4, gap: 2, delay: 6 }] },
+      { villagers: true, groups: [{ kind: 'tuskback', count: 9, gap: 1.3, delay: 0 }, { kind: 'brushhare', count: 8, gap: 0.8, delay: 3 }] },
+      { groups: [{ kind: 'fieldrats', count: 10, delay: 0 }, { kind: 'fieldrats', count: 10, delay: 9 }, { kind: 'badger', count: 2, gap: 2.4, delay: 5 }] },
+      { groups: [{ kind: 'tuskback', count: 8, gap: 1.4, delay: 0 }, { kind: 'fieldrats', count: 10, delay: 6 }] },
+      { villagers: true, groups: [{ kind: 'tuskback', count: 10, gap: 1.2, delay: 0 }, { kind: 'fieldrats', count: 10, delay: 4 }, { kind: 'fieldrats', count: 12, delay: 12 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }] },
+      { groups: [{ kind: 'tuskback', count: 8, gap: 1.5, delay: 0 }, { kind: 'badger', count: 2, gap: 8, delay: 4 }, { kind: 'greymane', count: 4, gap: 0.35, delay: 10, road: 0 }] },
+      { groups: [{ kind: 'tuskback', count: 12, gap: 1.1, delay: 0 }, { kind: 'fieldrats', count: 10, delay: 5 }, { kind: 'badger', count: 2, gap: 6, delay: 8 }, { kind: 'fieldrats', count: 12, delay: 15 }, { kind: 'badger', count: 4, gap: 2.4, delay: 5 }] },
+      { villagers: true, groups: [{ kind: 'tuskback', count: 14, gap: 1.0, delay: 0 }, { kind: 'fieldrats', count: 12, delay: 4 }, { kind: 'badger', count: 3, gap: 5, delay: 7 }, { kind: 'fieldrats', count: 12, delay: 14 }, { kind: 'fieldrats', count: 10, delay: 20 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }, { kind: 'greymane', count: 5, gap: 0.35, delay: 16, road: 0 }] },
+      { groups: [{ kind: 'tuskback', count: 8, gap: 1.4, delay: 0 }, { kind: 'greyback', count: 1, delay: 6 }, { kind: 'fieldrats', count: 10, delay: 12 }, { kind: 'badger', count: 2, gap: 6, delay: 16 }] },
     ],
     tide: [
-      { groups: [{ kind: 'pip', count: 10, gap: 1.1, delay: 0, road: 0 }] },
-      { groups: [{ kind: 'pip', count: 7, gap: 1.1, delay: 0, road: 0 }, { kind: 'pip', count: 7, gap: 1.1, delay: 4, road: 1 }, { kind: 'walker', count: 3, gap: 2, delay: 8 }] },
-      { groups: [{ kind: 'walker', count: 6, gap: 1.4, delay: 0, road: 1 }, { kind: 'pip', count: 8, gap: 0.9, delay: 2, road: 0 }, { kind: 'flyer', count: 3, gap: 2, delay: 6 }] },
-      { groups: [{ kind: 'swarm', count: 10, delay: 0, road: 0 }, { kind: 'swarm', count: 10, delay: 8, road: 1 }, { kind: 'badger', count: 2, gap: 2.4, delay: 5 }] },
-      { groups: [{ kind: 'walker', count: 10, gap: 1.2, delay: 0 }, { kind: 'flyer', count: 5, gap: 1.6, delay: 5 }] },
-      { groups: [{ kind: 'walker', count: 8, gap: 1.3, delay: 0, road: 0 }, { kind: 'swarm', count: 12, delay: 5, road: 1 }, { kind: 'burrower', count: 2, gap: 7, delay: 8 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }] },
-      { groups: [{ kind: 'flyer', count: 8, gap: 1.2, delay: 0 }, { kind: 'walker', count: 10, gap: 1.2, delay: 3 }, { kind: 'wolf', count: 4, gap: 0.35, delay: 10, road: 0 }] },
-      { groups: [{ kind: 'walker', count: 12, gap: 1.1, delay: 0 }, { kind: 'swarm', count: 10, delay: 4, road: 0 }, { kind: 'swarm', count: 10, delay: 10, road: 1 }, { kind: 'flyer', count: 4, gap: 1.5, delay: 12 }, { kind: 'burrower', count: 2, gap: 6, delay: 8 }, { kind: 'badger', count: 4, gap: 2.4, delay: 5 }] },
-      { groups: [{ kind: 'walker', count: 14, gap: 1.0, delay: 0 }, { kind: 'swarm', count: 12, delay: 5, road: 1 }, { kind: 'flyer', count: 8, gap: 1.2, delay: 8 }, { kind: 'burrower', count: 3, gap: 5, delay: 10 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }, { kind: 'wolf', count: 5, gap: 0.35, delay: 16, road: 0 }] },
-      { groups: [{ kind: 'walker', count: 8, gap: 1.4, delay: 0, road: 0 }, { kind: 'alpha', count: 1, delay: 5, road: 1 }, { kind: 'flyer', count: 6, gap: 1.5, delay: 10 }, { kind: 'swarm', count: 10, delay: 14, road: 0 }] },
+      { groups: [{ kind: 'brushhare', count: 10, gap: 1.1, delay: 0, road: 0 }] },
+      { groups: [{ kind: 'brushhare', count: 7, gap: 1.1, delay: 0, road: 0 }, { kind: 'brushhare', count: 7, gap: 1.1, delay: 4, road: 1 }, { kind: 'tuskback', count: 3, gap: 2, delay: 8 }] },
+      { groups: [{ kind: 'tuskback', count: 6, gap: 1.4, delay: 0, road: 1 }, { kind: 'brushhare', count: 8, gap: 0.9, delay: 2, road: 0 }, { kind: 'kite', count: 3, gap: 2, delay: 6 }] },
+      { groups: [{ kind: 'fieldrats', count: 10, delay: 0, road: 0 }, { kind: 'fieldrats', count: 10, delay: 8, road: 1 }, { kind: 'badger', count: 2, gap: 2.4, delay: 5 }] },
+      { groups: [{ kind: 'tuskback', count: 10, gap: 1.2, delay: 0 }, { kind: 'kite', count: 5, gap: 1.6, delay: 5 }] },
+      { groups: [{ kind: 'tuskback', count: 8, gap: 1.3, delay: 0, road: 0 }, { kind: 'fieldrats', count: 12, delay: 5, road: 1 }, { kind: 'badger', count: 2, gap: 7, delay: 8 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }] },
+      { groups: [{ kind: 'kite', count: 8, gap: 1.2, delay: 0 }, { kind: 'tuskback', count: 10, gap: 1.2, delay: 3 }, { kind: 'greymane', count: 4, gap: 0.35, delay: 10, road: 0 }] },
+      { groups: [{ kind: 'tuskback', count: 12, gap: 1.1, delay: 0 }, { kind: 'fieldrats', count: 10, delay: 4, road: 0 }, { kind: 'fieldrats', count: 10, delay: 10, road: 1 }, { kind: 'kite', count: 4, gap: 1.5, delay: 12 }, { kind: 'badger', count: 2, gap: 6, delay: 8 }, { kind: 'badger', count: 4, gap: 2.4, delay: 5 }] },
+      { groups: [{ kind: 'tuskback', count: 14, gap: 1.0, delay: 0 }, { kind: 'fieldrats', count: 12, delay: 5, road: 1 }, { kind: 'kite', count: 8, gap: 1.2, delay: 8 }, { kind: 'badger', count: 3, gap: 5, delay: 10 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }, { kind: 'greymane', count: 5, gap: 0.35, delay: 16, road: 0 }] },
+      { groups: [{ kind: 'tuskback', count: 8, gap: 1.4, delay: 0, road: 0 }, { kind: 'greyback', count: 1, delay: 5, road: 1 }, { kind: 'kite', count: 6, gap: 1.5, delay: 10 }, { kind: 'fieldrats', count: 10, delay: 14, road: 0 }] },
     ],
     market: [
-      { groups: [{ kind: 'pip', count: 6, gap: 1.3, delay: 0, road: 0 }, { kind: 'pip', count: 6, gap: 1.3, delay: 3, road: 1 }] },
-      { groups: [{ kind: 'pip', count: 5, gap: 1.2, delay: 0, road: 0 }, { kind: 'pip', count: 5, gap: 1.2, delay: 2, road: 1 }, { kind: 'pip', count: 5, gap: 1.2, delay: 4, road: 2 }, { kind: 'walker', count: 3, gap: 2, delay: 8 }] },
-      { groups: [{ kind: 'swarm', count: 10, delay: 0, road: 2 }, { kind: 'walker', count: 6, gap: 1.4, delay: 3, road: 0 }, { kind: 'flyer', count: 3, gap: 2, delay: 7 }] },
-      { groups: [{ kind: 'walker', count: 6, gap: 1.4, delay: 0, road: 1 }, { kind: 'swarm', count: 10, delay: 4, road: 0 }, { kind: 'swarm', count: 10, delay: 10, road: 2 }, { kind: 'badger', count: 2, gap: 2.4, delay: 5 }] },
-      { groups: [{ kind: 'burrower', count: 2, gap: 6, delay: 2 }, { kind: 'walker', count: 10, gap: 1.2, delay: 0 }, { kind: 'flyer', count: 4, gap: 1.6, delay: 6 }] },
-      { groups: [{ kind: 'swarm', count: 12, delay: 0, road: 1 }, { kind: 'swarm', count: 12, delay: 6, road: 2 }, { kind: 'walker', count: 8, gap: 1.3, delay: 2, road: 0 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }] },
-      { groups: [{ kind: 'flyer', count: 10, gap: 1.1, delay: 0 }, { kind: 'walker', count: 10, gap: 1.2, delay: 2 }, { kind: 'burrower', count: 2, gap: 6, delay: 6 }, { kind: 'wolf', count: 4, gap: 0.35, delay: 10, road: 1 }] },
-      { groups: [{ kind: 'walker', count: 15, gap: 1.0, delay: 0 }, { kind: 'swarm', count: 10, delay: 4, road: 0 }, { kind: 'swarm', count: 10, delay: 9, road: 1 }, { kind: 'burrower', count: 3, gap: 5, delay: 7 }, { kind: 'badger', count: 4, gap: 2.4, delay: 5 }] },
-      { groups: [{ kind: 'walker', count: 16, gap: 0.9, delay: 0 }, { kind: 'flyer', count: 10, gap: 1.1, delay: 4 }, { kind: 'swarm', count: 12, delay: 8, road: 2 }, { kind: 'burrower', count: 3, gap: 5, delay: 10 }, { kind: 'swarm', count: 12, delay: 15, road: 1 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }, { kind: 'wolf', count: 5, gap: 0.35, delay: 16, road: 1 }] },
-      { groups: [{ kind: 'walker', count: 10, gap: 1.3, delay: 0 }, { kind: 'alpha', count: 1, delay: 5, road: 0 }, { kind: 'flyer', count: 8, gap: 1.3, delay: 9 }, { kind: 'burrower', count: 2, gap: 6, delay: 12 }, { kind: 'swarm', count: 12, delay: 16, road: 2 }] },
+      { groups: [{ kind: 'brushhare', count: 6, gap: 1.3, delay: 0, road: 0 }, { kind: 'brushhare', count: 6, gap: 1.3, delay: 3, road: 1 }] },
+      { groups: [{ kind: 'brushhare', count: 5, gap: 1.2, delay: 0, road: 0 }, { kind: 'brushhare', count: 5, gap: 1.2, delay: 2, road: 1 }, { kind: 'brushhare', count: 5, gap: 1.2, delay: 4, road: 2 }, { kind: 'tuskback', count: 3, gap: 2, delay: 8 }] },
+      { groups: [{ kind: 'fieldrats', count: 10, delay: 0, road: 2 }, { kind: 'tuskback', count: 6, gap: 1.4, delay: 3, road: 0 }, { kind: 'kite', count: 3, gap: 2, delay: 7 }] },
+      { groups: [{ kind: 'tuskback', count: 6, gap: 1.4, delay: 0, road: 1 }, { kind: 'fieldrats', count: 10, delay: 4, road: 0 }, { kind: 'fieldrats', count: 10, delay: 10, road: 2 }, { kind: 'badger', count: 2, gap: 2.4, delay: 5 }] },
+      { groups: [{ kind: 'badger', count: 2, gap: 6, delay: 2 }, { kind: 'tuskback', count: 10, gap: 1.2, delay: 0 }, { kind: 'kite', count: 4, gap: 1.6, delay: 6 }] },
+      { groups: [{ kind: 'fieldrats', count: 12, delay: 0, road: 1 }, { kind: 'fieldrats', count: 12, delay: 6, road: 2 }, { kind: 'tuskback', count: 8, gap: 1.3, delay: 2, road: 0 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }] },
+      { groups: [{ kind: 'kite', count: 10, gap: 1.1, delay: 0 }, { kind: 'tuskback', count: 10, gap: 1.2, delay: 2 }, { kind: 'badger', count: 2, gap: 6, delay: 6 }, { kind: 'greymane', count: 4, gap: 0.35, delay: 10, road: 1 }] },
+      { groups: [{ kind: 'tuskback', count: 15, gap: 1.0, delay: 0 }, { kind: 'fieldrats', count: 10, delay: 4, road: 0 }, { kind: 'fieldrats', count: 10, delay: 9, road: 1 }, { kind: 'badger', count: 3, gap: 5, delay: 7 }, { kind: 'badger', count: 4, gap: 2.4, delay: 5 }] },
+      { groups: [{ kind: 'tuskback', count: 16, gap: 0.9, delay: 0 }, { kind: 'kite', count: 10, gap: 1.1, delay: 4 }, { kind: 'fieldrats', count: 12, delay: 8, road: 2 }, { kind: 'badger', count: 3, gap: 5, delay: 10 }, { kind: 'fieldrats', count: 12, delay: 15, road: 1 }, { kind: 'badger', count: 3, gap: 2.4, delay: 5 }, { kind: 'greymane', count: 5, gap: 0.35, delay: 16, road: 1 }] },
+      { groups: [{ kind: 'tuskback', count: 10, gap: 1.3, delay: 0 }, { kind: 'greyback', count: 1, delay: 5, road: 0 }, { kind: 'kite', count: 8, gap: 1.3, delay: 9 }, { kind: 'badger', count: 2, gap: 6, delay: 12 }, { kind: 'fieldrats', count: 12, delay: 16, road: 2 }] },
     ],
   },
 };

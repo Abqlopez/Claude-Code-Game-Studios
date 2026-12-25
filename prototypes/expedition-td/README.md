@@ -15,3 +15,10 @@ Stage 1 checks:
 node tools/stage1-test.js    # supports, statuses, golden rule fixes
 node tools/supports-test.js  # bot runs with and without supports (about 6 minutes)
 ```
+
+Stage 2 checks:
+
+```sh
+node tools/stage2-test.js    # all 32 enemies and their rules
+node tools/maps-test.js      # the bot on every map with every squad
+```

@@ -4,7 +4,7 @@ function areaHit(x, y, r, dmg, skip, color) { // a ground blast around a point (
   for (const o of state.enemies) if (o !== skip && hittable(o) && Math.hypot(o.x - x, (o.y - y) / PERSP) <= r) hurtEnemy(o, dmg, false, 'might');
   fx({ type: 'ring', x, y, r, t: 0.35, c: color, fill: true });
 }
-function pushBack(e, d) { if (d > 0 && e.hp > 0 && e.kind !== 'alpha' && e.mode === 'walk') { e.d = Math.max(0, e.d - d); e.blockedBy = null; } }
+function pushBack(e, d) { if (d > 0 && e.hp > 0 && e.kind !== 'greyback' && e.mode === 'walk') { e.d = Math.max(0, e.d - d); e.blockedBy = null; } }
 function brynjaAttack(u, st, foes) {
   const a = u.a, b = u.b, c = u.c || 0, len = a >= 5 ? NUM.brynjaAttack.len_a5 : a >= 4 ? NUM.brynjaAttack.len_a4 : a >= 2 ? NUM.brynjaAttack.len_a2 : a >= 1 ? NUM.brynjaAttack.len_a1 : 1;
   if (!(u.comboT > 0)) u.combo = 0; u.comboT = NUM.brynjaAttack.comboT; // the chain breaks if she stops
@@ -17,7 +17,7 @@ function brynjaAttack(u, st, foes) {
     areaHit(e.x, e.y, R, st.dmg * NUM.brynjaAttack.areaHit, e, '#d8b47a');
     if (c >= 4) areaHit(e.x, e.y, R * NUM.brynjaAttack.areaHit_2, st.dmg * NUM.brynjaAttack.areaHit_3, e, '#c8a46a');
     if (c >= 5) areaHit(e.x, e.y, R * NUM.brynjaAttack.areaHit_4, st.dmg * NUM.brynjaAttack.areaHit_5, e, '#b8945a');
-    for (const o of state.enemies) if (o !== e && hittable(o) && o.kind !== 'alpha' && Math.hypot(o.x - e.x, o.y - e.y) < R) { o.staggerT = Math.max(o.staggerT, NUM.brynjaAttack.staggerT); if (c >= 5) pushBack(o, st.knock * NUM.brynjaAttack.pushBack); }
+    for (const o of state.enemies) if (o !== e && hittable(o) && o.kind !== 'greyback' && Math.hypot(o.x - e.x, o.y - e.y) < R) { o.staggerT = Math.max(o.staggerT, NUM.brynjaAttack.staggerT); if (c >= 5) pushBack(o, st.knock * NUM.brynjaAttack.pushBack); }
     sfx.slam();
   } else {
     const wide = b >= 4 ? (b >= 5 ? NUM.brynjaAttack.wide_b5 : NUM.brynjaAttack.wide_b4) : NUM.brynjaAttack.wide;
@@ -30,9 +30,9 @@ function brynjaAttack(u, st, foes) {
     if (b >= 3) u.lust = Math.min(NUM.brynjaAttack.lust, (u.lust || 0) + NUM.brynjaAttack.lust_2);
     sfx.hit();
   }
-  if (a >= 2 && fin && e.hp > 0 && e.kind !== 'alpha') { e.staggerT = Math.max(e.staggerT, tune.stagger_time); tipOnce('stagger'); }
+  if (a >= 2 && fin && e.hp > 0 && e.kind !== 'greyback') { e.staggerT = Math.max(e.staggerT, tune.stagger_time); tipOnce('stagger'); }
   if (a >= 3 && fin) { // Brynja's Grasp: throw one into the others
-    const t = foes.find(o => o.hp > 0 && o.kind !== 'alpha' && o.mode === 'walk') || e;
+    const t = foes.find(o => o.hp > 0 && o.kind !== 'greyback' && o.mode === 'walk') || e;
     areaHit(t.x, t.y, a >= 4 ? NUM.brynjaAttack.areaHit_a4 : NUM.brynjaAttack.areaHit_6, st.dmg * (a >= 4 ? NUM.brynjaAttack.areaHit_a4_2 : NUM.brynjaAttack.areaHit_7), null, '#ffb060'); pushBack(t, NUM.brynjaAttack.pushBack_2);
     fx({ type: 'text', x: t.x, y: t.y - 44, s: T.throw, c: '#ffcf8a', t: 0.7 });
   }

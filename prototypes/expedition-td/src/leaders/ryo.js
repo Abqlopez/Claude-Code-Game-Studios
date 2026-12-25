@@ -53,9 +53,9 @@ function useAbility(i) {
   else if (A.id === 'army') { u.armyCd = tune.army_every; u.armyT = tune.army_time; say(T.spiritual_army, 2); sfx.strike(); }
   else if (A.id === 'call') { // Guardian's Call: they leave what they are doing and come for him
     u.callCd = tune.call_every; u.callT = tune.call_time; if (u.a >= 5) u.unbreakT = Math.max(u.unbreakT, NUM.useAbility.unbreakT);
-    for (const e of state.enemies) if (e.hp > 0 && e.kind !== 'alpha' && !hidden(e) && !isAir(e) && !camo(e) && (e.mode === 'walk' || e.mode === 'attack') && rdist(e, u) <= tune.call_radius) {
+    for (const e of state.enemies) if (e.hp > 0 && e.kind !== 'greyback' && !hidden(e) && !isAir(e) && !camo(e) && (e.mode === 'walk' || e.mode === 'attack') && rdist(e, u) <= tune.call_radius) {
       if (e.mode === 'walk') e.called = true;
-      e.mode = 'attack'; e.target = u; e.t = tune.call_time; e.blockedBy = null; if (e.kind === 'wolf') e.circleT = 0;
+      e.mode = 'attack'; e.target = u; e.t = tune.call_time; e.blockedBy = null; if (e.kind === 'greymane') e.circleT = 0;
     }
     fx({ type: 'ring', x: u.x, y: u.y, r: tune.call_radius, t: 0.6, c: '#9fd0ff', fill: true }); fx({ type: 'text', x: u.x, y: u.y - 76, s: T.guardians_call, c: '#9fd0ff', t: 1.2 }); sfx.windup();
   } else {

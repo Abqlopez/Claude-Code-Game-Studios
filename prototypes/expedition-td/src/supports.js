@@ -10,6 +10,7 @@ const covering = (list, v) => list.filter(s => s !== v && rdist(s, v) <= reach(s
 const best = (list, f) => list.reduce((m, s) => Math.max(m, f(s)), 0);
 const hurtShare = u => u.hp / stats(u).maxhp;
 function healUnit(v, n, show = true) {
+  if (v.noHealT > 0) return 0;
   const max = stats(v).maxhp; if (v.down > 0 || n <= 0 || v.hp >= max) return Math.max(0, n);
   const over = Math.max(0, v.hp + n - max); v.hp = Math.min(max, v.hp + n);
   if (show) fx({ type: 'heal', x: v.x, y: v.y - 20, t: 0.6 });

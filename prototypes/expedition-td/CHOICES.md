@@ -32,3 +32,21 @@
 - Bannerman "Never Falter" and Medic "Clean Bandages" clearing bad effects do nothing: no enemy staggers or debuffs your people yet (Stage 2).
 - Wardweaver, Medic and Herbalist are tested for working, not for balance.
 - Without a support the bot rarely wins with Cassia (0 of 9) or Hask (1 of 9).
+
+## Stage 2
+- The 32: the 15 on Enemy Roster plus the 17 on New Enemies by Region. Scorched Greyback comes with the region bosses (Stage 8).
+- Pip, Walker, Swarm, Burrower, Glider and Alpha are now Brushhare, Tuskback, Fieldrats, Delver Badger, Carrion Kite and Old Greyback, in the same waves. Placing the other new ones in waves waits for the maps and regions (Stages 6 and 8); until then use Menu > Spawn.
+- Numbers: `src/config/enemies.js`. Rules: `src/traits.js`.
+- Delver Badger walks underground (Hidden, nobody can block him) and surfaces 45% along the road.
+- Pierce past the Hoarback Bull means Puncture, piercing shots or through shots. Melee pierce does not count.
+- Crab "claw side" is above or below it, and switches every 6 seconds with a click.
+- Scarab: the boulder soaks damage from anyone further along the road than he is.
+- Mixed pairs (Toad, Basilisk, Jackal, Scarab) keep a resistance until its own breaker is used.
+- Twicedead Aurochs comes back Warded with half health.
+- Puncture on Hollow holes the shell: Devotion gets in for 4 seconds.
+- Elites (6) pay Cassia double, Greyback five times.
+- Art is still simple shapes. A mark shows each property: plates, crystal, dark hole, wet shine, stone arc, sprouts, white ring (Unshakable).
+
+## Known problems (Stage 2)
+- All numbers are first guesses; the new enemies are tested for their rules, not for balance.
+- Children left by broods (spiderlings, hollow kits, wreck crabs, coral pieces) are extra, not among the 32.

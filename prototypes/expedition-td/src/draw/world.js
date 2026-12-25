@@ -156,28 +156,28 @@ function drawUnit(u) {
 function drawFoe(e) {
   if (e.mode === 'gather') ctx.globalAlpha = 0.9;
   if (camo(e)) ctx.globalAlpha = 0.4; // camo: you can see it, your towers can't
-  drawEnemy(e.kind, e.x, e.y, e.face, e.anim, { flash: e.flash > 0, grounded: e.grounded || e.groundT > 0 });
+  drawEnemy(e.kind, e.x, e.y, e.face, e.anim, { e, flash: e.flash > 0, grounded: e.grounded || e.groundT > 0 });
   ctx.globalAlpha = 1;
   if (e.caughtT > 0 && e.catcher) { line(e.catcher.x, e.catcher.y - 24, e.x, e.y - 12, '#6a4a28', 3); ctx.strokeStyle = '#c8c8d0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(e.x, e.y - 12, ENEMY[e.kind].r * 0.8, 5, 0, 0, 7); ctx.stroke(); }
-  const top = isAir(e) ? ALT + 26 : e.kind === 'alpha' ? 116 : ENEMY[e.kind].r * 2 + 8;
+  const top = isAir(e) ? ALT + 26 : ENEMY[e.kind].boss ? 116 : ENEMY[e.kind].r * 2 + 8;
   if (e.stun > 0) text('*', e.x, e.y - top - 10, 18, '#ffe28a', 'center', true);
   if (e.markT > 0) text(T.v, e.x + 14, e.y - top - 8, 15, '#ff8a3a', 'center', true);
-  if (e.bounty) text('$', e.x - (e.kind === 'alpha' ? 48 : 24), e.y - top, 17, '#ffd75a', 'center', true);
+  if (e.bounty) text('$', e.x - (ENEMY[e.kind].boss ? 48 : 24), e.y - top, 17, '#ffd75a', 'center', true);
   const tags = [];
   if (e.weak > 0) tags.push(['W' + e.weak, '#c89cff']);
   if (e.bleed > 0) tags.push(['B' + e.bleed, '#ff6a6a']);
   if (e.snareT > 0) tags.push([T.sn, '#bff0a0']);
-  if (e.sunderT > 0 && RESISTS[e.kind]) tags.push([T.sd, '#d8d8d8']);
+  if (e.sunderT > 0 && e.res.length) tags.push([T.sd, '#d8d8d8']);
   if (e.staggerT > 0) tags.push(['!', '#ffe28a']);
   if (e.lowT > 0) tags.push([T.lo, '#ffb060']);
   if (e.burnT > 0) tags.push(['F', '#ff8a3a']);
   if (e.poisonT > 0) tags.push(['P', '#9ee07a']);
   if (e.hushT > 0) tags.push(['H', '#8fb4ff']);
   tags.forEach((t, i) => text(t[0], e.x - (tags.length - 1) * 11 + i * 22, e.y - top - 14, 12, t[1], 'center', true));
-  if (e.hp < e.maxhp) hpBar(e.x, e.y - top, e.hp / e.maxhp, e.kind === 'alpha' ? 70 : 26, '#e05a4a');
-  const rs = RESISTS[e.kind];
+  if (e.hp < e.maxhp) hpBar(e.x, e.y - top, e.hp / e.maxhp, ENEMY[e.kind].boss ? 70 : 26, '#e05a4a');
+  const rs = e.res.length && e.res;
   if (rs && !hidden(e)) { // a small shield in the resisted type's colour
-    const bw = e.kind === 'alpha' ? 70 : 26, sx = e.x - bw / 2 - 9, sy = e.y - top - 4;
+    const bw = ENEMY[e.kind].boss ? 70 : 26, sx = e.x - bw / 2 - 9, sy = e.y - top - 4;
     ctx.fillStyle = DTYPES[rs[0]].c; ctx.strokeStyle = '#2a2118'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(sx - 6, sy - 6); ctx.lineTo(sx + 6, sy - 6); ctx.lineTo(sx + 6, sy + 1); ctx.lineTo(sx, sy + 7); ctx.lineTo(sx - 6, sy + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
   }

@@ -12,13 +12,13 @@ function vanguardSpecials(u, st, dt) {
     u.fort = (u.fort || 0) + dt * (u.engaged + (u.guardN || 0));
     if (u.fort >= tune.fort_stacks) {
       u.fort = 0; fx({ type: 'ring', x: u.x, y: u.y, r: 130, t: 0.5, c: '#9fd0ff', fill: true }); sfx.slam(); state.shake = Math.max(state.shake, 0.2);
-      for (const e of state.enemies) if (hittable(e) && rdist(e, u) <= NUM.vanguardSpecials.rdist_limit) { hurtEnemy(e, tune.fort_damage, false, 'might'); if (e.kind !== 'alpha' && (e.mode === 'walk' || e.called)) { e.d = Math.max(0, e.d - tune.fort_push); e.blockedBy = null; if (e.called) { e.called = false; e.mode = 'join'; } } }
+      for (const e of state.enemies) if (hittable(e) && rdist(e, u) <= NUM.vanguardSpecials.rdist_limit) { hurtEnemy(e, tune.fort_damage, false, 'might'); if (e.kind !== 'greyback' && (e.mode === 'walk' || e.called)) { e.d = Math.max(0, e.d - tune.fort_push); e.blockedBy = null; if (e.called) { e.called = false; e.mode = 'join'; } } }
     }
   }
   if (u.b >= 3) { // Shield Deployment: the spiked shield stands on the road next to him
     if (!u.sh) { const n = nearestRoad(u.x, u.y), p = posAt(M.roadPaths[n.ri], n.d); u.sh = { x: p.x, y: p.y }; }
     const k = u.b >= 5 ? NUM.vanguardSpecials.k_b5 : u.b >= 4 ? NUM.vanguardSpecials.k_b4 : 1, R = spikeR(u), sl = Math.min(NUM.vanguardSpecials.sl, tune.spike_slow + (u.b >= 4 ? NUM.vanguardSpecials.sl_b4 : 0) + (u.b >= 5 ? NUM.vanguardSpecials.sl_b5 : 0));
-    for (const e of state.enemies) if (hittable(e) && rdist(e, u.sh) <= R) { hurtEnemy(e, tune.spike_dps * k * dt, false, 'might'); e.slowK = e.slowT > 0 ? Math.max(e.slowK, e.kind === 'alpha' ? sl * NUM.vanguardSpecials.slowK_alpha : sl) : e.kind === 'alpha' ? sl * NUM.vanguardSpecials.slowK_alpha_2 : sl; e.slowT = Math.max(e.slowT, NUM.vanguardSpecials.slowT); }
+    for (const e of state.enemies) if (hittable(e) && rdist(e, u.sh) <= R) { hurtEnemy(e, tune.spike_dps * k * dt, false, 'might'); e.slowK = e.slowT > 0 ? Math.max(e.slowK, e.kind === 'greyback' ? sl * NUM.vanguardSpecials.slowK_alpha : sl) : e.kind === 'greyback' ? sl * NUM.vanguardSpecials.slowK_alpha_2 : sl; e.slowT = Math.max(e.slowT, NUM.vanguardSpecials.slowT); }
   }
   if (u.c >= 4) { // Spear Toss
     u.spearCd = (u.spearCd === undefined ? NUM.vanguardSpecials.spearCd : u.spearCd) - dt;
@@ -42,15 +42,15 @@ function knightAttack(u, st, foes) {
   u.bashN = (u.bashN || 0) + 1; const bash = u.b >= 3 && u.bashN % 3 === 0;
   for (const e of hit) {
     hurtEnemy(e, st.dmg, false, 'might'); if (e.hp <= 0) continue;
-    if (bash && e.kind !== 'alpha') { e.staggerT = Math.max(e.staggerT, tune.stagger_time); tipOnce('stagger'); }
-    if (bash && u.b >= 4 && e.kind !== 'alpha' && e.mode === 'walk') { e.d = Math.max(0, e.d - NUM.knightAttack.d); e.blockedBy = null; } // Champion
+    if (bash && e.kind !== 'greyback') { e.staggerT = Math.max(e.staggerT, tune.stagger_time); tipOnce('stagger'); }
+    if (bash && u.b >= 4 && e.kind !== 'greyback' && e.mode === 'walk') { e.d = Math.max(0, e.d - NUM.knightAttack.d); e.blockedBy = null; } // Champion
   }
   fx({ type: u.b >= 4 ? 'ring' : 'swing', x: u.x, y: u.y, face: u.face, r: st.range, t: 0.2, c: '#d8dde6' }); sfx.hit();
 }
 function spearmanAttack(u, st, foes) {
-  const t = foes.find(e => RESISTS[e.kind] && RESISTS[e.kind].includes('finesse')) || foes[0]; // Armored first: that is his job
+  const t = foes.find(e => e.res.length && e.res.length.includes('finesse')) || foes[0]; // Armored first: that is his job
   for (const e of thrust(u, t, st.range, st.targets)) {
-    let d = st.dmg; if ((RESISTS[e.kind] || []).includes('finesse')) d *= tune.spear_armor;
+    let d = st.dmg; if ((e.res).includes('finesse')) d *= tune.spear_armor;
     if (u.a >= 3 && ELITE[e.kind]) d *= NUM.spearmanAttack.d; // Brace
     const held = e.blockedBy || (e.mode === 'attack' ? e.target : null); if (u.b >= 3 && held && held.kind === 'knight') d *= NUM.spearmanAttack.d_2; // Set Spears
     hurtEnemy(e, d, false, 'finesse', true);

@@ -7,9 +7,9 @@ function simUnits(dt) {
   for (const u of state.units.filter(v => v.dead)) removeUnit(u);
   updateBonds();
   updateSupports(dt);
-  for (const f of state.flares) { f.t -= dt; for (const e of state.enemies) if (e.kind === 'badger' && rdist(e, f) <= f.r) e.revealT = Math.max(e.revealT || 0, NUM.simUnits.revealT); }
+  for (const f of state.flares) { f.t -= dt; for (const e of state.enemies) if (rdist(e, f) <= f.r) e.revealT = Math.max(e.revealT || 0, NUM.simUnits.revealT); }
   state.flares = state.flares.filter(f => f.t > 0);
-  for (const l of state.units) if (l.kind === 'cassia' && l.b >= NUM.simUnits.b_limit && l.down <= 0) for (const e of state.enemies) if (e.kind === 'badger' && rdist(e, l) <= stats(l).range) e.revealT = Math.max(e.revealT || 0, NUM.simUnits.revealT_2); // Full Arsenal: her whole range stays lit
+  for (const l of state.units) if (l.kind === 'cassia' && l.b >= NUM.simUnits.b_limit && l.down <= 0) for (const e of state.enemies) if (rdist(e, l) <= stats(l).range) e.revealT = Math.max(e.revealT || 0, NUM.simUnits.revealT_2); // Full Arsenal: her whole range stays lit
   for (const u of state.units) {
     SRC = u; u.rushT = Math.max(0, (u.rushT || 0) - dt);
     u.anim += dt; u.flash = Math.max(0, u.flash - dt); u.blind = false;
@@ -33,7 +33,9 @@ function simUnits(dt) {
       if (u.down <= 0) { u.down = 0; u.hp = stats(u).maxhp * NUM.simUnits.hp; if (u.kind === 'brynja') { u.rematchT = tune.rematch_time; fx({ type: 'text', x: u.x, y: u.y - 68, s: T.rematch, c: '#ff9a5a', t: 1.4 }); } u.frenzy = 0; sfx.up(); fx({ type: 'text', x: u.x, y: u.y - 50, s: T.back_up, c: '#bff0a0', t: 1 }); }
       continue;
     }
-    if (state.phase !== 'wave' || flooded(u)) continue;
+    for (const k of ['stoneT', 'knockT', 'noHealT', 'dizzyT']) if (u[k] > 0) u[k] -= dt;
+    if ((u.stoneT > 0 || u.knockT > 0 || u.noHealT > 0) && cleansed(u)) u.stoneT = u.knockT = u.noHealT = 0;
+    if (state.phase !== 'wave' || flooded(u) || u.stoneT > 0 || u.knockT > 0) continue;
     const st = stats(u), rate = (st.rate || 1) * inspireMul(u);
     u.cd -= dt; u.abil -= dt; u.abil2 -= dt; u.snareCd = (u.snareCd || 0) - dt;
     if (u.kind === 'merchant') {
@@ -46,7 +48,7 @@ function simUnits(dt) {
         const allies = state.units.filter(v => v.down <= 0 && v.hp < stats(v).maxhp && rdist(v, u) <= st.range);
         if (allies.length) {
           allies.sort((p, q) => p.hp / stats(p).maxhp - q.hp / stats(q).maxhp);
-          for (const v of st.area ? allies : [allies[0]]) { v.hp = Math.min(stats(v).maxhp, v.hp + st.heal); fx({ type: 'heal', x: v.x, y: v.y - 20, t: 0.6 }); }
+          for (const v of st.area ? allies : [allies[0]]) { if (v.noHealT > 0) continue; v.hp = Math.min(stats(v).maxhp, v.hp + st.heal); fx({ type: 'heal', x: v.x, y: v.y - 20, t: 0.6 }); }
           u.cd = 1 / rate;
         }
       }
@@ -87,7 +89,7 @@ function simUnits(dt) {
       }
       if (u.b >= 4 && u.abil2 <= 0 && foes.length) { // Pin the leader
         const lead = [...foes].sort((p, q) => progress(q) - progress(p))[0];
-        u.abil2 = NUM.simUnits.abil2; hurtEnemy(lead, NUM.simUnits.hurtEnemy_2, false, 'finesse'); lead.stun = Math.max(lead.stun, lead.kind === 'alpha' ? NUM.simUnits.stun_alpha : NUM.simUnits.stun_2);
+        u.abil2 = NUM.simUnits.abil2; hurtEnemy(lead, NUM.simUnits.hurtEnemy_2, false, 'finesse'); lead.stun = Math.max(lead.stun, lead.kind === 'greyback' ? NUM.simUnits.stun_alpha : NUM.simUnits.stun_2);
         fx({ type: 'text', x: lead.x, y: aimY(lead) - 24, s: T.pinned, c: '#ffe28a', t: 1 }); sfx.hit();
       }
     }
@@ -166,19 +168,19 @@ function simUnits(dt) {
       for (let i = 0; i < Math.min(st.shots, foes.length); i++) {
         const e = foes[i], sn = e.sneak || (e.sneak = {}); let d = st.dmg;
         if (u.a >= 2 && !sn[u.id]) { sn[u.id] = 1; d *= NUM.simUnits.d_3; } // Sneak Attack
-        if (e.kind === 'badger') d *= tune.ninja_camo;
+        if (sneaky(e)) d *= tune.ninja_camo;
         shoot(u, e, 'star', d, { pierce: st.pierce });
       }
       sfx.shot();
     } else if (MELEE.has(u.kind)) {
       const e = foes[0]; sfx.hit(); // the swing lands on its target and on every enemy it is holding
       for (const h of state.enemies) if (h !== e && h.blockedBy === u && h.hp > 0) hurtEnemy(h, st.dmg, false, 'might', st.punct);
-      if (st.execute && e.kind !== 'alpha' && e.hp < e.maxhp * NUM.simUnits.hp_limit) { hurtEnemy(e, e.hp + 1); fx({ type: 'text', x: e.x, y: e.y - 36, s: T.execute, c: '#ff8a7a', t: 0.8 }); }
+      if (st.execute && e.kind !== 'greyback' && e.hp < e.maxhp * NUM.simUnits.hp_limit) { hurtEnemy(e, e.hp + 1); fx({ type: 'text', x: e.x, y: e.y - 36, s: T.execute, c: '#ff8a7a', t: 0.8 }); }
       else hurtEnemy(e, st.dmg, false, 'might', st.punct);
       if (st.bleed && e.hp > 0) addBleed(e);
       fx({ type: 'swing', x: u.x, y: u.y, face: u.face, t: 0.2 });
       if (st.stun) { e.staggerT = tune.stagger_time; tipOnce('stagger'); } // Bash 1: every swing staggers
-      if (st.knock && e.mode === 'walk' && e.kind !== 'alpha') { e.d = Math.max(0, e.d - NUM.simUnits.d_4); if (e.blockedBy === u) e.blockedBy = null; }
+      if (st.knock && e.mode === 'walk' && e.kind !== 'greyback') { e.d = Math.max(0, e.d - NUM.simUnits.d_4); if (e.blockedBy === u) e.blockedBy = null; }
     }
   }
 }
@@ -190,33 +192,35 @@ function blockCap(s) {
   return 0;
 }
 function groundSpeed(e) {
-  let sp = tune[e.kind + '_speed'];
+  let sp = foeSpeed(e);
+  if (ENEMY[e.kind].unshakable) return sp;
   if (inMud(e.x, e.y)) sp *= 1 - tune.mud_slow;
   if (tidePhase() === 'high' && onFlats(e.x, e.y)) sp *= 1 - tune.tide_slow;
   for (const z of state.zones) if (rdist(e, z) <= z.r) sp *= 1 - tune.frost_slow;
   if (e.slowT > 0) sp *= 1 - e.slowK;
   if (e.caughtT > 0) return 0;
-  if (e.snareT > 0) sp = e.kind === 'alpha' ? sp * NUM.groundSpeed.sp_alpha : 0;
+  if (e.snareT > 0) sp = e.kind === 'greyback' ? sp * NUM.groundSpeed.sp_alpha : 0;
   return sp;
 }
 function simEnemies(dt) {
   for (const s of state.units) { s.engaged = 0; s.guardN = 0; }
   for (const e of state.enemies) if (e.blockedBy && e.hp > 0) {
     if (blockCap(e.blockedBy) <= 0 || !state.units.includes(e.blockedBy) || !detects(e.blockedBy, e)) e.blockedBy = null;
-    else e.blockedBy.engaged += e.kind === 'alpha' ? NUM.simEnemies.engaged_alpha : 1;
+    else e.blockedBy.engaged += e.kind === 'greyback' ? NUM.simEnemies.engaged_alpha : 1;
   }
   for (const e of state.enemies) {
     if (e.hp <= 0) continue;
     e.anim += dt; e.flash = Math.max(0, e.flash - dt); e.markT = Math.max(0, e.markT - dt); e.revealT = Math.max(0, (e.revealT || 0) - dt);
-    if (state.huntOn && e.kind === 'alpha' && !hidden(e)) { e.markT = Math.max(e.markT, NUM.simEnemies.markT); e.haskMark = true; } // The Hunt
+    if (state.huntOn && e.kind === 'greyback' && !hidden(e)) { e.markT = Math.max(e.markT, NUM.simEnemies.markT); e.haskMark = true; } // The Hunt
     if (e.slowT > 0) e.slowT -= dt;
     e.sunderT = Math.max(0, e.sunderT - dt); e.snareT = Math.max(0, e.snareT - dt);
     e.lowT = Math.max(0, (e.lowT || 0) - dt); e.caughtT = Math.max(0, (e.caughtT || 0) - dt);
     if (e.caughtT > 0 && (!state.units.includes(e.catcher) || e.catcher.down > 0)) e.caughtT = 0; // he went down: it slips the collar
     if (e.weak > 1) { e.weakT -= dt; if (e.weakT <= 0) { e.weak--; e.weakT = tune.weak_fade; } } // extra stacks fade to the base
     if (!tickStatus(e, dt)) continue;
+    if (foeStep(e, dt) || e.hp <= 0) continue;
     if (e.bleed > 0) { e.bleedT -= dt; hurtEnemy(e, tune.bleed_dps * e.bleed * dt); if (e.bleedT <= 0) e.bleed = 0; if (e.hp <= 0) continue; }
-    if (e.kind === 'alpha' && (e.stun > 0 || e.staggerT > 0)) { e.stun = 0; e.staggerT = 0; if (e.windup > 0) { e.windup = 0; e.slamCd = Math.max(e.slamCd, NUM.simEnemies.slamCd); } } // the boss never stops walking
+    if (e.kind === 'greyback' && (e.stun > 0 || e.staggerT > 0)) { e.stun = 0; e.staggerT = 0; if (e.windup > 0) { e.windup = 0; e.slamCd = Math.max(e.slamCd, NUM.simEnemies.slamCd); } } // the boss never stops walking
     if (e.stun > 0) { e.stun -= dt; continue; }
     if (e.staggerT > 0) { e.staggerT -= dt; if (e.windup > 0) { e.windup = 0; e.slamCd = Math.max(e.slamCd, NUM.simEnemies.slamCd_2); } continue; } // loses the attack it was about to make
     if (e.mode === 'gather') {
@@ -227,7 +231,7 @@ function simEnemies(dt) {
     if (e.mode === 'shadow') { e.t -= dt; if (e.t <= 0) { e.mode = 'fly'; e.x = 10; } continue; }
     if (e.mode === 'fly' && e.groundT > 0) { e.groundT -= dt; continue; } // netted: stuck on the ground for a moment
     if (e.mode === 'fly') {
-      let sp = tune.flyer_speed; if (e.slowT > 0) sp *= 1 - e.slowK;
+      let sp = foeSpeed(e); if (e.slowT > 0) sp *= 1 - e.slowK;
       const dd = Math.hypot(M.gate.x - e.x, M.gate.y - e.y);
       e.x += (M.gate.x - e.x) / dd * sp * dt; e.y += (M.gate.y - e.y) / dd * sp * dt; e.face = 1;
       if (dd < NUM.simEnemies.dd_limit) gateHit(e);
@@ -251,7 +255,7 @@ function simEnemies(dt) {
       if (tgt) {
         tgt.guardN = (tgt.guardN || 0) + 1;
         let tx = tgt.x, ty = tgt.y, reach = NUM.simEnemies.reach;
-        if (e.kind === 'wolf') { // circles first (the tell), then goes in from its own side
+        if (ENEMY[e.kind].hunts) { // circles first (the tell), then goes in from its own side
           const R = e.circleT > 0 ? NUM.simEnemies.R : NUM.simEnemies.R_2; if (e.circleT > 0) e.ang += 1.5 * dt;
           tx += Math.cos(e.ang) * R; ty += Math.sin(e.ang) * R * PERSP; reach = NUM.simEnemies.reach_2;
           if (e.circleT > 0 && Math.hypot(tgt.x - e.x, tgt.y - e.y) < NUM.simEnemies.hypot_limit) e.circleT -= dt;
@@ -259,7 +263,7 @@ function simEnemies(dt) {
         const dd = Math.hypot(tx - e.x, ty - e.y), close = Math.hypot(tgt.x - e.x, tgt.y - e.y) <= NUM.simEnemies.hypot_limit_2;
         if (dd > reach && !(e.snareT > 0) && !(e.caughtT > 0)) { const mv = Math.min(dd, offSpeed(e) * dt); e.x += (tx - e.x) / dd * mv; e.y += (ty - e.y) / dd * mv; }
         e.face = tgt.x < e.x ? -1 : 1;
-        if (close && !(e.circleT > 0)) hurtUnit(tgt, foeDps(e) * dt);
+        if (close && !(e.circleT > 0)) { if (ENEMY[e.kind].sting) tgt.noHealT = FOE_RULE.sting_time; hurtUnit(tgt, foeDps(e) * dt); }
       }
       if (e.t <= 0 || !tgt) { if (e.called) e.called = false; else { const n = nearestRoad(e.x, e.y); e.ri = n.ri; e.d = n.d; } e.mode = 'join'; }
       continue;
@@ -270,27 +274,27 @@ function simEnemies(dt) {
       else { const mv = Math.min(dd, offSpeed(e) * dt); e.x += (p.x - e.x) / dd * mv; e.y += (p.y + e.off - e.y) / dd * mv; }
       continue;
     }
-    if (e.kind === 'wolf' && !e.hunted && !(e.hushT > 0) && e.d > NUM.simEnemies.d_limit) { // the pack leaves the road, once
-      const t = loneliest(); if (t) { e.hunted = true; e.mode = 'attack'; e.target = t; e.t = tune.wolf_hunt_time; e.blockedBy = null; continue; }
+    if (ENEMY[e.kind].hunts && !e.hunted && !(e.hushT > 0) && e.d > NUM.simEnemies.d_limit) { // the pack leaves the road, once
+      const t = loneliest(); if (t) { e.hunted = true; e.mode = 'attack'; e.target = t; e.t = ENEMY[e.kind].latch ? 999 : tune.wolf_hunt_time; e.blockedBy = null; continue; }
     }
     // walking the road: shields and a sword-hero hold ground enemies
-    if (!e.blockedBy && e.kind !== 'swarm') {
+    if (!e.blockedBy && !ENEMY[e.kind].rush) {
       for (const s of state.units) {
         const cap = blockCap(s); if (!cap) continue;
         if (!detects(s, e)) continue; // camo slips past anyone who can't see it
         if (e.passed && e.passed.includes(s.pet || s.id)) continue; // the boss only stops once per guard; a whole pack counts as one
-        if (Math.hypot(s.x - e.x, s.y - e.y) < NUM.simEnemies.hypot_limit_3 && s.engaged + (e.kind === 'alpha' ? cap : 1) <= cap) {
-          e.blockedBy = s; s.engaged += e.kind === 'alpha' ? NUM.simEnemies.engaged_alpha_2 : 1; break;
+        if (Math.hypot(s.x - e.x, s.y - e.y) < NUM.simEnemies.hypot_limit_3 && s.engaged + (e.kind === 'greyback' ? cap : 1) <= cap) {
+          e.blockedBy = s; s.engaged += e.kind === 'greyback' ? NUM.simEnemies.engaged_alpha_2 : 1; break;
         }
       }
     }
-    if (!e.blockedBy && e.kind === 'swarm') {
+    if (!e.blockedBy && ENEMY[e.kind].rush) {
       for (const s of state.units) {
         if (!(s.kind === 'shield' || s.kind === 'captain') || blockCap(s) <= 0 || !stats(s).taunt) continue;
         if (Math.hypot(s.x - e.x, s.y - e.y) < NUM.simEnemies.hypot_limit_4 && s.engaged < stats(s).block + 2) { e.blockedBy = s; s.engaged++; break; }
       }
     }
-    if (e.kind === 'alpha') {
+    if (e.kind === 'greyback') {
       e.slamCd -= dt;
       if (e.windup > 0) {
         e.windup -= dt;
@@ -314,13 +318,13 @@ function simEnemies(dt) {
     }
     if (e.blockedBy) {
       const b = e.blockedBy; e.face = b.x < e.x ? -1 : 1;
-      if (e.kind === 'alpha' && (e.holdT = (e.holdT || 0) + dt) >= tune.boss_hold) { // a few seconds per guard, then it shoves through
+      if (e.kind === 'greyback' && (e.holdT = (e.holdT || 0) + dt) >= tune.boss_hold) { // a few seconds per guard, then it shoves through
         e.holdT = 0; (e.passed = e.passed || []).push(b.pet || b.id); e.blockedBy = null;
         fx({ type: 'text', x: e.x, y: e.y - 50, s: T.breaks_through, c: '#ff8a5a', t: 1 }); state.shake = 0.25; continue;
       }
       const dps = foeDps(e);
       hurtUnit(b, b.kind === 'monk' && b.a >= NUM.simEnemies.a_limit ? dps * dt * NUM.simEnemies.hurtUnit_a4 : dps * dt); // Unmoving Mountain: heals back some of each hit
-      if (b.kind === 'monk' && b.a >= NUM.simEnemies.a_limit_2 && (b.mtnCd = (b.mtnCd || 0) - dt) <= 0 && e.kind !== 'alpha' && e.mode === 'walk') {
+      if (b.kind === 'monk' && b.a >= NUM.simEnemies.a_limit_2 && (b.mtnCd = (b.mtnCd || 0) - dt) <= 0 && e.kind !== 'greyback' && e.mode === 'walk') {
         b.mtnCd = NUM.simEnemies.mtnCd; e.d = Math.max(0, e.d - NUM.simEnemies.d); e.blockedBy = null; fx({ type: 'text', x: e.x, y: e.y - 30, s: T.pushed_back, c: '#ffcf8a', t: 0.6 });
       }
       continue;
@@ -353,7 +357,7 @@ function simEnemies(dt) {
   state.enemies = state.enemies.filter(e => e.hp > 0);
 }
 function gateHit(e) {
-  e.hp = 0; const g = tune['gate_dmg_' + e.kind + (e.kind === 'alpha' && state.mode === 'journey' ? '_journey' : '')];
+  e.hp = 0; const g = ENEMY[e.kind].boss && state.mode === 'journey' ? FOE_RULE.boss_gate_journey : ENEMY[e.kind].gate;
   state.gate -= g; state.shake = 0.2; sfx.gate();
   fx({ type: 'text', x: M.gate.x - 20, y: M.gate.y - 60, s: '-' + g, c: '#ff6a5a', t: 1 });
   events.push({ type: 'gate', dmg: g });
@@ -365,14 +369,15 @@ function simShots(dt) {
     if (e.hp <= 0) { s.done = true; continue; }
     if (dd <= mv) {
       s.done = true; SRC = s.src;
-      if (s.siege) { e.sunderT = Math.max(e.sunderT, tune.sunder_time * NUM.simShots.sunderT); if (RESISTS[e.kind]) tipOnce('sunder'); }
+      if (s.siege) { e.sunderT = Math.max(e.sunderT, tune.sunder_time * NUM.simShots.sunderT); if (e.res.length) tipOnce('sunder'); }
+      PIERCING = !!(s.pierce || s.through);
       if (s.blast) blastHit(s, e); else hurtEnemy(e, s.dmg, s.crit, s.type, s.punct); sfx.hit();
       if (s.suppress && e.hp > 0) suppress(e, s.src);
       if (s.through && !isAir(e)) state.enemies.filter(o => o !== e && o.hp > 0 && !hidden(o) && !camo(o) && !isAir(o) && o.mode !== 'gather' && Math.hypot(o.x - e.x, o.y - e.y) < NUM.simShots.hypot_limit).slice(0, s.through).forEach(o => { hurtEnemy(o, s.dmg * NUM.simShots.hurtEnemy, false, s.type); if (s.suppress && o.hp > 0) suppress(o, s.src); });
       if (s.netDown && e.hp > 0 && isAir(e)) groundFlyer(e, s.src.b >= NUM.simShots.b_limit);
       if (s.netDown && s.src.b === NUM.simShots.amount && e.groundT > 0) e.groundT = tune.net_time * NUM.simShots.groundT;
-      if (s.pin && e.hp > 0 && e.kind !== 'alpha' && !isAir(e)) { e.snareT = Math.max(e.snareT, NUM.simShots.snareT); fx({ type: 'text', x: e.x, y: e.y - 36, s: T.pinned_2, c: '#bff0a0', t: 0.7 }); }
-      if (s.siege && e.hp > 0 && e.mode === 'walk' && e.kind !== 'alpha') { e.d = Math.max(0, e.d - NUM.simShots.d); e.blockedBy = null; }
+      if (s.pin && e.hp > 0 && e.kind !== 'greyback' && !isAir(e)) { e.snareT = Math.max(e.snareT, NUM.simShots.snareT); fx({ type: 'text', x: e.x, y: e.y - 36, s: T.pinned_2, c: '#bff0a0', t: 0.7 }); }
+      if (s.siege && e.hp > 0 && e.mode === 'walk' && e.kind !== 'greyback') { e.d = Math.max(0, e.d - NUM.simShots.d); e.blockedBy = null; }
       if (s.bleed) addBleed(e);
       if (s.snare && e.mode === 'walk') { e.snareT = tune.snare_time; tipOnce('snare'); fx({ type: 'text', x: e.x, y: e.y - 36, s: T.snared, c: '#bff0a0', t: 0.8 }); }
       if (s.slow) { e.slowT = 1; e.slowK = Math.max(e.slowK * (e.slowT > 0 ? 1 : 0), tune.staff_slow); }
@@ -382,6 +387,7 @@ function simShots(dt) {
       if (s.whistle) { e.slowT = NUM.simShots.slowT_2; e.slowK = Math.max(e.slowK, NUM.simShots.slowK_2); }
       if (s.pierce) for (const next of state.enemies.filter(o => o !== e && o.hp > 0 && o.mode === 'walk' && Math.hypot(o.x - e.x, o.y - e.y) < NUM.simShots.hypot_limit_2).slice(0, Number(s.pierce))) // how many more it goes through
         hurtEnemy(next, s.dmg * NUM.simShots.hurtEnemy_2, false, s.type, s.punct);
+      PIERCING = false;
     } else { s.x += (tx - s.x) / dd * mv; s.y += (ty - s.y) / dd * mv; s.ang = Math.atan2(ty - s.y, tx - s.x); }
   }
   state.shots = state.shots.filter(s => !s.done);
@@ -395,9 +401,10 @@ function simWave(dt) {
     if (now === 'high') { for (const u of state.units) if (onFlats(u.x, u.y) && u.down <= 0) fx({ type: 'text', x: u.x, y: u.y - 50, s: T.flooded, c: '#9ad0ff', t: 1.2 }); }
     if (now === 'low' && before === 'high') say(T.the_tide_goes_out, 1.5);
   }
+  warnNext();
   while (state.queue.length && state.queue[0].t <= state.waveT) {
     const q = state.queue.shift();
-    if (q.kind === 'swarm') spawnSwarm(q.n, q.ri);
+    if (q.n) spawnSwarm(q.n, q.ri, q.kind);
     else if (q.kind === 'villager') state.villagers.push({ d: 0, x: M.vpath[0][0], y: M.vpath[0][1], anim: rng() * 6, face: 1 });
     else spawn(q.kind, q.ri);
   }

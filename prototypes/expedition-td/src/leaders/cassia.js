@@ -5,7 +5,7 @@ function payBounty(u, g) { // all her gold goes through here: one flat cap per w
   state.bountyPaid += g; state.gold += g; return g;
 }
 const cassiaUp = need => state.units.find(u => u.kind === 'cassia' && u.down <= 0 && (u.c || 0) >= need);
-const ELITE = { burrower: 2, alpha: 5 }; // who counts as an elite, and what their bounty is worth
+const ELITE = new Proxy({}, { get: (_, k) => ENEMY[k] && (ENEMY[k].boss ? 5 : ENEMY[k].elite ? 2 : undefined) }); // the file loads before the enemy table // who counts as an elite, and what their bounty is worth
 function postBounties(u, dt) {
   if (u.c < 2) return;
   const seen = state.enemies.filter(e => e.hp > 0 && !hidden(e) && e.mode !== 'gather' && !camo(e));
@@ -30,7 +30,7 @@ function groundFlyer(e, forever) { // Net Bolt: down where its shadow is; Full A
 }
 function blast(x, y, r, dmg, sunder) {
   for (const e of state.enemies) if (e.hp > 0 && !hidden(e) && !camo(e) && e.mode !== 'gather' && !isAir(e) && Math.hypot(e.x - x, (e.y - y) / PERSP) <= r) {
-    if (sunder) { e.sunderT = Math.max(e.sunderT, tune.sunder_time); if (RESISTS[e.kind]) tipOnce('sunder'); }
+    if (sunder) { e.sunderT = Math.max(e.sunderT, tune.sunder_time); if (e.res.length) tipOnce('sunder'); }
     hurtEnemy(e, dmg, false, 'artifice');
   }
   fx({ type: 'ring', x, y, r, t: 0.35, c: '#ffb060', fill: true });
@@ -59,7 +59,7 @@ function cassiaShoot(u, st, foes, mul) { // one bolt; sets her own cooldown: a s
   if (u.c >= 3) foes.sort((p, q) => !!q.bounty - !!p.bounty); // Dead or Alive: the money first (stable sort keeps the rest)
   u.shotN = (u.shotN || 0) + 1;
   const e = u.a >= 4 ? foes[u.shotN % Math.min(NUM.cassiaShoot.e_a4, foes.length)] : foes[0]; u.last = e;
-  const armored = (RESISTS[e.kind] || []).includes('finesse') && !(e.sunderT > 0);
+  const armored = (e.res).includes('finesse') && !(e.sunderT > 0);
   const every = u.b >= 4 && armored ? 1 : Math.max(1, Math.round((u.b >= 4 ? tune.blast_shots / 2 : tune.blast_shots) / tricks(u)));
   if (u.payload && !isAir(e)) { u.payload = false; shoot(u, e, 'blast', 0, { blast: tune.payload_radius, bdmg: st.dmg * tune.payload_mul, payload: true }); fx({ type: 'text', x: u.x, y: u.y - 70, s: T.payload, c: '#ffb060', t: 0.9 }); }
   else if (u.b >= 3 && !isAir(e) && u.shotN % every === 0) shoot(u, e, 'blast', 0, { blast: tune.blast_radius, bdmg: st.dmg * tune.blast_mul });
@@ -73,12 +73,12 @@ function cassiaShoot(u, st, foes, mul) { // one bolt; sets her own cooldown: a s
 function suppress(e, u) { // Suppressing Fire
   const big = u.a >= 5; e.slowK = Math.max(e.slowT > 0 ? e.slowK : 0, tune.suppress_slow + (big ? NUM.suppress.slowK : 0)); e.slowT = Math.max(e.slowT, 1);
   e.supN = state.t - (e.supT || -9) < NUM.suppress.t_limit ? (e.supN || 0) + 1 : 1; e.supT = state.t;
-  if (e.kind !== 'alpha' && e.supN >= tune.suppress_hits - (big ? 1 : 0)) { e.supN = 0; e.staggerT = tune.stagger_time; tipOnce('stagger'); }
+  if (e.kind !== 'greyback' && e.supN >= tune.suppress_hits - (big ? 1 : 0)) { e.supN = 0; e.staggerT = tune.stagger_time; tipOnce('stagger'); }
 }
 function catchpoleSpecials(u, dt) {
   u.catchCd = (u.catchCd || NUM.catchpoleSpecials.catchCd) - dt; u.tossCd = (u.tossCd || NUM.catchpoleSpecials.tossCd) - dt;
   if (u.a < 2 && u.b < 4) return;
-  const near = enemiesInRange(u, stats(u).range, false).filter(e => e.kind !== 'alpha' && (e.mode === 'walk' || e.mode === 'attack'));
+  const near = enemiesInRange(u, stats(u).range, false).filter(e => e.kind !== 'greyback' && (e.mode === 'walk' || e.mode === 'attack'));
   if (u.a >= 2 && u.catchCd <= 0) { // Collar; Big Game: elites too, for less time
     const t = near.filter(e => !(e.caughtT > 0) && (u.a >= 4 || !ELITE[e.kind])).sort((p, q) => q.hp - p.hp)[0];
     if (t) { u.catchCd = tune.catch_every; t.caughtT = tune.catch_time * (ELITE[t.kind] ? NUM.catchpoleSpecials.caughtT : 1); t.caughtTier = u.a; t.catcher = u; tipOnce('caught'); fx({ type: 'text', x: t.x, y: t.y - 38, s: T.caught, c: '#ffcf8a', t: 0.8 }); sfx.hit(); }
@@ -93,7 +93,7 @@ function arbalistShoot(u, st, foes) {
   if (u.b >= 4) { // Overwatch: whoever is hitting a tower near him goes first
     const t = foes.find(x => [x.blockedBy, x.mode === 'attack' ? x.target : null].some(v => v && v.down <= 0 && rdist(v, u) <= tune.aura_range)); if (t) { e = t; d *= NUM.arbalistShoot.d; }
   }
-  if (u.a >= 2 && (RESISTS[e.kind] || []).includes('finesse')) d *= tune.arbalist_armor;
+  if (u.a >= 2 && (e.res).includes('finesse')) d *= tune.arbalist_armor;
   const siege = u.a >= 4 && u.shotN % 4 === 0, pin = u.a >= 3 && !siege && u.shotN % 3 === 0;
   shoot(u, e, 'snipe', d * (siege ? NUM.arbalistShoot.shoot : 1), { punct: st.punct, pin, siege }); (siege ? sfx.strike : sfx.shot)();
 }

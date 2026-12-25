@@ -22,7 +22,6 @@ const T = {
   greymane_pack_they_leave_the: "Greymane pack: they leave the road and hunt whoever stands most alone. A Knight nearby takes the bites instead.",
   delver_badger_camo_your_hero: "Delver Badger: camo. Your hero sees it up close; most towers need a scout. Once Marked, everyone can.",
   resists_use: (name, PROP_NAME, name2, ANSWERS) => `${name}: ${PROP_NAME}, resists ${name2}. Use ${ANSWERS}.`,
-  resisted: "resisted",
   crit: "crit!",
   level: "Level ",
   place_your_hero_first_it: "Place your hero first: it is free.",
@@ -279,3 +278,36 @@ const CONTROLS = [
 ];
 Object.assign(T, { battle_one: 'battle' });
 Object.assign(T, { holds: n => `${n} holds!`, hounds: n => `${n} hound(s)`, heal_n: n => `heal ${n}`, dmg_n: n => `dmg ${n}`, fell_at: n => `${n} fell.`, n_battles: n => `${n} battles` });
+// ---- Stage 2: enemies -----------------------------------------------------------------
+Object.assign(T, {
+  resisted: 'RESIST', cracked: 'CRACK!', holed: 'HOLED!', missed: 'miss', shielded: 'the bull takes it', claw_side: 'claw: half', unmoved: 'barely a scratch',
+  boulder: 'boulder', boulder_broke: 'boulder broken!', curls: 'curls up', shell_breaks: 'the shell breaks!', to_sand: 'falls to sand', falls: 'down... for now',
+  unshakable: 'UNSHAKABLE', found: 'FOUND!', stays_down: 'stays down!', rises: 'gets back up!', regrows: 'regrows', no_regrow: 'no regrowth!',
+  charge_stopped: 'charge stopped!', blocked_charge: 'BLOCK!', knocked_back: 'knocked back', paws: 'paws the ground', roars: 'ROAR', shriek: 'SCREE!',
+  circling: 'circling', slime_heals: 'slime heals', click: 'click click', stare_broken: 'stare broken!', stone: 'turned to stone', eyes_flash: 'eyes flash',
+  croaks: 'throat swells', knocked_down: 'knocked down', goes_quiet: 'it goes quiet...', test_enemy: 'Spawn',
+  foe_tip: (name, tip) => `${name}: ${tip}`,
+  sign: {
+    brushhare: 'rustle', tuskback: 'snort', fieldrats: 'the grass rustles', badger: 'dirt mounds form', kite: 'a shriek overhead', greyback: 'a great bear rears up',
+    scalecurl: 'scales scrape', greymane: 'a howl, eyes in the trees', broodspinner: 'egg sacs glisten', thornback: 'wood cracks', hollowhare: 'hollow knocking',
+    glasswing: 'prism flashes', mireslug: 'a wet trail creeps in', cairnback: 'the ground shudders', veilmoth: 'fog rolls in', hoarback: 'snow shakes loose',
+    crab: 'claws click', bogleech: 'ripples in the wet', lanternfry: 'little lights bob', petrel: 'the wind turns', tortoise: 'timber creaks', scorpion: 'a tail rises',
+    vulture: 'a shadow circles', bats: 'a bell rings by itself', gravehound: 'a whimper', crawler: 'dry scraping on stone', toad: 'a deep croak', basilisk: 'eyes glint',
+    jackal: 'paw prints, no animal', scarab: 'a boulder rumbles', aurochs: 'bone creaks', lion: 'everything goes quiet',
+    spiderling: 'skitter', harekit: 'knocking', crablet: 'clicks', shard: 'scraping',
+  },
+  tip: {
+    brushhare: 'Anything works.', tuskback: 'Charges the first blocker. Stagger or Block stops it.', fieldrats: 'Runs past people for the gate. Pierce or Taunt.',
+    badger: 'Hidden underground, then surfaces behind you. Mark or snare it.', kite: 'Flies, and dives at the hurt. Use ranged.', greyback: 'Cannot be slowed or pushed. Spread out; Weakened.',
+    scalecurl: 'Armored. Curls and rolls when hit. Might or Puncture; Stagger stops the roll.', greymane: 'Hunts whoever stands alone. Stay close or Taunt.',
+    broodspinner: 'Bursts into spiderlings. Area or Pierce.', thornback: 'Armored and regrows. Might, then burst it down.', hollowhare: 'Hollow and splits. No Devotion; Puncture lets it in.',
+    glasswing: 'Flies, Warded. Not Arcana; Stagger or a net cracks the crystal.', mireslug: 'Pliant, regrows, heals those behind. Kill it first; Burn.',
+    cairnback: 'Blastproof, unstoppable. Raw damage; Weakened.', veilmoth: 'Flies Hidden and hides others. Mark or detection.', hoarback: 'Takes hits for small ones behind it. Pierce.',
+    crab: 'Half damage from its claw side. Both sides of the road.', bogleech: 'Latches on and drains until killed. Burn, or ranged friends.', lanternfry: 'A Hidden, Pliant school. Mark, Burn, area.',
+    petrel: 'Flies and cannot be pulled down. Raw ranged damage.', tortoise: 'Armored shell hides crabs. Might or Puncture, then area.', scorpion: 'Its sting stops healing. Stagger it; kill it early.',
+    vulture: 'Circles the downed so they rise slowly. Ranged, and keep people up.', bats: 'Make people miss. Area damage that hits Flying.', gravehound: 'Gets up once, faster. Poison or Burn keeps it down.',
+    crawler: 'Armored; pieces break off. Might, then area.', toad: 'Wakes the fallen. Hush it or kill it first.', basilisk: 'Turns a person to stone. Stagger breaks the stare. Artifice or Devotion.',
+    jackal: 'Falls to sand once and reforms. Burn stops that.', scarab: 'A boulder soaks shots from ahead. Hit from behind.', aurochs: 'Rises Warded after dying Armored. Bring two damage types.',
+    lion: 'Stands still and barely takes harm. Hit it when it moves.', spiderling: 'Small.', harekit: 'Small and Hollow.', crablet: 'Small.', shard: 'Small and Armored.',
+  },
+});

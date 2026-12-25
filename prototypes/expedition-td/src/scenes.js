@@ -6,7 +6,7 @@ const scenes = {
     update(dt) { state.t += dt; },
     draw() {
       clear('#6f9a4c'); text(T.figures, W / 2, 50, 32, '#fff', 'center', true);
-      const people = ['mc', 'archer', 'shield', 'support', 'hunter', 'merchant', 'villager'], foes = ['pip', 'walker', 'swarm', 'burrower', 'flyer', 'alpha'];
+      const people = ['mc', 'archer', 'shield', 'support', 'hunter', 'merchant', 'villager'], foes = ['brushhare', 'tuskback', 'fieldrats', 'badger', 'kite', 'greyback'];
       const names = { mc: T.hero, archer: T.archer, shield: T.shield_fighter, support: T.support, hunter: T.hunter, merchant: T.merchant, villager: T.villager };
       people.forEach((k, i) => { const x = 110 + i * 176; drawPerson(k, x, 290, 1, state.t); text(names[k], x, 320, 18, '#fff', 'center', true); });
       foes.forEach((k, i) => { const x = 130 + i * 204; drawEnemy(k, x, 580, 1, state.t); text(ENEMY[k].name, x, 610, 18, '#fff', 'center', true); });

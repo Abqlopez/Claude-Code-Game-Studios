@@ -31,7 +31,7 @@ const NUM = {
   merchant_stats: { range_b2: 1.3, income_a1: 0.5, income_a3: 0.5 },
   addUnit: { cd: 0.3, abil: 6, abil2: 10 },
   hurtUnit: { dmg: 0.8, dmg_2: 0.7, dmg_3: 0.5, hp_limit: 0.3, unbreakT: 5, unbreakCd: 30, lust: 0.5, lust_2: 0.02 },
-  spawn: { off: 14, slamCd: 3, t_limit: 4 },
+  spawn: { off: 14, slamCd: 3, t_limit: 4, warn: 2.5 },
   spawnSwarm: { t: 0.06 },
   loneliest: { n: 900 },
   foeDps: { amount_swarm: 3, amount_alpha: 25 },

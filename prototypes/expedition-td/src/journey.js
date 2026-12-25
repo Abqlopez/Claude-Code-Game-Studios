@@ -50,7 +50,7 @@ function startJourneyBattle() {
   state.mode = 'journey'; state.squad = squadPick.slice(); state.node = n;
   const span = Math.min(tune.journey_waves, M.waves.length);
   const off = n.final ? M.waves.length - span : Math.min(J.fought, M.waves.length - span); // later battles start further in
-  state.waveOffset = off; state.waves = M.waves.slice(off, off + span).map(w => Object.assign({}, w, { groups: w.groups.filter(g => g.kind !== 'wolf') })); // no wolves in the Journey until Step 8
+  state.waveOffset = off; state.waves = M.waves.slice(off, off + span).map(w => Object.assign({}, w, { groups: w.groups.filter(g => g.kind !== 'greymane') })); // no wolves in the Journey until Step 8
   state.gold += J.allies.length * tune.ally_gold;
   state.mcLevel = 1 + 2 * J.perks.veteran;
   scene = 'play';

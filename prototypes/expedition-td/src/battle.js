@@ -17,7 +17,7 @@ function extraWaves(ws) { // skirmish only: waves 11-20 repeat waves 6-10 with m
   const out = [];
   for (let i = 0; i < 10; i++) {
     const src = ws[5 + (i % 5)], mul = 1.5 + 0.5 * Math.floor(i / 5);
-    out.push({ groups: src.groups.map(g => Object.assign({}, g, { count: g.kind === 'alpha' ? 1 + Math.floor(i / 5) : Math.ceil(g.count * mul) })) });
+    out.push({ groups: src.groups.map(g => Object.assign({}, g, { count: g.kind === 'greyback' ? 1 + Math.floor(i / 5) : Math.ceil(g.count * mul) })) });
   }
   return out;
 }
@@ -35,7 +35,7 @@ function startWave() {
   let alt = 0;
   for (const g of w.groups) {
     const road = () => g.road != null ? g.road : (alt++ % M.roads.length);
-    if (g.kind === 'swarm') state.queue.push({ t: g.delay, kind: 'swarm', n: g.count, ri: road() });
+    if (g.kind === 'fieldrats' || ENEMY[g.kind].flock) state.queue.push({ t: g.delay, kind: g.kind, n: ENEMY[g.kind].flock ? g.count * ENEMY[g.kind].flock : g.count, ri: road() });
     else for (let i = 0; i < g.count; i++) state.queue.push({ t: g.delay + i * (g.gap || 1), kind: g.kind, ri: road() });
   }
   if (w.villagers && M.vPath) for (let i = 0; i < tune.villagers_per_wave; i++) state.queue.push({ t: 2 + i * NUM.startWave.t, kind: 'villager' });
@@ -44,8 +44,8 @@ function startWave() {
   for (const m of state.units) if (m.kind === 'merchant' && m.a >= 4 && m.down <= 0) { state.gold += NUM.startWave.gold; fx({ type: 'text', x: m.x, y: m.y - 60, s: T.caravan_120, c: '#ffd75a', t: 1.5 }); }
   sfx.wave(); events.push({ type: 'wave', n: state.wave });
   if (haskUp(4, 'c')) { // Read the Wild
-    const names = { alpha: T.the_alpha, burrower: T.burrowers, flyer: T.gliders, badger: T.delver_badgers, wolf: T.a_greymane_pack }, seen = [];
-    for (const g of w.groups) if (names[g.kind] && !seen.some(x => x.startsWith(names[g.kind]))) seen.push(names[g.kind] + (g.road != null && M.roads.length > 1 ? T.road(g.road + 1) : ''));
+    const seen = [];
+    for (const g of w.groups) { const n = ENEMY[g.kind].name; if (g.kind !== 'brushhare' && !seen.some(x => x.startsWith(n))) seen.push(n + (g.road != null && M.roads.length > 1 ? T.road(g.road + 1) : '')); }
     if (seen.length && !(w.villagers && M.vPath)) { say(T.hask + seen.join(', ') + T.be_ready, 4); return; }
   }
   if (w.villagers && M.vPath) say(T.villagers_are_fleeing_to_the + tune.villager_gold + T.each, 4);
@@ -58,7 +58,7 @@ function endWave() {
   for (const m of state.units) if (m.kind === 'merchant' && m.a >= 2) bonus += Math.min(NUM.endWave.bonus_2, Math.floor(state.gold * NUM.endWave.bonus_3));
   let stalls = 0;
   for (const s of state.stalls) { if (s.hp > 0) stalls += tune.stall_gold; s.hp = tune.stall_hp; }
-  state.gold += bonus + stalls; state.phase = 'build'; state.zones = []; state.flares = []; state.guardT = 0; sfx.gold();
+  state.gold += bonus + stalls; state.phase = 'build'; state.zones = []; state.flares = []; state.fallen = []; state.guardT = 0; sfx.gold();
   for (const u of state.units) if (u.down > 0) { u.down = 0; u.hp = stats(u).maxhp * NUM.endWave.hp; if (u.kind === 'brynja') u.rematchT = tune.rematch_time; u.frenzy = 0; if (u.pid) state.outcomes[u.pid] = 'injured'; }
   if (state.wave >= state.waves.length) {
     state.won = true; state.gained = T.holds(state.node ? state.node.name : M.name); scene = 'results'; sfx.win(); events.push({ type: 'win' });
@@ -164,7 +164,7 @@ function heroStrike() {
     if (hidden(e) || e.mode === 'gather' || isAir(e)) continue;
     if (rdist(e, mc) <= tune.strike_radius) {
       addWeak(e); hurtEnemy(e, tune.strike_damage * (1 + tune.mc_level_bonus * (state.mcLevel - 1)), false, 'might');
-      if (e.kind !== 'alpha' && e.mode === 'walk') { e.d = Math.max(0, e.d - tune.strike_knockback); e.blockedBy = null; }
+      if (e.kind !== 'greyback' && e.mode === 'walk') { e.d = Math.max(0, e.d - tune.strike_knockback); e.blockedBy = null; }
       e.stun = Math.max(e.stun, NUM.heroStrike.stun);
     }
   }
@@ -178,7 +178,7 @@ function heroSkill() { // W: what it does depends on the weapon
   if (w === 'crossbow') { // a bolt through everything on the line toward the cursor
     const a = Math.atan2(mouse.y - (mc.y - 30), mouse.x - mc.x), len = stats(mc).range * NUM.heroSkill.len;
     const x2 = mc.x + Math.cos(a) * len, y2 = mc.y - 30 + Math.sin(a) * len;
-    for (const e of state.enemies) if (!hidden(e) && e.mode !== 'gather' && segDist(mc.x, mc.y - 30, x2, y2, e.x, e.y - (isAir(e) ? ALT : NUM.heroSkill.segDist)) < NUM.heroSkill.segDist_limit) { e.sunderT = tune.sunder_time; if (RESISTS[e.kind]) tipOnce('sunder'); hurtEnemy(e, tune.bolt_damage * lv, false, 'finesse'); }
+    for (const e of state.enemies) if (!hidden(e) && e.mode !== 'gather' && segDist(mc.x, mc.y - 30, x2, y2, e.x, e.y - (isAir(e) ? ALT : NUM.heroSkill.segDist)) < NUM.heroSkill.segDist_limit) { e.sunderT = tune.sunder_time; if (e.res.length) tipOnce('sunder'); hurtEnemy(e, tune.bolt_damage * lv, false, 'finesse'); }
     fx({ type: 'beam', x: mc.x, y: mc.y - 30, x2, y2, t: 0.35 }); sfx.strike(); state.skillCd = tune.bolt_cooldown * cdMul();
   } else if (w === 'sword') {
     state.guardT = tune.guard_time; state.skillCd = tune.guard_cooldown * cdMul(); sfx.slam();
