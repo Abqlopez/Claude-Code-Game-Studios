@@ -23,7 +23,7 @@ function drawLoot() {
   loot.forEach((k, i) => btn(W / 2 - 420 + i * 440, 300, 400, 80, (HWEAPONS[k] || HARMOR[k]).name, () => takeLoot(k), { size: 18, hot: true }));
 }
 const ENDINGS = { gods: ['You set the heart back in its place.', 'The wind stops, gently. The mountains will be the same tomorrow, and the day after.', 'Everyone you love is safe. No one will ever find anything new.', 'THE END: Original Gods'] };
-const endingOpen = id => id === 'gods';
+let endingOpen = id => id === 'gods';
 function playEnding(id) { camp.ending = id; saveCamp(); story(ENDINGS[id], () => { scene = 'route'; campNote = [T.ended]; }); }
 function summit() { story(['The Unchanging comes apart like old paper.', 'A body sits by the altar, long dead. In its hands: the heart, and one page.', REGION_PAGES.unchanging], () => { scene = 'ending'; }); }
 const ENDING_LIST = ['gods', 'ancient', 'change', 'nature', 'shatter'];

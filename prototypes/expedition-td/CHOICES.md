@@ -133,3 +133,11 @@
 - Boss reward: pick one of two second-tier weapons or armors you don't own (the named legendary boss gear is still undecided on Notion).
 - The Order and the Crownless are story lines on stops. Journal pages land in the Journal. Only Original Gods is open until Stage 9.
 - Vanguard now shows as Voss.
+
+## v28 (Stage 9)
+- All 15 quests: one 12-wave battle each with the story told as text pages; the walking/searching steps are not playable yet. A simple rule stands in for each twist (Brynja alone, Cassia no kill gold, Lucian stays up, Morwenna nobody down, Octavia gate 50+, Ottoline sits out).
+- Reward: keepsake, +25 trust, +5% damage for that leader. Outfits are not in yet.
+- Remnants: absorb or keep, then return at the four side stops. Absorbing removes the leader named on Notion.
+- Worldeater and Godless are the hero's weapon renamed with its Echo. Godless skips the journal pages and the three parts for now.
+- Trials are normal side battles (No Prayers bans Wildborn); "protect Octavia" and the god-self fight are not built.
+- Shatter ends with a 5-wave fuse battle.

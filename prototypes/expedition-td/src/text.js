@@ -1,6 +1,13 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  quest_retry: n => n + ' is not finished. Try again from the campfire.', got_keepsake: n => 'You got: ' + n + '.', go_on: 'Go on',
+  remnant_name: { seasons: 'Seasons', sky: 'Sky', earth: 'Earth', life: 'Life and Death' }, remnant_title: n => 'The Remnant of ' + n, absorb_gets: s => 'Absorb it: ' + s, absorb_costs: n => n + ' will beg you not to, then leave for good, taking their quest and keepsake.',
+  absorb_forever: 'This cannot be undone.', keep_it: 'Keep it to return', keep_sub: 'Return it at its side stop', absorb: 'Absorb it', absorb_sure: 'Sure? Click again', returned: n => 'The Remnant of ' + n + ' is home.', got_worldeater: 'The four Remnants grow into a weapon: Worldeater.',
+  quests_title: 'Quests', no_quests: 'No leader has a quest ready. Fight 3 battles together first.', ending_quests: 'Other endings', forge: 'Give Octavia your first weapon',
+  eq_ancient: n => 'Ancient Ones: return the four Remnants (' + n + '/4).', eq_change: (n, s, l, t) => 'God of Change: absorb 4 (' + n + '/4), a damage stat at 40 (' + s + '), Worldeater level 5 equipped (' + l + '), Trial: The One Who Took It' + (t ? ' (done).' : '.'),
+  eq_nature: d => 'Nature: finish The Confession' + (d ? ' (done).' : '.'), eq_shatter: (g, gr, t) => 'Shatter: no absorbing, Grit 30 (' + gr + '), Godless equipped' + (g ? ' (made)' : ' (Octavia\'s quest, then first weapon at level 5)') + ', Trial: No Prayers' + (t ? ' (done).' : '.'),
+  spot_quests: n => n ? 'Quests (' + n + '!)' : 'Quests',
   summer_now: 'Summer: the Wolf runs and hunts anyone standing alone.', winter_now: 'Winter: it hardens, and the cold slows everyone near it.', hunted_word: 'hunted!', turns_back: 'Silence. It turns back the moment.',
   loot_title: 'Take one', ending_q: 'You hold the heart. What happens to it?', ending_locked: 'Needs a quest', ended: 'The story is finished. You can keep playing side stops and Hunts.',
   ending_name: { gods: 'Put it back: the original gods', ancient: 'Bring back the ancient ones', change: 'Become the God of Change', nature: 'Give it to Nature', shatter: 'Shatter it' },

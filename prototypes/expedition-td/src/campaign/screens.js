@@ -44,8 +44,8 @@ function drawCampfire() {
   ctx.fillStyle = '#ff9a3a'; ctx.beginPath(); ctx.ellipse(W / 2, 330, 40 + Math.sin(clock.now() * 6) * 4, 24, 0, 0, 7); ctx.fill();
   ['mc', ...camp.joined.filter(k => !company.gone[k])].forEach((k, i, a) => { const ang = i / a.length * 6.283; drawPerson(k, W / 2 + Math.cos(ang) * 290, 350 + Math.sin(ang) * 130, 1, clock.now()); });
   const spots = [[T.spot_smith, () => openHero('campfire')], [T.spot_fire, () => { fitSquad(); scene = 'campsquad'; }], [T.spot_leaders, openCompany], [T.spot_trader, () => { scene = 'trader'; }], [T.spot_journal, () => { scene = 'journal'; }],
-    [T.spot_cordelia, () => { cordeliaLine = CORDELIA_LINES[camp.won % CORDELIA_LINES.length]; scene = 'cordelia'; }], [T.spot_map, () => { scene = 'route'; }]];
-  spots.forEach(([s, f], i) => btn(34 + i * 174, 556, 166, 54, s, f, { hot: i === 6 }));
+    [T.spot_cordelia, () => { cordeliaLine = CORDELIA_LINES[camp.won % CORDELIA_LINES.length]; scene = 'cordelia'; }], [T.spot_quests(questList().length), () => { scene = 'quests'; }], [T.spot_map, () => { scene = 'route'; }]];
+  spots.forEach(([s, f], i) => btn(22 + i * 155, 556, 150, 54, s, f, { hot: i === 7 }));
 }
 function drawCampSquad() {
   buttons = []; clear('#241d14');
