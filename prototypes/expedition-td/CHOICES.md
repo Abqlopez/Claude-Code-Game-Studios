@@ -76,3 +76,6 @@
 
 ## v21
 - Skirmish has its own hero, saved apart from the journey's, with all gear and Echoes unlocked. The map screen has New hero (N) and Change build (H), plus +10 levels and Weapon level buttons there for testing. Stat requirements still apply.
+
+## v22
+- Relic damage doubled after play feedback ("weak up close"): basic 3 to 6, rare 4 to 8, legendary 4.6 to 9.2. Range stays 120. This differs from the Hero Weapons page, which still lists the old numbers.

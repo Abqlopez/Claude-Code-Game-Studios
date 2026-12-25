@@ -6,7 +6,7 @@ const HERO = {
   types: {
     sword: [80, 1.8, 9, 10, 12, 12, 16, false, 'close', 1], greatsword: [70, 0.8, 22, 26, 30, 18, 18, false, 'close', 2],
     bow: [210, 1.3, 8, 9, 10, 14, 16, true, 'ranged', 0], crossbow: [175, 0.7, 14, 17, 20, 12, 18, true, 'ranged', 0],
-    staff: [240, 1.0, 5, 6, 7, 16, 20, true, 'magic', 0], relic: [120, 2.0, 3, 4, 4.6, 16, 18, true, 'magic', 0],
+    staff: [240, 1.0, 5, 6, 7, 16, 20, true, 'magic', 0], relic: [120, 2.0, 6, 8, 9.2, 16, 18, true, 'magic', 0],
     seal: [170, 1.0, 6, 9, 10, 18, 18, true, 'magic', 0], claws: [65, 2.0, 6, 7, 8, 16, 14, false, 'close', 1],
     gadget: [160, 0.5, 14, 16, 18, 14, 20, false, 'ranged', 0], cannon: [230, 0.4, 20, 24, 28, 16, 18, true, 'ranged', 0],
   },
