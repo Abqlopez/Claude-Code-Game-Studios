@@ -61,7 +61,7 @@ function endWave() {
   let stalls = 0;
   for (const s of state.stalls) { if (s.hp > 0) stalls += tune.stall_gold; s.hp = tune.stall_hp; }
   state.gold += bonus + stalls; state.phase = 'build'; state.zones = []; state.walls = []; for (const u of state.units) { u.zones = []; u.broken = false; u.boxHp = undefined; } state.flares = []; state.fallen = []; state.guardT = 0; sfx.gold();
-  for (const u of state.units) if (u.down > 0) { u.down = 0; u.hp = stats(u).maxhp * NUM.endWave.hp; if (u.kind === 'brynja') u.rematchT = tune.rematch_time; u.frenzy = 0; if (u.pid) state.outcomes[u.pid] = 'injured'; }
+  for (const u of state.units) if (u.down > 0) { u.down = 0; u.hp = stats(u).maxhp * NUM.endWave.hp; if (u.kind === 'brynja') u.rematchT = tune.rematch_time; u.frenzy = 0; if (u.pid || companyLeader(u)) state.outcomes[u.pid || u.kind] = 'injured'; }
   if (state.wave >= state.waves.length) {
     state.won = true; state.gained = T.holds(state.node ? state.node.name : M.name); scene = 'results'; sfx.win(); events.push({ type: 'win' });
     return;
@@ -78,7 +78,7 @@ function trySelectOrPlace(x, y) {
   if (y > BOTTOM) { panelClick(x, y); return; }
   let best = null;
   for (const u of state.units) if (Math.hypot(u.x - x, u.y - 14 - y) < 30 && (!best || Math.hypot(u.x - x, u.y - y) < Math.hypot(best.x - x, best.y - y))) best = u;
-  if (best && best.down > 0 && best.pid && state.mode === 'journey') { pullBack(best); return; }
+  if (best && best.down > 0 && ((best.pid && state.mode === 'journey') || companyLeader(best))) { pullBack(best); return; }
   if (best && best.pet) best = ownerOf(best) || best;
   if (best) { state.placing = null; state.selected = best; return; } // click off: a person beats placing
   if (state.placing) { placeAt(x, y); return; }
@@ -104,6 +104,7 @@ function choose(i) {
   const lead = isLeader(kind) && state.units.find(v => isLeader(v.kind) && KINDS[v.kind].cls === KINDS[kind].cls);
   if (lead) { state.placing = null; state.selected = lead; say(T.one_leader_of_each_class); return; }
   if (state.gold < costOf(kind)) { say(T.not_enough_gold_for(en.name || T.the + KINDS[kind].name, costOf(kind))); sfx.deny(); return; }
+  if (usingSquad() && state.gone[kind]) { say(T.is_out_of_this_battle(KINDS[kind].short)); sfx.deny(); return; }
   state.placing = kind; state.placingPid = en.pid || null; state.selected = null;
 }
 function placeAt(x, y) {
@@ -133,7 +134,7 @@ function upgrade(p) {
 }
 function sell() {
   const u = state.selected; if (!u || u.kind === 'mc') return;
-  if (u.down > 0 && u.pid && state.mode === 'journey') { pullBack(u); return; }
+  if (u.down > 0 && ((u.pid && state.mode === 'journey') || companyLeader(u))) { pullBack(u); return; }
   const back = Math.floor(u.spent * tune.sell_refund);
   state.gold += back; removeUnit(u);
   fx({ type: 'text', x: u.x, y: u.y - 30, s: '+' + back, c: '#ffd75a', t: 0.8 }); sfx.gold();
@@ -145,6 +146,6 @@ function removeUnit(u) {
 }
 function pullBack(u) { // journey: a downed companion carried to safety lives, hurt
   const back = Math.floor(u.spent * tune.sell_refund);
-  state.gold += back; removeUnit(u); state.outcomes[u.pid] = 'injured'; state.gone[u.pid] = 'back';
-  say(T.is_carried_to_safety_gold(u.name, back), 3.5); sfx.up();
+  state.gold += back; removeUnit(u); state.outcomes[u.pid || u.kind] = 'injured'; state.gone[u.pid || u.kind] = 'back';
+  say(T.is_carried_to_safety_gold(u.name || KINDS[u.kind].short, back), 3.5); sfx.up();
 }

@@ -23,14 +23,14 @@ function simUnits(dt) {
       if (CREW[u.kind] && CREW[u.kind].downed) CREW[u.kind].downed(u, dt);
       if (stationFast(u)) mul = Math.max(mul, SUP.medic.rise); // Field Hospital
       u.down -= dt * mul;
-      if (u.down <= 0 && state.mode === 'journey' && u.pid) { // nobody came: they die. Someone in range: they get up, hurt
+      if (u.down <= 0 && ((state.mode === 'journey' && u.pid) || companyLeader(u))) { // nobody came: they die. Someone in range: they get up, hurt
         const helper = state.units.find(h => h !== u && h.down <= 0 && (h.kind === 'support' || h.kind === 'mc' || isSupport(h.kind)) && rdist(h, u) <= stats(h).range);
         if (!helper) {
-          u.dead = true; state.outcomes[u.pid] = 'dead'; state.gone[u.pid] = 'dead'; sfx.lose();
+          u.dead = true; state.outcomes[u.pid || u.kind] = 'dead'; state.gone[u.pid || u.kind] = 'dead'; if (!u.name) u.name = KINDS[u.kind].short; sfx.lose();
           say(T.died_nobody_reached_them_in(u.name), 4); fx({ type: 'text', x: u.x, y: u.y - 50, s: u.name + T.died, c: '#ff6a5a', t: 2 });
           continue;
         }
-        state.outcomes[u.pid] = 'injured';
+        state.outcomes[u.pid || u.kind] = 'injured';
       }
       if (u.down <= 0) { u.down = 0; u.hp = stats(u).maxhp * NUM.simUnits.hp; if (u.kind === 'brynja') { u.rematchT = tune.rematch_time; fx({ type: 'text', x: u.x, y: u.y - 68, s: T.rematch, c: '#ff9a5a', t: 1.4 }); } u.frenzy = 0; sfx.up(); fx({ type: 'text', x: u.x, y: u.y - 50, s: T.back_up, c: '#bff0a0', t: 1 }); }
       continue;
@@ -424,11 +424,11 @@ function simStep(dt) {
   for (const z of state.zones) z.t -= dt;
   state.zones = state.zones.filter(z => z.t > 0);
   if (state.phase === 'wave') simWave(dt);
-  tickRuin(dt);
+  tickRuin(dt); companyTick(dt);
   simUnits(dt); tickWalls(dt); SRC = null; simEnemies(dt); simShots(dt); SRC = null;
   for (const f of state.fx) f.t -= dt;
   state.fx = state.fx.filter(f => f.t > 0);
   if (state.gate <= 0) {
-    state.gate = 0; state.gained = T.the_gate_has_fallen; scene = 'over'; sfx.lose(); events.push({ type: 'lose' });
+    state.gate = 0; state.gained = T.the_gate_has_fallen; companyEnd(false); scene = 'over'; sfx.lose(); events.push({ type: 'lose' });
   }
 }

@@ -101,3 +101,13 @@
 - "Main and second damage types" covers Ryo, Brynja, Voss, Osric and Rosalind only.
 - Vanguard is not yet renamed to Voss in the game.
 - All 30 new people use simple placeholder art; some is oversized on the squad screen.
+
+## v25 (Stage 5, trust and bonds)
+- Applies to squad skirmishes, saved on the device. The camp screen is squad screen > The Company. Stage 7 moves it to the campfire.
+- All 15 leaders are in the company from the start at trust 30. Start over resets it.
+- One camp talk per leader per battle: kind reply +10, bad reply -10. Talk lines are placeholders.
+- Battle likes are checked automatically for Ryo, Voss, Brynja, Cassia, Aldous, Octavia, Rosalind and Morwenna. The others change only through talk until their systems exist (quests, hunts, journal).
+- "Cassia: full Crowns bonus" reads as "won with the gate untouched" until Crowns exist.
+- Special Order gives Cassia damage and Octavia speed (the design says wider splash).
+- Morwenna/Rosalind split damage is 50/50; Ryo rises twice as fast beside EverDean.
+- Test: node tools/stage5-test.js

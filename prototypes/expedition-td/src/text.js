@@ -1,6 +1,12 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  company_title: 'The Company', company_sub: 'Trust grows from what they like. Empty bar: they leave. Full bar: they stay for good. Click a leader to talk or bond.', company_button: 'The Company',
+  stays: n => n + ' is with you for good.', left: n => n + ' packed up and left.', argues: n => n + ' is shouting at camp.', complains: n => n + ' is complaining at camp.',
+  bonded: (a, b) => a + ' and ' + b + ' are bonded.', co_fell: n => n + ' died.', s_hurt: n => n + ' is hurt and sits out one battle.', sworn: 'Sworn',
+  bond_no: 'They cannot bond.', bond_class: 'Same class: they are never in one squad.', bond_have: 'Already bonded.', bond_side: n => 'Win ' + n + ' more side by side first.', bond_full: 'Two bonds is the limit.',
+  is_left: 'Left', is_dead: 'Dead', is_hurt: 'Hurt', is_loyal: 'Loyal', is_angry: 'Angry', is_unhappy: 'Unhappy', talked: 'You already talked. Come back after a battle.',
+  reply_good: n => n + ' liked that.', reply_bad: n => n + ' did not like that.', bond_with: 'Bond with:', reset_company: 'Start over', reset_sure: 'Click again',
   ruin_name: 'Ancient turret', ruin_dead: 'Dead turret', ruin_best: 'It hums. Nothing left to improve.', ruin_need: 'Only an Engineer can work on this.', ruin_cost: g => 'Repairs cost ' + g + ' gold.', ruin_fixed: 'The old machine runs better.',
   class_name: { martial: 'Martial', ranger: 'Ranger', arcane: 'Arcane', engineer: 'Engineer', wildborn: 'Wildborn' },
   pick_squad: 'Pick your squad', pick_squad_sub: 'One leader per class. In battle you can place every follower of the classes you bring.', squad_button: 'Q  Pick a squad (all 15 leaders)',

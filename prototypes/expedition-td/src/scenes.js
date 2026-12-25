@@ -80,6 +80,7 @@ const scenes = {
     draw: drawNote,
   },
   create: { update() { clickButtons(); if (pressed('Escape')) scene = 'title'; }, draw() { drawCreate(); } },
+  company: { update() { clickButtons(); if (pressed('Escape')) scene = 'squad'; }, draw() { drawCompany(); } },
   squad: { update() { clickButtons(); if (pressed('Escape') || pressed('KeyQ')) scene = 'maps'; }, draw() { drawSquadScreen(); } },
   hero: { update() { clickButtons(); if (pressed('Enter') || pressed('Escape') || pressed('KeyH')) scene = heroBack; }, draw() { drawHero(); } },
   end: {
