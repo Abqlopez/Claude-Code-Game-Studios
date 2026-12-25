@@ -71,7 +71,7 @@ if (process.argv[2] !== 'quick') {
   };
   for (const [name, w, stats, cls] of BUILDS) {
     const out = [];
-    for (const [map, squad] of [[0, 1], [0, 3], [1, 3]]) {
+    for (const [map, squad] of [[0, 1], [0, 3], [1, 3], [0, 2], [0, 6]]) {
       const [won, wave, lv, share] = play(cls || name, w, stats, map, squad);
       out.push(`m${map}s${squad}: ${won ? 'won' : 'w' + wave} lv${lv} ${share}%`);
     }

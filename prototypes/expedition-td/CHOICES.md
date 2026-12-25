@@ -79,3 +79,9 @@
 
 ## v22
 - Relic damage doubled after play feedback ("weak up close"): basic 3 to 6, rare 4 to 8, legendary 4.6 to 9.2. Range stays 120. This differs from the Hero Weapons page, which still lists the old numbers.
+
+## v23
+- Ranges pulled in after play feedback (Hask covered half the map). Guide: in BTD6 a starting tower reaches about a ninth of the map width. Longest unbuffed units now reach about 235 (was 478) on a 1280 wide map. Melee reach and hero weapon ranges are unchanged.
+- Healers can heal themselves (Cook, Herbalist, hero Seal; the Healer, Medic and Bannerman already could).
+- Fixed: v20 to v22 crashed when an enemy attacked near a Knight (a setting was deleted by mistake).
+- Ranges here differ from the design pages.

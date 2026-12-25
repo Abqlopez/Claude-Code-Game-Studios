@@ -63,7 +63,7 @@ window.CONFIG = {
   hask_hp: { value: 260, min: 50, max: 1500, step: 10 },
   hask_damage: { value: 24, min: 1, max: 150, step: 1 },
   hask_rate: { value: 0.65, min: 0.1, max: 4, step: 0.05 },
-  hask_range: { value: 175, min: 50, max: 500, step: 5 },
+  hask_range: { value: 145, min: 50, max: 500, step: 5 },
   // v12: every leader of a class gives the same buff to their own two followers
   martial_buff: { value: 0.4, min: 0, max: 2, step: 0.05 },      // Martial leaders: + this much damage
   ranger_buff: { value: 0.3, min: 0, max: 2, step: 0.05 },       // Ranger leaders: + this much range
@@ -90,10 +90,10 @@ window.CONFIG = {
   rarcher_hp: { value: 70, min: 10, max: 400, step: 5 },
   rarcher_damage: { value: 6, min: 1, max: 40, step: 1 },
   rarcher_rate: { value: 1.35, min: 0.2, max: 6, step: 0.1 },
-  rarcher_range: { value: 150, min: 40, max: 400, step: 5 },
+  rarcher_range: { value: 125, min: 40, max: 400, step: 5 },
   hound_count: { value: 3, min: 1, max: 6, step: 1 },            // v9: hounds at Pack tier 4 (was 4)
   pack_bonus: { value: 1.5, min: 1, max: 4, step: 0.1 },         // v10: three hounds on one enemy (was 1.8)
-  long_leash: { value: 1.5, min: 1, max: 3, step: 0.1 },         // v9: Long Leash multiplier (was 1.6)
+  long_leash: { value: 1.3, min: 1, max: 3, step: 0.1 },         // v9: Long Leash multiplier (was 1.6)
   // v11 The Vanguard + Knight + Spearman + Greymane wolves: rough numbers
   cost_vanguard: { value: 320, min: 50, max: 900, step: 10 },
   vanguard_hp: { value: 420, min: 50, max: 1500, step: 10 },
@@ -101,6 +101,7 @@ window.CONFIG = {
   vanguard_rate: { value: 1.1, min: 0.2, max: 5, step: 0.1 },
   vanguard_range: { value: 78, min: 30, max: 300, step: 5 },
   vanguard_block: { value: 2, min: 0, max: 6, step: 1 },
+  guard_range: { value: 115, min: 20, max: 400, step: 5 },  // Bodyguard: enemies attacking someone this close to a Knight attack him instead
   presence: { value: 150, min: 50, max: 400, step: 10 },  // Command Presence: his Knights and Spearmen this close get his buffs
   call_every: { value: 18, min: 4, max: 60, step: 1 },  // Guardian's Call
   call_time: { value: 5, min: 1, max: 20, step: 0.5 },
@@ -140,7 +141,7 @@ window.CONFIG = {
   axethrower_hp: { value: 80, min: 10, max: 400, step: 5 },
   axethrower_damage: { value: 10, min: 1, max: 60, step: 1 },
   axethrower_rate: { value: 0.9, min: 0.2, max: 5, step: 0.1 },
-  axethrower_range: { value: 130, min: 40, max: 400, step: 5 },
+  axethrower_range: { value: 115, min: 40, max: 400, step: 5 },
   cost_knight: { value: 120, min: 20, max: 400, step: 5 },
   knight_hp: { value: 200, min: 20, max: 900, step: 10 },
   knight_damage: { value: 9, min: 1, max: 60, step: 1 },
@@ -151,7 +152,7 @@ window.CONFIG = {
   spearman_hp: { value: 85, min: 10, max: 400, step: 5 },
   spearman_damage: { value: 12, min: 1, max: 60, step: 1 },
   spearman_rate: { value: 1, min: 0.2, max: 5, step: 0.1 },
-  spearman_range: { value: 100, min: 30, max: 300, step: 5 },
+  spearman_range: { value: 85, min: 30, max: 300, step: 5 },
   spear_armor: { value: 4, min: 1, max: 10, step: 0.25 },  // extra damage to Armored enemies (his job), on top of Puncture
   wolf_circle: { value: 1.6, min: 0, max: 10, step: 0.2 },  // seconds they circle before they bite
   wolf_hunt_time: { value: 10, min: 1, max: 40, step: 1 },
@@ -159,7 +160,7 @@ window.CONFIG = {
   cost_cassia: { value: 320, min: 50, max: 900, step: 10 },
   cassia_hp: { value: 240, min: 50, max: 1500, step: 10 },
   cassia_damage: { value: 13, min: 1, max: 100, step: 1 },
-  cassia_range: { value: 165, min: 50, max: 500, step: 5 },
+  cassia_range: { value: 140, min: 50, max: 500, step: 5 },
   cassia_pierce: { value: 3, min: 0, max: 10, step: 1 },         // v10: light bolts go through this many more enemies
   cassia_mag: { value: 5, min: 1, max: 30, step: 1 },            // bolts per burst
   cassia_gap: { value: 0.16, min: 0.05, max: 1, step: 0.01 },    // seconds between bolts
@@ -202,7 +203,7 @@ window.CONFIG = {
   arbalist_damage: { value: 30, min: 1, max: 200, step: 1 },
   arbalist_rate: { value: 0.35, min: 0.1, max: 3, step: 0.05 },
   arbalist_armor: { value: 3, min: 1, max: 10, step: 0.25 },     // v10 Armor Piercer: extra damage to Armored enemies (his job)
-  arbalist_range: { value: 170, min: 40, max: 500, step: 5 },
+  arbalist_range: { value: 140, min: 40, max: 500, step: 5 },
   // v5 status effects (Build Timeline Step 2): rough numbers
   weak_base: { value: 0.15, min: 0, max: 1, step: 0.05 },   // Weakened: +damage taken, first stack
   weak_per: { value: 0.05, min: 0, max: 0.5, step: 0.01 },  // each extra stack
@@ -246,7 +247,7 @@ window.CONFIG = {
   // Companions
   companion_down_time: { value: 15, min: 3, max: 40, step: 1 },
   archer_hp: { value: 70, min: 10, max: 300, step: 5 },
-  archer_range: { value: 190, min: 80, max: 350, step: 5 },
+  archer_range: { value: 150, min: 80, max: 350, step: 5 },
   archer_damage: { value: 9, min: 1, max: 50, step: 1 },
   archer_rate: { value: 1.0, min: 0.2, max: 4, step: 0.1 },
   shield_hp: { value: 260, min: 20, max: 500, step: 10 },
@@ -255,11 +256,11 @@ window.CONFIG = {
   shield_rate: { value: 1.0, min: 0.2, max: 4, step: 0.1 },
   shield_block: { value: 2, min: 1, max: 6, step: 1 },
   support_hp: { value: 80, min: 10, max: 300, step: 5 },
-  support_range: { value: 135, min: 50, max: 300, step: 5 },
+  support_range: { value: 120, min: 50, max: 300, step: 5 },
   support_heal: { value: 8, min: 1, max: 60, step: 1 },
   support_rate: { value: 0.5, min: 0.1, max: 3, step: 0.05 },
   hunter_hp: { value: 70, min: 10, max: 300, step: 5 },
-  hunter_range: { value: 200, min: 80, max: 350, step: 5 },
+  hunter_range: { value: 165, min: 80, max: 350, step: 5 },
   hunter_damage: { value: 7, min: 1, max: 50, step: 1 },
   hunter_rate: { value: 1.2, min: 0.2, max: 4, step: 0.1 },
   hunter_air_mult: { value: 3, min: 1, max: 6, step: 0.5 },    // damage multiplier against flyers

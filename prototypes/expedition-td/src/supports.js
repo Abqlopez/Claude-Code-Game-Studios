@@ -23,7 +23,7 @@ function updateSupports(dt) {
   for (const s of up.medic) medicWork(s, dt);
   for (const s of up.herbalist) herbPulse(s, dt);
   for (const s of up.cook) if (s.a >= 2 && (s.rationCd = (s.rationCd === undefined ? SUP.cook.rationsEvery : s.rationCd) - dt) <= 0) { // Rations: food for whoever is worst hurt
-    const v = state.units.filter(v => v !== s && v.down <= 0 && hurtShare(v) < 1).sort((p, q) => hurtShare(p) - hurtShare(q))[0];
+    const v = state.units.filter(v => v.down <= 0 && hurtShare(v) < 1).sort((p, q) => hurtShare(p) - hurtShare(q))[0];
     if (v) { s.rationCd = SUP.cook.rationsEvery; healUnit(v, SUP.cook.rations * grow(s.a - 2, SUP.cook.meal[1])); }
   }
   if (!on) state.stations = [];
@@ -52,7 +52,7 @@ function updateSupports(dt) {
     m.rate += best(herbs, s => s.b >= 3 ? SUP.herbalist.rate : 0);
     const station = best(state.stations.filter(t => Math.hypot(t.x - v.x, t.y - v.y) <= SUP.medic.stationR), t => { const s = state.units.find(u => u.id === t.owner); return s ? (s.a ? tiered(SUP.medic.heal, s.a) : SUP.medic.none) : 0; });
     const herbHeal = best(up.herbalist, s => {
-      if (s === v || !(s.a >= 4 && rdist(s, v) <= reach(s) || v.herbT > 0 && s.id === v.herbBy)) return 0;
+      if (!(s.a >= 4 && rdist(s, v) <= reach(s) || v.herbT > 0 && s.id === v.herbBy)) return 0;
       return (s.a ? tiered(SUP.herbalist.heal, s.a) : SUP.herbalist.none) * (s.a >= 3 && hurtShare(v) < SUP.herbalist.hurtAt ? SUP.herbalist.hurtMul : 1);
     });
     healUnit(v, (station + herbHeal) * dt, false);
@@ -91,7 +91,7 @@ function medicWork(s, dt) {
 }
 function herbPulse(s, dt) {
   if ((s.herbCd = (s.herbCd || 0.5) - dt) > 0) return;
-  const near = state.units.filter(v => v !== s && v.down <= 0 && rdist(v, s) <= reach(s) && hurtShare(v) < 1).sort((p, q) => hurtShare(p) - hurtShare(q));
+  const near = state.units.filter(v => v.down <= 0 && rdist(v, s) <= reach(s) && hurtShare(v) < 1).sort((p, q) => hurtShare(p) - hurtShare(q));
   if (!near.length) return;
   s.herbCd = SUP.herbalist.every;
   const pick = [near[0]];
@@ -113,7 +113,7 @@ function cookMeals() { // Camp Cook: a meal at the start of each wave
   const D = SUP.cook;
   for (const v of state.units) {
     if (v.down > 0) continue;
-    const near = cooks.filter(s => s !== v && (s.a >= 4 || rdist(s, v) <= reach(s))); if (!near.length) continue;
+    const near = cooks.filter(s => (s.a >= 4 || rdist(s, v) <= reach(s))); if (!near.length) continue;
     const over = healUnit(v, best(near, s => s.a ? tiered(D.meal, s.a) : D.none));
     if (over > 0 && near.some(s => s.a >= 3)) { v.ward = Math.min(over, D.second); v.wardT = 9999; v.wardPush = false; } // Second Helping: extra health for the wave
   }

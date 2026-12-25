@@ -37,7 +37,7 @@ const ECHOES = {
   staff: echo('Frost', 'magic', 16, ({ up, k }) => { const a = aimed(); return zone(a.x, a.y, 95, (up ? 7 : 5) * k, { slow: 0.6, c: '#bfe6ff' }); }),
   grimoire: echo('Open Pages', 'magic', 16, ({ up, k }) => buff('pages', (up ? 8 : 5) * k)),
   seal: echo('Small Mercy', 'magic', 18, ({ h, up, k, r }) => {
-    const hurt = allies(h, r).filter(u => u.hp < stats(u).maxhp).sort((a, b) => a.hp / stats(a).maxhp - b.hp / stats(b).maxhp).slice(0, up ? 2 : 1);
+    const hurt = [h, ...allies(h, r)].filter(u => u.hp < stats(u).maxhp).sort((a, b) => a.hp / stats(a).maxhp - b.hp / stats(b).maxhp).slice(0, up ? 2 : 1);
     for (const u of hurt) { healUnit(u, stats(u).maxhp * 0.4 * k); fx({ type: 'heal', x: u.x, y: u.y - 20, t: 0.6 }); if (weaponLevel() >= 5 && hero.weapon === 'seal') u.mercyT = 4; }
     return hurt.length > 0; }, { heals: true }),
   claws: echo('Frenzy', 'close', 16, ({ up, k }) => buff('frenzy', (up ? 8 : 5) * k)),

@@ -66,7 +66,7 @@ const bombAt = (h, t, st) => { // gadget bombs and cannon shells
 };
 function healWith(h, st) { // the Seal mends a hurt friend instead of striking
   if (!['seal', 'unanswered'].includes(hero.weapon)) return false;
-  const u = allies(h, st.range).filter(v => v.hp < stats(v).maxhp * 0.6 && !(v.noHealT > 0)).sort((a, b) => a.hp / stats(a).maxhp - b.hp / stats(b).maxhp)[0];
+  const u = [h, ...allies(h, st.range)].filter(v => v.hp < stats(v).maxhp * 0.6 && !(v.noHealT > 0)).sort((a, b) => a.hp / stats(a).maxhp - b.hp / stats(b).maxhp)[0];
   if (!u) return false;
   healUnit(u, st.dmg * 2 * (1 + 0.1 * weaponLevel()) * (1 + softSum(hero.stats.devotion, HERO.base, 1) * 0.5)); fx({ type: 'heal', x: u.x, y: u.y - 20, t: 0.6 });
   if (hero.weapon === 'unanswered') { burstAt(u, 70, st.dmg, true, '#ffe27a'); if (weaponLevel() >= 5) u.unbreakT = Math.max(u.unbreakT, 2); }

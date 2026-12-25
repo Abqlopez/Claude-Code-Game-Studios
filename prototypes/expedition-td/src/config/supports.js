@@ -13,7 +13,7 @@ Object.assign(CONFIG, (() => {
   const v = (value, min, max, step) => ({ value, min, max, step });
   const out = {};
   for (const [k, cost, hp] of [['bannerman', 150, 120], ['cook', 150, 100], ['wardweaver', 170, 90], ['medic', 170, 100], ['herbalist', 150, 100]]) Object.assign(out, {
-    ['cost_' + k]: v(cost, 50, 400, 5), [k + '_hp']: v(hp, 20, 400, 10), [k + '_range']: v(135, 50, 300, 5), [k + '_damage']: v(3, 0, 30, 1), [k + '_rate']: v(0.8, 0.1, 4, 0.1),
+    ['cost_' + k]: v(cost, 50, 400, 5), [k + '_hp']: v(hp, 20, 400, 10), [k + '_range']: v(120, 50, 300, 5), [k + '_damage']: v(3, 0, 30, 1), [k + '_rate']: v(0.8, 0.1, 4, 0.1),
   });
   return Object.assign(out, {
     burn_dps: v(3, 0, 40, 1), burn_grow: v(2, 0, 20, 0.5), burn_max: v(14, 1, 100, 1), burn_out: v(3, 0.5, 10, 0.5),
