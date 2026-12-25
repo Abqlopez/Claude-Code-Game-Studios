@@ -43,7 +43,7 @@ KINDS.catchpole = { name: 'Catchpole', short: 'Catchpole', role: 'Follower', cls
   tiers: [['Longer Pole', 'Collar', "Bring 'Em In", 'Big Game'], ['Thick Coat', 'Pole Sweep', 'Low Blow', 'Toss']] };
 KINDS.arbalist = { name: 'Arbalist', short: 'Arbalist', role: 'Follower', cls: 'ranger', follower: true, paths: ['Siege Bolts', 'Pavise'],
   tiers: [['Heavy Bolts', 'Armor Piercer', 'Pinning Bolt', 'Siege Bolt'], ['Windlass', 'Pavise', 'Long Sight', 'Overwatch']] };
-KINDS.vanguard = { name: 'The Vanguard', short: 'Vanguard', role: 'Leader', cls: 'martial', leader: true, followers: ['knight', 'spearman'], paths: ['Defender', 'Bruiser', 'Commander'],
+KINDS.vanguard = { name: 'Voss', short: 'Voss', role: 'Leader', cls: 'martial', leader: true, followers: ['knight', 'spearman'], paths: ['Defender', 'Bruiser', 'Commander'],
   tiers: [['Firm Stance', "Guardian's Pres.", 'Unbreakable', "Guardian's Call", 'Living Fortress'], ['Aggressive', 'Shield Adapt.', 'Shield Deploy', 'Relentless', 'Unrelenting Fury'],
     ['Battle Exp.', 'Tactical', "Veteran's Orders", 'Command Order', 'High Commander']] };
 KINDS.knight = { name: 'Knight', short: 'Knight', role: 'Follower', cls: 'martial', follower: true, paths: ['Bulwark', 'Blade'],

@@ -80,6 +80,8 @@ const scenes = {
     draw: drawNote,
   },
   create: { update() { clickButtons(); if (pressed('Escape')) scene = 'title'; }, draw() { drawCreate(); } },
+  loot: { update() { clickButtons(); }, draw() { drawLoot(); } },
+  ending: { update() { clickButtons(); }, draw() { drawEnding(); } },
   story: { update() { storyStep(); }, draw() { drawStory(); } },
   bear: { update() { clickButtons(); }, draw() { drawBear(); } },
   route: { update() { clickButtons(); if (pressed('Escape')) leaveCamp(); }, draw() { drawRoute(); } },
@@ -171,7 +173,7 @@ const scenes = {
   },
   results: {
     update() {
-      if (camp) { if (pressed('Enter') || clicks.length) scene = 'route'; clicks.length = 0; return; }
+      if (camp) { if (pressed('Enter') || clicks.length) afterBattle(); clicks.length = 0; return; }
       if (state.mode === 'journey') { if (pressed('Enter')) finishJourneyBattle(true); clicks.length = 0; return; }
       if (pressed('KeyR')) { reset(); scene = 'play'; } else if (pressed('Enter')) scene = 'maps'; clicks.length = 0;
     },

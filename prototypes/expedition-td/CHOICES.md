@@ -124,3 +124,12 @@
 - Join quests are simplified checks (gate health, nobody down, potion, amulet). Cassia's "more kills than her" reads as "gate untouched".
 - Story lines are short placeholders (src/campaign/stops.js).
 - The test menu's save slots and journey buttons still work on the old Journey saves, not the campaign (to move over in Stage 10).
+
+## v27 (Stage 8)
+- Six bosses follow Region Bosses; every number is a first guess (src/campaign/bosses.js). They replace Old Greyback in the six boss maps.
+- Scorched Greyback burns people near it (fire on the fields is not a map effect yet). The False Lighthouse drops a fake light that walks ahead of it.
+- "Freezes towers" is read as: the Unchanging freezes the two nearest people for 3 s. It undoes the last 5 s of damage every 16 s; Hush blocks it.
+- Choir: 4 singers; one that falls while another still sings rises after 4 s at 60% health.
+- Boss reward: pick one of two second-tier weapons or armors you don't own (the named legendary boss gear is still undecided on Notion).
+- The Order and the Crownless are story lines on stops. Journal pages land in the Journal. Only Original Gods is open until Stage 9.
+- Vanguard now shows as Voss.

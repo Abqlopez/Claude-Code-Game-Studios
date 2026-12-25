@@ -1,6 +1,9 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  summer_now: 'Summer: the Wolf runs and hunts anyone standing alone.', winter_now: 'Winter: it hardens, and the cold slows everyone near it.', hunted_word: 'hunted!', turns_back: 'Silence. It turns back the moment.',
+  loot_title: 'Take one', ending_q: 'You hold the heart. What happens to it?', ending_locked: 'Needs a quest', ended: 'The story is finished. You can keep playing side stops and Hunts.',
+  ending_name: { gods: 'Put it back: the original gods', ancient: 'Bring back the ancient ones', change: 'Become the God of Change', nature: 'Give it to Nature', shatter: 'Shatter it' },
   lantern_lit: 'The lantern is lit: Hidden enemies show themselves.', camp_won: (n, c) => n + ' is safe. +' + c + ' Crowns.', joins: n => n + ' joins the crew!', quest_failed: (n, q) => n + ' did not join. ' + q, slots_now: n => 'Leader slots: ' + n + '.',
   camp_lost: (n, c) => 'Lost at ' + n + '. You dropped ' + c + ' Crowns there. Win to take them back.', hunt_won: c => 'Hunt won. +' + c + ' Crowns.', hunt_lost: 'The Hunt got away.',
   story_next: (a, b) => a + ' / ' + b + '  ·  click to go on, Esc to skip', bear_q: 'The bear watches you. It has not moved.', bear_spare: 'Lower your weapon', bear_fight: 'Drive it off',
