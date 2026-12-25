@@ -85,3 +85,19 @@
 - Healers can heal themselves (Cook, Herbalist, hero Seal; the Healer, Medic and Bannerman already could).
 - Fixed: v20 to v22 crashed when an enemy attacked near a Knight (a setting was deleted by mistake).
 - Ranges here differ from the design pages.
+
+## v24 (Stage 4)
+- Work continues on branch claude/gifted-cori-5z0l1l.
+- New numbers are first guesses: cost, health, range and damage in src/config/crew.js; some ability numbers are inside src/crew/*.js.
+- Leaders cost 320, followers 110 to 175.
+- The squad picker (Q on the map screen) is skirmish only. The campaign reuses it in Stage 7.
+- Morwenna's mind control: the enemy walks back and hits its own side. Bosses can't be taken. Her damage was raised (22 to 34, slightly slower) because she lost every test path.
+- Barricades, decoys, the Bear, the tree, Barnaby and a Kinship animal block the road as objects with health.
+- Rosalind's box breaks only while she is down.
+- Ancient tech: one dead turret on each map wakes at wave 6 and shoots for anyone. With an Engineer on the field, two payments of 150 gold repair and then improve it.
+
+## Known problems (Stage 4)
+- Balance is rough. In bot runs Brynja and EverDean lose some paths near wave 20; Kestrane, Rosalind and Osric hold the gate easily.
+- "Main and second damage types" covers Ryo, Brynja, Voss, Osric and Rosalind only.
+- Vanguard is not yet renamed to Voss in the game.
+- All 30 new people use simple placeholder art; some is oversized on the squad screen.

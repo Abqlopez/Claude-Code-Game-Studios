@@ -1,6 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  ruin_name: 'Ancient turret', ruin_dead: 'Dead turret', ruin_best: 'It hums. Nothing left to improve.', ruin_need: 'Only an Engineer can work on this.', ruin_cost: g => 'Repairs cost ' + g + ' gold.', ruin_fixed: 'The old machine runs better.',
   class_name: { martial: 'Martial', ranger: 'Ranger', arcane: 'Arcane', engineer: 'Engineer', wildborn: 'Wildborn' },
   pick_squad: 'Pick your squad', pick_squad_sub: 'One leader per class. In battle you can place every follower of the classes you bring.', squad_button: 'Q  Pick a squad (all 15 leaders)',
   start_on: n => `Fight: ${n}`,

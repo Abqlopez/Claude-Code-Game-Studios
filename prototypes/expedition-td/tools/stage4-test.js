@@ -1,10 +1,11 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // node tools/stage4-test.js: every leader on every path, with their followers, fought by the bot. Fails on any error.
 const { load } = require('./run'), { build } = require('../build');
-const page = build('dev'), quick = process.argv[2] === 'quick';
+const page = build('dev'), quick = process.argv[2] === 'quick', only = process.argv[3];
 const info = load(page, 'seed=1').run(`JSON.stringify(CLASS_ORDER.flatMap(c => leadersOf(c).map(k => [c, k])))`);
 let bad = 0;
 for (const [cls, lead] of JSON.parse(info)) {
+  if (only && lead !== only) continue;
   const out = [];
   for (const path of quick ? [0] : [0, 1, 2]) {
     const g = load(page, 'seed=1');

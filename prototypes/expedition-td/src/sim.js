@@ -424,6 +424,7 @@ function simStep(dt) {
   for (const z of state.zones) z.t -= dt;
   state.zones = state.zones.filter(z => z.t > 0);
   if (state.phase === 'wave') simWave(dt);
+  tickRuin(dt);
   simUnits(dt); tickWalls(dt); SRC = null; simEnemies(dt); simShots(dt); SRC = null;
   for (const f of state.fx) f.t -= dt;
   state.fx = state.fx.filter(f => f.t > 0);

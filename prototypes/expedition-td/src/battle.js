@@ -5,7 +5,7 @@ function reset() {
   seed = Number(params.get('seed')) || CONFIG.seed;
   state = {
     t: 0, score: 0, gained: '', gold: tune.start_gold, gate: tune.gate_hp, wave: 0, phase: 'build',
-    walls: [], units: [], enemies: [], shots: [], fx: [], villagers: [], queue: [], zones: [], traps: [], flares: [], bountyPaid: 0, waveT: 0, tideT: 0, stations: [], tideLast: 'low',
+    walls: [], ruin: null, units: [], enemies: [], shots: [], fx: [], villagers: [], queue: [], zones: [], traps: [], flares: [], bountyPaid: 0, waveT: 0, tideT: 0, stations: [], tideLast: 'low',
     placing: 'mc', selected: null, nextId: 0, mcLevel: 1, mcXp: 0, strikeCd: 0, skillCd: 0, guardT: 0, speed: 1,
     msg: '', msgT: 0, kills: 0, saved: 0, lost: 0, shake: 0, won: false, stallPaid: 0,
     stalls: M.stalls.map(s => ({ x: s.x, y: s.y, hp: tune.stall_hp })),
@@ -74,6 +74,7 @@ function trySelectOrPlace(x, y) {
   for (let i = 0; i < abils().length; i++) if (inR(abilRect(i), x, y)) { useAbility(i); return; }
   if (state.mode !== 'journey' && !usingSquad() && inR(SHELF_RECT, x, y)) { toggleShelf(); return; }
   if (tabClick(x, y)) return;
+  if (y <= BOTTOM && ruinClick(x, y)) return;
   if (y > BOTTOM) { panelClick(x, y); return; }
   let best = null;
   for (const u of state.units) if (Math.hypot(u.x - x, u.y - 14 - y) < 30 && (!best || Math.hypot(u.x - x, u.y - y) < Math.hypot(best.x - x, best.y - y))) best = u;

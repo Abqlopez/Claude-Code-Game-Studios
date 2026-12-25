@@ -21,6 +21,7 @@ Stage 2 checks:
 ```sh
 node tools/stage2-test.js    # all 32 enemies and their rules
 node tools/maps-test.js      # the bot on every map with every squad
+node tools/stage4-test.js    # every leader on every path with followers (about 20 minutes; add quick)
 ```
 
 Stage 3 checks:
