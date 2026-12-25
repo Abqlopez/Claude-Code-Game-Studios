@@ -147,7 +147,6 @@ window.CONFIG = {
   knight_rate: { value: 0.9, min: 0.2, max: 5, step: 0.1 },
   knight_range: { value: 62, min: 30, max: 300, step: 5 },
   knight_block: { value: 1, min: 0, max: 6, step: 1 },
-  guard_range: { value: 115, min: 20, max: 400, step: 5 },  // Bodyguard: enemies attacking someone this close to a Knight attack him instead
   cost_spearman: { value: 110, min: 20, max: 400, step: 5 },
   spearman_hp: { value: 85, min: 10, max: 400, step: 5 },
   spearman_damage: { value: 12, min: 1, max: 60, step: 1 },
@@ -236,40 +235,13 @@ window.CONFIG = {
   // Gate damage by size — from the doc (Alpha's and Flyer's guessed)
 
   // Hero (MC). px = logical pixels on a 1280x720 field
-  mc_hp: { value: 240, min: 50, max: 600, step: 10 },
-  mc_down_time: { value: 12, min: 10, max: 15, step: 0.5 },    // seconds, doc: 10 to 15
-  strike_radius: { value: 120, min: 40, max: 250, step: 5 },
-  strike_damage: { value: 35, min: 5, max: 150, step: 5 },
-  strike_knockback: { value: 70, min: 0, max: 200, step: 5 },
-  strike_cooldown: { value: 14, min: 2, max: 40, step: 1 },
-  mc_xp_level: { value: 30, min: 5, max: 200, step: 5 },
-  mc_level_bonus: { value: 0.08, min: 0, max: 0.3, step: 0.01 },
-  mc_max_level: { value: 10, min: 1, max: 20, step: 1 },
   // Hero gear (v2): the weapon changes what the hero does and what W does
-  crossbow_range: { value: 175, min: 80, max: 320, step: 5 },
-  crossbow_damage: { value: 8, min: 1, max: 40, step: 1 },
-  crossbow_rate: { value: 1.2, min: 0.2, max: 4, step: 0.1 },
   bolt_damage: { value: 70, min: 10, max: 300, step: 5 },      // W: piercing bolt through a line
   bolt_cooldown: { value: 12, min: 2, max: 40, step: 1 },
-  sword_range: { value: 70, min: 30, max: 140, step: 5 },
-  sword_damage: { value: 22, min: 1, max: 80, step: 1 },
-  sword_rate: { value: 0.8, min: 0.2, max: 4, step: 0.1 },
-  sword_cleave: { value: 50, min: 0, max: 120, step: 5 },      // px around the target also hit
-  sword_block: { value: 2, min: 0, max: 6, step: 1 },          // the hero holds enemies like a shield
-  guard_time: { value: 6, min: 1, max: 15, step: 0.5 },        // W: guard stance
-  guard_block: { value: 4, min: 1, max: 8, step: 1 },
-  guard_reduction: { value: 0.6, min: 0, max: 0.9, step: 0.05 },
-  guard_cooldown: { value: 18, min: 2, max: 40, step: 1 },
-  staff_range: { value: 240, min: 100, max: 360, step: 5 },
-  staff_damage: { value: 5, min: 1, max: 40, step: 1 },
-  staff_rate: { value: 1.0, min: 0.2, max: 4, step: 0.1 },
-  staff_slow: { value: 0.3, min: 0, max: 0.8, step: 0.05 },    // each hit slows for 1 s
   frost_radius: { value: 90, min: 30, max: 200, step: 5 },     // W: frost field at the cursor
   frost_slow: { value: 0.6, min: 0, max: 0.9, step: 0.05 },
   frost_time: { value: 5, min: 1, max: 15, step: 0.5 },
   frost_cooldown: { value: 16, min: 2, max: 40, step: 1 },
-  plate_hp: { value: 1.6, min: 1, max: 3, step: 0.1 },         // plate armor: HP multiplier
-  plate_rate: { value: 0.9, min: 0.5, max: 1, step: 0.05 },    // and attack-rate multiplier
 
   // Companions
   companion_down_time: { value: 15, min: 3, max: 40, step: 1 },

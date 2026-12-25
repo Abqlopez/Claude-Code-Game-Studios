@@ -26,7 +26,10 @@ function drawMenu() {
   row(T.test_wave, ...[1, 5, 10, 15, 20].map(n => button(String(n), () => toWave(n))),
     button('-1', () => toWave(Math.max(1, state.wave))), button('+1', () => toWave(Math.min(state.waves.length, state.wave + 2))));
   row(T.test_squad, ...T.squads.map((s, i) => button(s, () => { testSquad = i; startMap(mapIndex); })));
-  row(T.test_weapon, ...Object.keys(WEAPONS).map(w => button(WEAPONS[w].name, () => { loadout.weapon = w; if (J) J.owned[w] = true; })));
+  row(T.test_weapon, ...Object.keys(HWEAPONS).map(w => button(HWEAPONS[w].name, () => { hero.weapon = w; hero.owned[w] = true; saveHero(); })));
+  row(T.test_hero, button(T.unlock_all, () => { for (const k of [...Object.keys(HWEAPONS), ...Object.keys(HARMOR), ...Object.keys(HACC), ...Object.keys(KEEPSAKES)]) hero.owned[k] = true; for (const k in ECHOES) hero.echoes[k] = true; saveHero(); }),
+    button(T.add_levels, () => { hero.level += 10; hero.points += 10; saveHero(); }), button(T.fill_bars, () => { for (const k in hero.owned) if (HWEAPONS[k]) hero.fill[k] = 99; saveHero(); }),
+    button(T.tabs.stats, () => { journey(); openHero(scene === 'hero' ? heroBack : scene); toggleMenu(); }));
   row(T.test_ending, ...[true, false].map((won, i) => button(T.endings[i], () => { Object.assign(journey(), { over: true, victory: won }); scene = 'end'; })));
   row(T.test_add, button(T.add_gold, () => { toBattle(); state.gold += 1000; }),
     button(T.add_supplies, () => { journey().supplies += 100; saveJ(); }), button(T.add_crowns, () => { journey().crowns = (J.crowns || 0) + 100; saveJ(); }));

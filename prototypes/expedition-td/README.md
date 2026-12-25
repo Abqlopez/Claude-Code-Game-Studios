@@ -22,3 +22,10 @@ Stage 2 checks:
 node tools/stage2-test.js    # all 32 enemies and their rules
 node tools/maps-test.js      # the bot on every map with every squad
 ```
+
+Stage 3 checks:
+
+```sh
+node tools/stage3-test.js        # all gear runs, the rules, six builds play 20 waves (a few minutes)
+node tools/stage3-test.js quick  # the same without the 20-wave games
+```

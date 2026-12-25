@@ -19,6 +19,7 @@ function drawWorld() {
   for (const u of state.units) if (u.sh && u.b >= 3) { ell(u.sh.x, u.sh.y, spikeR(u), spikeR(u) * PERSP, 'rgba(160,170,190,0.22)', 'rgba(200,210,225,0.7)', 1.5); for (let i = 0; i < 6; i++) { const a = i * 1.047; line(u.sh.x, u.sh.y - 10, u.sh.x + Math.cos(a) * 17, u.sh.y - 10 + Math.sin(a) * 11, '#c8ccd4', 3); } drawKite(u.sh.x, u.sh.y + 6, '#33373e', 1.05); }
   for (const f of state.flares) { const k = Math.min(1, f.t); ctx.globalAlpha = k; ell(f.x, f.y, f.r, f.r * PERSP, 'rgba(255,190,90,0.22)', 'rgba(255,220,140,0.8)', 1.5); circ(f.x, f.y - 6, 4 + Math.sin(state.t * 20), '#fff2c0', '#ff9a3a', 2); ctx.globalAlpha = 1; }
   for (const u of state.units) if (u.kind === 'cassia' && u.b >= 5 && u.down <= 0) { const R = stats(u).range; ell(u.x, u.y, R, R * PERSP, 'rgba(255,190,90,0.08)', null); }
+  for (const z of state.hz) ell(z.x, z.y, z.r, z.r * PERSP, z.c + '44', z.c, 1.5);
   for (const z of state.zones) { // frost fields
     ctx.fillStyle = `rgba(190,230,255,${0.25 + 0.15 * Math.sin(state.t * 6)})`; ctx.strokeStyle = 'rgba(220,245,255,0.9)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r, z.r * PERSP, 0, 0, 7); ctx.fill(); ctx.stroke();
@@ -80,7 +81,7 @@ function drawWorld() {
   items.push({ y: H, draw: drawSupports });
   for (const v of state.villagers) items.push({ y: v.y, draw: () => drawPerson('villager', v.x, v.y, v.face, v.anim) });
   for (const e of state.enemies) if (!hidden(e) && !isAir(e)) items.push({ y: e.y, draw: () => drawFoe(e) });
-  if (placing) items.push({ y: mouse.y, draw: () => { ctx.globalAlpha = 0.65; drawPerson(state.placing, mouse.x, mouse.y, 1, state.t, { weapon: loadout.weapon }); ctx.globalAlpha = 1; } });
+  if (placing) items.push({ y: mouse.y, draw: () => { ctx.globalAlpha = 0.65; drawPerson(state.placing, mouse.x, mouse.y, 1, state.t, { hero }); ctx.globalAlpha = 1; } });
   items.sort((a, b) => a.y - b.y).forEach(i => i.draw());
   for (const e of state.enemies) if (isAir(e)) drawFoe(e); // flyers above everything
   for (const s of state.shots) {
@@ -130,7 +131,7 @@ function drawUnit(u) {
   if (u === state.selected) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(u.x, u.y, 20, 8, 0, 0, 7); ctx.stroke(); }
   if (u.unbreakT > 0 || (u.kind === 'mc' && state.guardT > 0)) { ctx.fillStyle = 'rgba(255,226,138,0.35)'; ctx.beginPath(); ctx.ellipse(u.x, u.y - 24, 26, 34, 0, 0, 7); ctx.fill(); }
   if (u.rallyT > 0) { ctx.strokeStyle = 'rgba(255,207,106,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(u.x, u.y, 22, 9, 0, 0, 7); ctx.stroke(); }
-  drawPerson(u.kind, u.x, u.y - (u.down > 0 ? 6 : 0), u.face, u.anim, { down: u.down > 0, flash: u.flash > 0, tiers: [u.a, u.b, u.c || 0], weapon: loadout.weapon, plate: loadout.armor === 'plate' });
+  drawPerson(u.kind, u.x, u.y - (u.down > 0 ? 6 : 0), u.face, u.anim, { down: u.down > 0, flash: u.flash > 0, tiers: [u.a, u.b, u.c || 0], hero });
   if (flooded(u) && u.down <= 0) { ctx.fillStyle = 'rgba(70,140,190,0.75)'; ctx.beginPath(); ctx.ellipse(u.x, u.y - 8, 20, 9, 0, 0, 7); ctx.fill(); }
   else if (M.tide && tidePhase() === 'warn' && onFlats(u.x, u.y)) text('~', u.x + 16, u.y - 56, 20, '#9ad0ff', 'center', true);
   const st = stats(u);

@@ -174,7 +174,7 @@ const T = {
   and_grew_to_level: (name, name2, name3, after) => `${name} and ${name2}: ${name3} grew to level ${after}.`,
   and_grow_closer: (name, name2, name3) => `${name} and ${name2} grow closer (${name3}).`,
   is_saved: (name) => `${name} is saved!`,
-  supplies_and_1_hero_skill: (sup) => `+${sup} supplies and +1 hero skill point.`,
+  supplies_and_1_hero_skill: (sup) => `+${sup} supplies.`,
   is_now_an_ally_gold: (name, ally_gold) => `${name} is now an ally: +${ally_gold} gold at the start of every battle.`,
   joins_you: (name, name2) => `${name} (${name2}) joins you.`,
   they_give_you_beds_every: "They give you beds: every injury heals.",
@@ -193,7 +193,6 @@ const T = {
   key_2: (indexOf) => `key ${indexOf}`,
   crew: "Crew",
   hero: "Hero",
-  no_perks_yet: "no perks yet",
   h_hero: "H: hero",
   hurt_sits_out: (injured) => `hurt: sits out ${injured}`,
   lv_3: (name, bondLevel) => `${name} Lv${bondLevel}`,
@@ -273,7 +272,7 @@ const BUILD = '__VERSION__';
 const CONTROLS = [
   'Mouse: aim and click    1-6: pick a person    Click or Enter: place    Arrows: move the cursor',
   'Click a person: U / I / O upgrade a path, X sell    Click off, Esc or right-click: cancel',
-  'Q: hero strike    W: weapon skill (aims at the cursor)    Hero gear: click the hero between waves',
+  'Q or W: the hero\'s Echo (aims at the cursor)    Hero build: "Your hero" here, or H on the journey road',
   'Space: next wave    F: speed    P: pause    M: mute',
 ];
 Object.assign(T, { battle_one: 'battle' });
@@ -310,4 +309,19 @@ Object.assign(T, {
     jackal: 'Falls to sand once and reforms. Burn stops that.', scarab: 'A boulder soaks shots from ahead. Hit from behind.', aurochs: 'Rises Warded after dying Armored. Bring two damage types.',
     lion: 'Stands still and barely takes harm. Hit it when it moves.', spiderling: 'Small.', harekit: 'Small and Hollow.', crablet: 'Small.', shard: 'Small and Armored.',
   },
+});
+// ---- Stage 3: the hero ----------------------------------------------------------------
+Object.assign(T, {
+  default_name: 'Wren', make_your_hero: 'Make your hero', name_is: n => `Name: ${n}`, name_prompt: 'Your hero\'s name', choose_class: 'Class (a head start, not a lock)', choose_weapon: 'Weapon',
+  armor_is: (n, w) => `${n}: ${w}`, begin: 'Begin the journey', back: 'Back', done: 'Done', smith: 'Smith', copy_echo: 'Copy Echo',
+  look: { body: 'Body', skin: 'Skin', face: 'Face', eyes: 'Eyes', hair: 'Hair', hairColor: 'Hair color', beard: 'Facial hair', mark: 'Scar / mark', color: 'Cloak color', helmet: 'Helmet' },
+  tabs: { stats: 'Stats', weapons: 'Weapons', echoes: 'Echoes', armor: 'Armor', charms: 'Accessories' },
+  stat_names: { might: 'Might', finesse: 'Finesse', arcana: 'Arcana', devotion: 'Devotion', artifice: 'Artifice', grit: 'Grit' },
+  hero_title: (n, c) => `${n}, the Unwritten (${c} start)`, hero_line: (l, x, need, p, g) => `Level ${l} (${x} / ${need})   Stat points: ${p}   Lasting gold: ${g}`,
+  your_hero_item: n => `Your hero: ${n}`, sheet_weapon: (n, t) => `${n} (${t})`, sheet_dmg: (d, r) => `Damage ${d}, ${r} a second`, sheet_range: (r, h) => `Range ${r}, HP ${h}`, sheet_echo: e => `Echo: ${e}`,
+  reset_stats: c => `Reset stats (${c} gold)`, not_enough_lasting: 'Not enough lasting gold.', more: (a, b) => `More ${a} / ${b}`, found_in_the_world: 'Found in the world: drops, hidden shops and bosses.',
+  not_found_yet: 'not found yet', buy_for: c => `buy for ${c} gold`, needs: s => `needs ${s}`, weapon_sub: (t, p) => p === null ? `${t} · fully upgraded` : `${t} · next level ${p}%`,
+  echo_help: n => `Echo in ${n}. One Echo sits in one weapon at a time. A level 3 weapon uses the better version.`, echo_sub: (f, c) => `${f} · ${c} s`, does_not_fit: 'That Echo does not fit this weapon.',
+  charm_help: 'Two slots. Never two of the same, and only one keepsake.', no_echo: 'This weapon has no Echo in it.', no_echo_short: 'No Echo', echo_lv: l => `Echo ${l}`,
+  hero_points: (p, up) => `${p} hero points${up ? `, ${up} level${up > 1 ? 's' : ''} up!` : ''}`, hero_gear: 'Gear changes at the campfire.', test_hero: 'Hero', unlock_all: 'Unlock all', add_levels: '+10 levels', fill_bars: 'Fill weapon bars',
 });

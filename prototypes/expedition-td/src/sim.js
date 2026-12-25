@@ -7,6 +7,7 @@ function simUnits(dt) {
   for (const u of state.units.filter(v => v.dead)) removeUnit(u);
   updateBonds();
   updateSupports(dt);
+  tickHero(dt);
   for (const f of state.flares) { f.t -= dt; for (const e of state.enemies) if (rdist(e, f) <= f.r) e.revealT = Math.max(e.revealT || 0, NUM.simUnits.revealT); }
   state.flares = state.flares.filter(f => f.t > 0);
   for (const l of state.units) if (l.kind === 'cassia' && l.b >= NUM.simUnits.b_limit && l.down <= 0) for (const e of state.enemies) if (rdist(e, l) <= stats(l).range) e.revealT = Math.max(e.revealT || 0, NUM.simUnits.revealT_2); // Full Arsenal: her whole range stays lit
@@ -112,11 +113,7 @@ function simUnits(dt) {
     if (u.sup && u.sup.echo && (u.echoN = (u.echoN || 0) + 1) % SUP.wardweaver.echo === 0) u.cd = 0.1; // Echo: it repeats itself
     foes.sort((p, q) => ((q.markT > 0) - (p.markT > 0)) || (u.kind === 'ninja' ? camo(q) - camo(p) : 0) || (progress(q) - progress(p))); // Marked enemies first; the Ninja goes for camo
     if (u.kind === 'mc') {
-      const t0 = foes[0];
-      if (loadout.weapon === 'sword') { // cleave: hits the target and everyone close to it
-        for (const e of foes) if (Math.hypot(e.x - t0.x, e.y - t0.y) <= tune.sword_cleave) hurtEnemy(e, st.dmg, false, 'might');
-        fx({ type: 'swing', x: u.x, y: u.y, face: u.face, t: 0.25 }); sfx.hit();
-      } else { shoot(u, t0, loadout.weapon === 'staff' ? 'orb' : 'bolt', st.dmg, { slow: loadout.weapon === 'staff' }); sfx.shot(); }
+      heroAttack(u, st, foes);
     } else if (u.kind === 'archer') {
       for (let i = 0; i < Math.min(st.shots, foes.length); i++) {
         const crit = st.crit && rng() < NUM.simUnits.rng_limit;
@@ -371,16 +368,15 @@ function simShots(dt) {
       s.done = true; SRC = s.src;
       if (s.siege) { e.sunderT = Math.max(e.sunderT, tune.sunder_time * NUM.simShots.sunderT); if (e.res.length) tipOnce('sunder'); }
       PIERCING = !!(s.pierce || s.through);
-      if (s.blast) blastHit(s, e); else hurtEnemy(e, s.dmg, s.crit, s.type, s.punct); sfx.hit();
+      if (s.mc) heroShot(s, e); else if (s.blast) blastHit(s, e); else hurtEnemy(e, s.dmg, s.crit, s.type, s.punct); sfx.hit();
       if (s.suppress && e.hp > 0) suppress(e, s.src);
-      if (s.through && !isAir(e)) state.enemies.filter(o => o !== e && o.hp > 0 && !hidden(o) && !camo(o) && !isAir(o) && o.mode !== 'gather' && Math.hypot(o.x - e.x, o.y - e.y) < NUM.simShots.hypot_limit).slice(0, s.through).forEach(o => { hurtEnemy(o, s.dmg * NUM.simShots.hurtEnemy, false, s.type); if (s.suppress && o.hp > 0) suppress(o, s.src); });
+      if (s.through && !s.mc && !isAir(e)) state.enemies.filter(o => o !== e && o.hp > 0 && !hidden(o) && !camo(o) && !isAir(o) && o.mode !== 'gather' && Math.hypot(o.x - e.x, o.y - e.y) < NUM.simShots.hypot_limit).slice(0, s.through).forEach(o => { hurtEnemy(o, s.dmg * NUM.simShots.hurtEnemy, false, s.type); if (s.suppress && o.hp > 0) suppress(o, s.src); });
       if (s.netDown && e.hp > 0 && isAir(e)) groundFlyer(e, s.src.b >= NUM.simShots.b_limit);
       if (s.netDown && s.src.b === NUM.simShots.amount && e.groundT > 0) e.groundT = tune.net_time * NUM.simShots.groundT;
       if (s.pin && e.hp > 0 && e.kind !== 'greyback' && !isAir(e)) { e.snareT = Math.max(e.snareT, NUM.simShots.snareT); fx({ type: 'text', x: e.x, y: e.y - 36, s: T.pinned_2, c: '#bff0a0', t: 0.7 }); }
       if (s.siege && e.hp > 0 && e.mode === 'walk' && e.kind !== 'greyback') { e.d = Math.max(0, e.d - NUM.simShots.d); e.blockedBy = null; }
       if (s.bleed) addBleed(e);
       if (s.snare && e.mode === 'walk') { e.snareT = tune.snare_time; tipOnce('snare'); fx({ type: 'text', x: e.x, y: e.y - 36, s: T.snared, c: '#bff0a0', t: 0.8 }); }
-      if (s.slow) { e.slowT = 1; e.slowK = Math.max(e.slowK * (e.slowT > 0 ? 1 : 0), tune.staff_slow); }
       if (s.net) { e.slowT = NUM.simShots.slowT; e.slowK = NUM.simShots.slowK; }
       if (s.mark) { e.markT = tune.mark_time_hunter; tipOnce('mark'); }
       if (s.haskMark) markIt(e);
@@ -413,7 +409,7 @@ function simWave(dt) {
 
 function simStep(dt) {
   state.t += dt;
-  state.strikeCd = Math.max(0, state.strikeCd - dt); state.skillCd = Math.max(0, state.skillCd - dt);
+  state.skillCd = Math.max(0, state.skillCd - dt);
   state.guardT = Math.max(0, state.guardT - dt);
   state.msgT = Math.max(0, state.msgT - dt);
   state.shake = Math.max(0, state.shake - dt);

@@ -33,22 +33,20 @@ function drawHUD() {
     const k = en.kind, r = shopRect(i), c = costOf(k), placed = en.pid && state.units.some(v => v.pid === en.pid), gone = en.pid && state.gone[en.pid];
     const on = k === 'mc' ? !hasMc : hasMc && !placed && !gone && state.gold >= c;
     panelBox(r, on, state.placing === k && state.placingPid === (en.pid || null));
-    drawPerson(k, r.x + r.w - 17, r.y + 66, 1, state.t * 0.3, { scale: 0.75, weapon: loadout.weapon, plate: loadout.armor === 'plate' });
+    drawPerson(k, r.x + r.w - 17, r.y + 66, 1, state.t * 0.3, { scale: 0.75, hero });
     text(en.name || KINDS[k].short, r.x + 7, r.y + 16, 14, on || placed ? '#fff4d8' : '#a89880', 'left', true);
     const nf = state.units.filter(v => isFollower(v.kind)).length, lp = isLeader(k) && state.units.some(v => v.kind === k);
     const sub = k === 'mc' ? (hasMc ? T.placed : T.free) : gone === 'dead' ? T.fallen : gone ? T.pulled_back : placed || lp ? T.placed : T.gold_2(c);
     text(sub, r.x + 7, r.y + 37, 13, gone === 'dead' ? '#ff8a7a' : on ? '#ffd75a' : '#a89880', 'left');
     text(en.name ? KINDS[k].short : T.key(i + 1), r.x + 7, r.y + 58, 13, '#c9b48a', 'left');
-    const dt0 = k === 'mc' ? WEAPON_TYPE[loadout.weapon] : KIND_TYPE[k];
+    const dt0 = k === 'mc' ? weaponType() : KIND_TYPE[k];
     if (dt0) { ctx.fillStyle = DTYPES[dt0].c; ctx.beginPath(); ctx.arc(r.x + r.w - 9, r.y + 10, 5, 0, 7); ctx.fill(); }
   });
-  const mc = heroUnit(), ready = mc && mc.down <= 0 && state.strikeCd <= 0, ready2 = mc && mc.down <= 0 && state.skillCd <= 0;
-  panelBox(STRIKE_RECT, ready, false);
-  text(T.q_strike, STRIKE_RECT.x + 37, STRIKE_RECT.y + 24, 14, ready ? '#9ee7ff' : '#a89880', 'center', true);
-  text(state.strikeCd > 0 ? T.s(Math.ceil(state.strikeCd)) : mc ? T.ready : '-', STRIKE_RECT.x + 37, STRIKE_RECT.y + 50, 13, '#c9b48a');
+  const mc = heroUnit(), E = ECHOES[echoId()], ready2 = !!mc && mc.down <= 0 && !!E && (state.skillCd <= 0 || state.echoSpare > 0);
   panelBox(SKILL_RECT, ready2, false);
-  text(T.w + WEAPONS[loadout.weapon].skill, SKILL_RECT.x + 37, SKILL_RECT.y + 24, 14, ready2 ? '#9ee7ff' : '#a89880', 'center', true);
-  text(state.skillCd > 0 ? T.s(Math.ceil(state.skillCd)) : mc ? T.ready : '-', SKILL_RECT.x + 37, SKILL_RECT.y + 50, 13, '#c9b48a');
+  text(E ? E.name : T.no_echo_short, SKILL_RECT.x + SKILL_RECT.w / 2, SKILL_RECT.y + 24, 14, ready2 ? '#9ee7ff' : '#a89880', 'center', true);
+  text(state.skillCd > 0 && !state.echoSpare ? T.s(Math.ceil(state.skillCd)) : mc ? T.ready : '-', SKILL_RECT.x + SKILL_RECT.w / 2, SKILL_RECT.y + 46, 13, '#c9b48a');
+  text(T.echo_lv(echoLevel()), SKILL_RECT.x + SKILL_RECT.w / 2, SKILL_RECT.y + 63, 11, '#9ee7ff');
   const u = state.selected;
   if (u) {
     const st = stats(u);
@@ -65,13 +63,8 @@ function drawHUD() {
     if (u.kind === 'cassia' && u.c >= 1) text(T.bounty_gold_this_wave(state.bountyPaid, tune.bounty_cap, u.c >= 5 ? T.most_wanted_collected(u.collected || 0) : ''), 892, BOTTOM - 14, 14, '#ffd75a', 'left', true);
     if (u.kind === 'mc') {
       const can = state.phase === 'build';
-      const gear = [[T.u_weapon, WEAPONS[loadout.weapon].name, `W: ${WEAPONS[loadout.weapon].skill}`], [T.i_armor, ARMORS[loadout.armor], loadout.armor === 'plate' ? T.tough_slower : T.light]];
-      for (let p = 0; p < 2; p++) {
-        const r = UP_RECT[p]; panelBox(r, can, false);
-        text(gear[p][0], r.x + 10, r.y + 18, 14, '#fff4d8', 'left', true);
-        text(gear[p][1] + ' · ' + gear[p][2], r.x + 10, r.y + 40, 13, '#9ee7ff', 'left');
-        text(can ? T.click_to_swap : T.swap_between_waves, r.x + 10, r.y + 60, 13, '#a89880', 'left');
-      }
+      text(`${HWEAPONS[hero.weapon].name} · ${HARMOR[hero.armor].name}`, UP_RECT[0].x + 4, UP_RECT[0].y + 30, 13, '#9ee7ff', 'left', true);
+      text(T.hero_gear, UP_RECT[0].x + 4, UP_RECT[0].y + 52, 13, '#a89880', 'left');
     } else if (isLeader(u.kind)) {
       for (let p = 0; p < 3; p++) {
         const r = UP3_RECT[p], tier = tierOf(u, p), ok = canUpLeader(u, p), c = tier < 5 ? upPrice(u, tier) : 0;

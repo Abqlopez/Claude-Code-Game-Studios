@@ -11,6 +11,7 @@ function reset() {
     stalls: M.stalls.map(s => ({ x: s.x, y: s.y, hp: tune.stall_hp })),
     waves: M.waves.concat(extraWaves(M.waves)), waveOffset: 0, mode: 'skirmish', squad: [], gone: {}, outcomes: {}, placingPid: null, node: null,
   };
+  newBattleHero();
   mouse.x = M.start.x; mouse.y = M.start.y;
 }
 function extraWaves(ws) { // skirmish only: waves 11-20 repeat waves 6-10 with more enemies (HP keeps growing by wave)
@@ -41,6 +42,7 @@ function startWave() {
   if (w.villagers && M.vPath) for (let i = 0; i < tune.villagers_per_wave; i++) state.queue.push({ t: 2 + i * NUM.startWave.t, kind: 'villager' });
   state.queue.sort((a, b) => a.t - b.t);
   cookMeals();
+  waveHero();
   for (const m of state.units) if (m.kind === 'merchant' && m.a >= 4 && m.down <= 0) { state.gold += NUM.startWave.gold; fx({ type: 'text', x: m.x, y: m.y - 60, s: T.caravan_120, c: '#ffd75a', t: 1.5 }); }
   sfx.wave(); events.push({ type: 'wave', n: state.wave });
   if (haskUp(4, 'c')) { // Read the Wild
@@ -114,7 +116,7 @@ function placeAt(x, y) {
 }
 function upgrade(p) {
   const u = state.selected; if (!u) return;
-  if (u.kind === 'mc') { swapGear(p); return; }
+  if (u.kind === 'mc') return; // gear is changed at the campfire
   if (p === NUM.upgrade.amount && !isLeader(u.kind)) return;
   if (!(isLeader(u.kind) ? canUpLeader(u, p) : canUp(u, p))) { say(capReason(u, p)); sfx.deny(); return; }
   const tier = tierOf(u, p), c = upPrice(u, tier);
@@ -125,17 +127,6 @@ function upgrade(p) {
   if (u.kind === 'houndmaster') { syncPets(u); for (const h of state.units) if (h.pet === u.id && h.down <= 0) h.hp = stats(h).maxhp; }
   sfx.level(); fx({ type: 'text', x: u.x, y: u.y - 60, s: KINDS[u.kind].tiers[p][tier], c: '#bff0a0', t: 1.2 });
   events.push({ type: 'upgrade', kind: u.kind, path: p, tier: tier + 1 });
-}
-function swapGear(p) { // between waves only
-  const mc = heroUnit(); if (!mc) return;
-  if (state.phase !== 'build') { say(T.change_gear_between_waves); sfx.deny(); return; }
-  const k = mc.hp / stats(mc).maxhp;
-  const own = g => state.mode !== 'journey' || J.owned[g];
-  if (p === 0) { const ks = Object.keys(WEAPONS).filter(own); loadout.weapon = ks[(ks.indexOf(loadout.weapon) + 1) % ks.length]; }
-  else { const ks = Object.keys(ARMORS).filter(own); loadout.armor = ks[(ks.indexOf(loadout.armor) + 1) % ks.length]; }
-  if (mc.down <= 0) mc.hp = stats(mc).maxhp * k;
-  state.skillCd = 0; sfx.place();
-  fx({ type: 'text', x: mc.x, y: mc.y - 70, s: p === 0 ? WEAPONS[loadout.weapon].name : ARMORS[loadout.armor], c: '#9ee7ff', t: 1.2 });
 }
 function sell() {
   const u = state.selected; if (!u || u.kind === 'mc') return;
@@ -153,39 +144,4 @@ function pullBack(u) { // journey: a downed companion carried to safety lives, h
   const back = Math.floor(u.spent * tune.sell_refund);
   state.gold += back; removeUnit(u); state.outcomes[u.pid] = 'injured'; state.gone[u.pid] = 'back';
   say(T.is_carried_to_safety_gold(u.name, back), 3.5); sfx.up();
-}
-function heroStrike() {
-  const mc = heroUnit(); if (!mc) return;
-  if (mc.down > 0) { say(T.the_hero_is_down); sfx.deny(); return; }
-  if (state.strikeCd > 0) { sfx.deny(); return; }
-  state.strikeCd = tune.strike_cooldown * cdMul(); sfx.strike(); state.shake = 0.25;
-  fx({ type: 'ring', x: mc.x, y: mc.y, r: tune.strike_radius, t: 0.5, c: '#9ee7ff', fill: true });
-  for (const e of state.enemies) {
-    if (hidden(e) || e.mode === 'gather' || isAir(e)) continue;
-    if (rdist(e, mc) <= tune.strike_radius) {
-      addWeak(e); hurtEnemy(e, tune.strike_damage * (1 + tune.mc_level_bonus * (state.mcLevel - 1)), false, 'might');
-      if (e.kind !== 'greyback' && e.mode === 'walk') { e.d = Math.max(0, e.d - tune.strike_knockback); e.blockedBy = null; }
-      e.stun = Math.max(e.stun, NUM.heroStrike.stun);
-    }
-  }
-  events.push({ type: 'strike' });
-}
-function heroSkill() { // W: what it does depends on the weapon
-  const mc = heroUnit(); if (!mc) return;
-  if (mc.down > 0) { say(T.the_hero_is_down); sfx.deny(); return; }
-  if (state.skillCd > 0) { sfx.deny(); return; }
-  const w = loadout.weapon, lv = 1 + tune.mc_level_bonus * (state.mcLevel - 1);
-  if (w === 'crossbow') { // a bolt through everything on the line toward the cursor
-    const a = Math.atan2(mouse.y - (mc.y - 30), mouse.x - mc.x), len = stats(mc).range * NUM.heroSkill.len;
-    const x2 = mc.x + Math.cos(a) * len, y2 = mc.y - 30 + Math.sin(a) * len;
-    for (const e of state.enemies) if (!hidden(e) && e.mode !== 'gather' && segDist(mc.x, mc.y - 30, x2, y2, e.x, e.y - (isAir(e) ? ALT : NUM.heroSkill.segDist)) < NUM.heroSkill.segDist_limit) { e.sunderT = tune.sunder_time; if (e.res.length) tipOnce('sunder'); hurtEnemy(e, tune.bolt_damage * lv, false, 'finesse'); }
-    fx({ type: 'beam', x: mc.x, y: mc.y - 30, x2, y2, t: 0.35 }); sfx.strike(); state.skillCd = tune.bolt_cooldown * cdMul();
-  } else if (w === 'sword') {
-    state.guardT = tune.guard_time; state.skillCd = tune.guard_cooldown * cdMul(); sfx.slam();
-    fx({ type: 'text', x: mc.x, y: mc.y - 74, s: T.guard, c: '#ffe28a', t: 1.2 });
-  } else {
-    state.zones.push({ x: mouse.x, y: Math.min(BOTTOM - 10, mouse.y), r: tune.frost_radius, t: tune.frost_time });
-    state.skillCd = tune.frost_cooldown * cdMul(); sfx.frost();
-  }
-  events.push({ type: 'skill', weapon: w });
 }

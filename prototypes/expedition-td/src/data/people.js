@@ -83,9 +83,6 @@ function canUpLeader(u, p) { // 3 paths x 5 tiers: tiers 1-2 in two paths, tiers
 }
 const tierOf = (u, p) => p === 0 ? u.a : p === 1 ? u.b : (u.c || 0);
 const upPrice = (u, t) => isLeader(u.kind) ? tune['lead_t' + (t + 1)] : isFollower(u.kind) ? Math.round(upCost(t) * tune.follower_up_mul) : upCost(t);
-const WEAPONS = { crossbow: { name: 'Crossbow', skill: 'Bolt', air: true }, sword: { name: 'Greatsword', skill: 'Guard', air: false }, staff: { name: 'Staff', skill: 'Frost', air: true } };
-const ARMORS = { leather: 'Leather', plate: 'Plate' };
-const loadout = { weapon: 'crossbow', armor: 'leather' }; // kept between battles
 const BONDS = [
   { a: 'archer', b: 'shield', name: 'Cover fire', what: 'archer +damage' },
   { a: 'shield', b: 'support', name: 'Old friends', what: 'shield takes less damage' },

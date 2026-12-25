@@ -49,7 +49,7 @@ function detects(u, e) {
   if (u.kind === 'ninja') return true; // hits camo himself, never reveals it
   if (u.kind === 'hask' && u.c >= 1 && rdist(e, u) <= stats(u).range) return true; // Tracker's Eye
   if (u.kind === 'hound') { const o = ownerOf(u); return !!(o && o.b >= 1); } // Keen Nose
-  return u.kind === 'mc' && rdist(e, u) <= tune.hero_detect;
+  return u.kind === 'mc' && wears('antler') && rdist(e, u) <= tune.hero_detect;
 }
 function addBurn(e) { if (!(e.burnT > 0)) e.burnFor = 0; e.burnT = tune.burn_out; tipOnce('burn'); } // no stacking: it grows while it stays lit
 function addPoison(e, dps = tune.poison_dps, time = tune.poison_time) { if (!(e.poisonT > 0) || dps >= e.poisonDps) { e.poisonDps = dps; e.poisonT = time; } tipOnce('poison'); } // the strongest wins
@@ -89,16 +89,18 @@ function killEnemy(e) {
     const g = Math.floor(SRC.purse); if (g > 0) { SRC.purse -= g; payBounty(SRC, g); } }
   if (e.bounty) collectBounty(e);
   bannerOnKill(e);
+  heroKill(e);
   addXp(ENEMY[e.kind].bounty);
   fx({ type: 'text', x: e.x, y: e.y - (isAir(e) ? ALT + 20 : 20), s: '+' + g, c: '#ffd75a', t: 0.8 });
   fx({ type: 'puff', x: e.x, y: e.y, t: 0.4, r: ENEMY[e.kind].r * 1.6 });
   events.push({ type: 'kill', kind: e.kind });
 }
-function addXp(x) {
-  if (state.mcLevel >= tune.mc_max_level) return;
+function addXp(x) { // battle level: it rises from kills and resets after the battle
+  if (state.mcLevel >= HERO.maxLevel) return;
   state.mcXp += x;
-  while (state.mcXp >= tune.mc_xp_level && state.mcLevel < tune.mc_max_level) {
-    state.mcXp -= tune.mc_xp_level; state.mcLevel++;
+  let need;
+  while (state.mcLevel < HERO.maxLevel && state.mcXp >= (need = HERO.xpBase + HERO.xpStep * (state.mcLevel - 1))) {
+    state.mcXp -= need; state.mcLevel++;
     const mc = heroUnit();
     if (mc) fx({ type: 'text', x: mc.x, y: mc.y - 70, s: T.level + state.mcLevel, c: '#9ee7ff', t: 1.4 });
     sfx.level();

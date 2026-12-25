@@ -5,9 +5,9 @@ const readSave = k => { try { return localStorage.getItem(k); } catch (e) { retu
 function writeSave(k, s) { try { s === null ? localStorage.removeItem(k) : localStorage.setItem(k, s); return true; } catch (e) { return false; } }
 function useSave(s) { // make this text the current journey; false if it is not a save
   let d; try { d = JSON.parse(s); } catch (e) { return false; }
-  if (!d || !Array.isArray(d.roster) || !Array.isArray(d.path) || !d.loadout || !NODE(d.node)) return false;
+  if (!d || !Array.isArray(d.roster) || !Array.isArray(d.path) || !NODE(d.node)) return false;
   if (!d.roster.every(r => PEOPLE[r.pid])) return false;
-  J = d; Object.assign(loadout, J.loadout); saveJ(); confirmNew = false; scene = 'journey'; return true;
+  J = d; adoptHero(); saveHero(); confirmNew = false; scene = 'journey'; return true;
 }
 const slotInfo = n => { try { const d = JSON.parse(readSave(slotKey(n))); return T.slot_info(d.won, d.fought, d.crowns || 0); } catch (e) { return T.slot_empty; } };
 function exportSave(s) {

@@ -45,9 +45,9 @@ const scenes = {
       while (scene === 'journey' && clicks.length) {
         const c = clicks.shift();
         for (const id of next) { const q = nodeXY(NODE(id)); if (Math.hypot(c.x - q.x, c.y - q.y) < 40) { goNode(id); break; } }
-        if (c.y > 578 && c.x > 40 && c.x < 204) { heroBack = 'journey'; scene = 'hero'; }
+        if (c.y > 578 && c.x > 40 && c.x < 204) openHero('journey');
       }
-      if (pressed('KeyH')) { heroBack = 'journey'; scene = 'hero'; }
+      if (pressed('KeyH')) openHero('journey');
       if (pressed('Escape')) scene = 'title';
       if (J.over && pressed('Enter')) scene = 'end';
     },
@@ -74,21 +74,13 @@ const scenes = {
     update() {
       note.shop.forEach((it, i) => { if (pressed('Digit' + (i + 1))) buy(it); });
       while (clicks.length) { const c = clicks.shift(); note.shop.forEach((it, i) => { if (inR(noteShopRect(i), c.x, c.y)) buy(it); }); }
-      if (pressed('KeyH') && !J.over) { heroBack = 'note'; scene = 'hero'; }
+      if (pressed('KeyH') && !J.over) openHero('note');
       else if (pressed('Enter') || pressed('Space')) scene = J.over ? 'end' : 'journey';
     },
     draw: drawNote,
   },
-  hero: {
-    update() {
-      PERKS.forEach((_, i) => { if (pressed('Digit' + (i + 1))) heroPerk(i); });
-      while (clicks.length) { const c = clicks.shift(); PERKS.forEach((_, i) => { if (inR(perkRect(i), c.x, c.y)) heroPerk(i); }); }
-      if (pressed('KeyG')) cycleGear('weapon');
-      if (pressed('KeyR')) cycleGear('armor');
-      if (pressed('Enter') || pressed('Escape') || pressed('KeyH')) scene = heroBack;
-    },
-    draw: drawHero,
-  },
+  create: { update() { clickButtons(); if (pressed('Escape')) scene = 'title'; }, draw() { drawCreate(); } },
+  hero: { update() { clickButtons(); if (pressed('Enter') || pressed('Escape') || pressed('KeyH')) scene = heroBack; }, draw() { drawHero(); } },
   end: {
     update() { if (pressed('Enter') || clicks.length) { clicks.length = 0; clearJ(); J = null; titleSel = 0; scene = 'title'; } },
     draw: drawEnd,
@@ -108,7 +100,7 @@ const scenes = {
       text(T.choose_a_map, W / 2, 80, 44, '#ffe2a0', 'center', true);
       text('Arrows or 1-3, Enter to start. Different maps need different plans.', W / 2, 128, 18, '#d8c8a8');
       for (let i = 0; i < 3; i++) drawMapCard(i);
-      text(T.hero_gear_carries_over(WEAPONS[loadout.weapon].name, ARMORS[loadout.armor]), W / 2, 630, 17, '#9ee7ff');
+      text(T.hero_gear_carries_over(HWEAPONS[hero.weapon].name, HARMOR[hero.armor].name), W / 2, 630, 17, '#9ee7ff');
       text(T.l_leader_test_squad(testSquad === 6 ? T.brynja_brynja_berserker_axe_thrower : testSquad === 5 ? T.vanguard_vanguard_knight_spearman_archer : testSquad === 4 ? T.full_team_ryo_swarms_hask : testSquad === 3 ? T.cassia_cassia_catchpole_arbalist_shield : testSquad === 2 ? T.hask_hask_houndmaster_archer_shield : testSquad ? T.ryo_ryo_ninja_monk_archer : T.off_old_towers), W / 2, 662, 18, testSquad ? '#ffd75a' : '#d8c8a8', 'center', true);
     },
   },
@@ -132,11 +124,11 @@ const scenes = {
       if (pressed('KeyO')) upgrade(2);
       if (pressed('KeyX') || pressed('Delete')) sell();
       if (pressed('KeyH')) toggleShelf();
-      if (pressed('KeyQ')) heroStrike();
+      if (pressed('KeyQ')) castEcho();
       if (pressed('KeyE')) useAbility(0);
       if (pressed('KeyR')) useAbility(1);
       if (pressed('KeyT')) useAbility(2);
-      if (pressed('KeyW')) heroSkill();
+      if (pressed('KeyW')) castEcho();
       if (pressed('Space')) startWave();
       for (let i = 0; i < state.speed && scene === 'play'; i++) simStep(dt);
     },

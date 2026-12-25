@@ -61,14 +61,7 @@ function stats(u) { // a unit's own numbers, then what the supports and its clas
 function baseStats(u) {
   const hg = u.high ? 1 + tune.high_ground_range : 1;
   if (isSupport(u.kind)) return { range: tune[u.kind + '_range'] * hg, dmg: tune[u.kind + '_damage'], rate: tune[u.kind + '_rate'], maxhp: tune[u.kind + '_hp'], air: true };
-  if (u.kind === 'mc') {
-    const lv = 1 + tune.mc_level_bonus * (state.mcLevel - 1), w = loadout.weapon, plate = loadout.armor === 'plate';
-    return {
-      range: tune[w + '_range'] * hg, dmg: tune[w + '_damage'] * lv * (1 + tune.bond_sworn * bondMul(u, 'Sworn shields')) * (1 + NUM.mc_stats.dmg * perkLv('sharp')),
-      rate: tune[w + '_rate'] * lv * (plate ? tune.plate_rate : 1), maxhp: tune.mc_hp * (plate ? tune.plate_hp : 1) * (1 + NUM.mc_stats.maxhp * perkLv('hardy')),
-      air: WEAPONS[w].air, block: w === 'sword' ? (state.guardT > 0 ? tune.guard_block : tune.sword_block) : 0,
-    };
-  }
+  if (u.kind === 'mc') return heroStats(u);
   if (u.kind === 'archer') return {
     range: tune.archer_range * hg * (u.b >= 1 ? NUM.archer_stats.range_b1 : 1), dmg: tune.archer_damage * (1 + tune.bond_cover_fire * bondMul(u, 'Cover fire')),
     rate: tune.archer_rate * (u.a >= 1 ? NUM.archer_stats.rate_a1 : 1) * (1 + tune.bond_hunting * bondMul(u, 'Hunting partners')), maxhp: tune.archer_hp,
@@ -183,7 +176,7 @@ function hurtUnit(u, dmg) {
   if (u.down > 0 || u.unbreakT > 0) return;
   const st = stats(u);
   if (u.kind === 'shield') dmg *= 1 - Math.min(NUM.hurtUnit.dmg, tune.bond_old_friends * bondMul(u, 'Old friends'));
-  if (u.kind === 'mc' && state.guardT > 0) dmg *= 1 - tune.guard_reduction;
+  if (u.kind === 'mc' && state.guardT > 0) dmg *= 0.4;
   if (u.kind === 'footman') { const L = leaderFor(u); if (L && L.a >= 4) dmg *= NUM.hurtUnit.dmg_2; } // Hold the line
   if (u.kind === 'cassia') dmg *= tune.slippery_dmg;
   dmg *= toughness(u) * (1 - ((u.sup && u.sup.cut) || 0));
@@ -191,13 +184,13 @@ function hurtUnit(u, dmg) {
   if (((u.kind === 'shield' && u.a >= 4) || (u.kind === 'captain' && u.c >= 5)) && u.unbreakCd <= 0 && (u.hp - dmg) < st.maxhp * NUM.hurtUnit.hp_limit) {
     u.unbreakT = NUM.hurtUnit.unbreakT; u.unbreakCd = NUM.hurtUnit.unbreakCd; fx({ type: 'text', x: u.x, y: u.y - 60, s: T.unbreakable, c: '#ffe28a', t: 1.2 }); return;
   }
-  dmg = soak(u, dmg);
+  dmg = soak(u, heroDefend(u, dmg)); if (!(dmg > 0)) return;
   u.hp -= dmg; u.flash = 0.12;
   lastStand(u, st.maxhp);
   if (u.kind === 'berserker' && u.a >= 3 && u.frenzy >= 1 && u.hp < 1) u.hp = 1; // Can't Stop
   if (u.kind === 'brynja' && u.b >= 3) u.lust = Math.min(NUM.hurtUnit.lust, (u.lust || 0) + NUM.hurtUnit.lust_2);
   if (u.hp <= 0) {
-    u.hp = 0; u.down = u.kind === 'mc' ? tune.mc_down_time : tune.companion_down_time; u.downMax = u.down;
+    u.hp = 0; u.down = u.kind === 'mc' ? HERO.down : tune.companion_down_time; u.downMax = u.down; heroDowned(u);
     if (u.kind === 'mc') state.guardT = 0;
     state.downs = (state.downs || 0) + 1;
     sfx.down(); fx({ type: 'text', x: u.x, y: u.y - 50, s: u.kind === 'mc' ? T.hero_downed : (u.name || KINDS[u.kind].short) + T.downed, c: '#ff8a7a', t: 1.4 });

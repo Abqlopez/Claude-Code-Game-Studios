@@ -3,7 +3,7 @@
 // It draws no random numbers, so the same seed always gives the same battle.
 const bot = { on: false, noSupport: false, path: 0, lazy: false, skills: true, wait: 0 };
 const BOT_WAIT = 30, BOT_GRID = 24, BOT_CREW = 7; // steps between decisions, spacing of spots it tries, people before it saves for upgrades
-const botRange = k => (CONFIG[k === 'mc' ? loadout.weapon + '_range' : k + '_range'] || { value: 100 }).value;
+const botRange = k => (k === 'mc' ? { value: typeRow()[0] } : CONFIG[k + '_range'] || { value: 100 }).value;
 function botSpot(kind) { // the free spot that covers the most road; followers also want their leader
   const R = botRange(kind), lead = isFollower(kind) && state.units.find(l => isLeader(l.kind) && KINDS[l.kind].cls === KINDS[kind].cls);
   const road = []; for (const p of M.roadPaths) for (let d = 60; d < p.total; d += 30) road.push(posAt(p, d));
@@ -50,8 +50,7 @@ function botStep() {
   const mc = heroUnit(), foe = state.enemies.filter(e => e.hp > 0 && !hidden(e) && !camo(e)).sort((a, b) => rdist(a, mc) - rdist(b, mc))[0];
   if (!foe || mc.down > 0) return;
   mouse.x = foe.x; mouse.y = aimY(foe);
-  if (state.strikeCd <= 0 && rdist(foe, mc) < 120) heroStrike();
-  if (state.skillCd <= 0 && rdist(foe, mc) < botRange('mc')) heroSkill();
+  if ((state.skillCd <= 0 || state.echoSpare > 0) && rdist(foe, mc) < Math.max(160, botRange('mc'))) { mouse.x = foe.x; mouse.y = foe.y; castEcho(); }
   const u = abilUnit(), i = u && u.down <= 0 ? abils().findIndex(a => !(u[a.cd] > 0)) : -1;
   if (i >= 0) useAbility(i);
 }

@@ -1,8 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // ---- Bottom panel -----------------------------------------------------------------------
 function shopRect(i) { return { x: 8 + i * 104, y: BOTTOM + 10, w: 98, h: 74 }; }
-const STRIKE_RECT = { x: 636, y: BOTTOM + 10, w: 74, h: 74 };
-const SKILL_RECT = { x: 714, y: BOTTOM + 10, w: 74, h: 74 };
+const SKILL_RECT = { x: 636, y: BOTTOM + 10, w: 152, h: 74 };
 const UP_RECT = [{ x: 892, y: BOTTOM + 10, w: 150, h: 74 }, { x: 1046, y: BOTTOM + 10, w: 150, h: 74 }];
 const UP3_RECT = [0, 1, 2].map(i => ({ x: 892 + i * 102, y: BOTTOM + 10, w: 100, h: 74 })); // leaders: 3 paths
 const SELL_RECT = { x: 1200, y: BOTTOM + 10, w: 72, h: 74 };
@@ -14,8 +13,7 @@ function panelClick(x, y) {
   const onButton = shopEntries().some((_, i) => inR(shopRect(i), x, y));
   if (!onButton && state.placing !== 'mc') state.placing = null; // tap the bottom bar: cancel placing
   shopEntries().forEach((_, i) => { if (inR(shopRect(i), x, y)) choose(i); });
-  if (inR(STRIKE_RECT, x, y)) heroStrike();
-  if (inR(SKILL_RECT, x, y)) heroSkill();
+  if (inR(SKILL_RECT, x, y)) castEcho();
   if (state.selected) {
     const R = isLeader(state.selected.kind) ? UP3_RECT : UP_RECT;
     R.forEach((r, i) => { if (inR(r, x, y)) upgrade(i); });

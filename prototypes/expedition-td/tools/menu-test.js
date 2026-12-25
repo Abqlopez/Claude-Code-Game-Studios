@@ -2,7 +2,7 @@
 // node tools/menu-test.js  ->  save slots, a broken save, every test-menu button, and one menu-driven battle.
 const assert = require('assert'), { load } = require('./run.js'), { build } = require('../build.js');
 const g = load(build('test'));
-g.run(`titleAction('new'); J.won = 3; saveJ(); writeSave(slotKey(2), readSave(SAVE_KEY))`);
+g.run(`titleAction('new'); finishCreate(); J.won = 3; saveJ(); writeSave(slotKey(2), readSave(SAVE_KEY))`);
 assert(g.run(`newJourney(); J.won === 0 && useSave(readSave(slotKey(2))) && J.won === 3`), 'slot save and load');
 assert(g.run(`!useSave('not json') && !useSave('{"roster":[]}') && !useSave(null) && J.won === 3`), 'bad saves are refused');
 const n = g.run(`toggleMenu(); importSave = () => {}; exportSave = () => {};

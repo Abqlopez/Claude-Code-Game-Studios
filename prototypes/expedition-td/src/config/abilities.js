@@ -43,8 +43,6 @@ const NUM = {
   endWave: { bonus: 15, bonus_2: 40, bonus_3: 0.05, hp: 0.5 },
   shopEntries: { map: 6, map_2: 5, map_3: 4, map_4: 3, map_5: 2 },
   upgrade: { amount: 2 },
-  heroStrike: { stun: 0.4 },
-  heroSkill: { len: 2, segDist: 10, segDist_limit: 22 },
   enemiesInRange: { rdist_limit: 1.5 },
   progress: { amount: 1200, amount_2: 0.8 },
   shoot: { speed_snipe: 1400, speed: 700 },

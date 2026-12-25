@@ -50,3 +50,26 @@
 ## Known problems (Stage 2)
 - All numbers are first guesses; the new enemies are tested for their rules, not for balance.
 - Children left by broods (spiderlings, hollow kits, wreck crabs, coral pieces) are extra, not among the 32.
+
+## Stage 3
+- Numbers: `src/config/hero.js`. Gear: `src/data/hero.js`. Rules: `src/hero/`.
+- Legendary damage uses the listed values. The two ending weapons (not specified): Worldeater is a greatsword (Might 24, Devotion 24), Godless a sword (Might 24, Finesse 24), both 15% over legendary-type damage.
+- One Echo button (Q or W). Ground Echoes land at the cursor; a click on the button aims at the strongest enemy.
+- Echo level: 1 + one per 6.6 useful casts, up to 10. +5% damage and duration per level. Level 10 holds two charges.
+- Echo cooldown: the weapon's listed cooldown for its own Echo; world Echoes have their own (16 to 30 s).
+- Battle level comes from kill gold: 30, then +11 per level.
+- Weapon bar: 80 kills counts as one "battle". Smith cost 20/30/45/60/80 lasting gold. Echo copy 30.
+- "Lasting gold" is the journey's supplies for now; the real gold arrives with the campaign (Stage 7).
+- Stat reset: 50 gold, +50 each time. Buying basic gear: weapon 60, armor 60, accessory 40.
+- Rare and legendary gear, keepsakes and world Echoes are "not found yet" until regions and quests exist (Stages 8 and 9). Menu > Hero > Unlock all opens them.
+- The four old journey skills (Sharp, Hardy, Quick, Veteran) are gone; stats and levels replace them. Sharp/Veteran live on as the Whetted Fang and Veteran's Medal.
+- A hero is made at New journey and kept on this device; skirmishes use the same hero.
+- Looks: color, skin, hair, face, eyes, beard, marks, helmet. Leader outfits wait for main art.
+- Nicknames and reply choices wait for the story stages.
+
+## Known problems (Stage 3)
+- Arcane and Engineer are the weakest starts: each won only 1 of 3 test setups (Martial 2, Ranger 3, Wildborn 2, sword+arcana hybrid 2).
+- A strong squad can win some maps with the hero doing nothing, so a win does not prove the hero is balanced.
+- Not every Echo, weapon skill level or charm effect is checked for its exact number; the test checks they run without errors.
+- The bot plays the hero crudely (it places once and casts on cooldown).
+- Gear screens are plain lists; no comparison view.

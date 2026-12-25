@@ -2,9 +2,9 @@
 // node build.js [number]  ->  releases/expedition-td-v<number>.html (without a number: play.html, not committed)
 // Joins every source file, in this order, into one page that plays offline.
 const fs = require('fs'), path = require('path');
-const FILES = ['config/numbers', 'config/abilities', 'config/supports', 'config/enemies', 'text', 'engine', 'geometry', 'data/maps', 'maps', 'data/people', 'people', 'data/enemies', 'enemies', 'traits',
-  'battle', 'combat', 'leaders/ryo', 'leaders/vanguard', 'leaders/brynja', 'leaders/hask', 'leaders/cassia', 'supports', 'sim', 'ui/panel', 'draw/ground', 'draw/figures', 'draw/foes',
-  'draw/world', 'ui/hud', 'ui/mapselect', 'data/journey', 'journey', 'scenes', 'saves', 'bot', 'testmenu', 'loop'];
+const FILES = ['config/numbers', 'config/abilities', 'config/supports', 'config/enemies', 'config/hero', 'text', 'engine', 'geometry', 'data/maps', 'maps', 'data/people', 'data/hero', 'people', 'data/enemies', 'enemies', 'traits',
+  'battle', 'combat', 'leaders/ryo', 'leaders/vanguard', 'leaders/brynja', 'leaders/hask', 'leaders/cassia', 'supports', 'hero/profile', 'hero/echoes', 'hero/combat', 'sim', 'ui/panel', 'draw/ground', 'draw/figures', 'draw/foes',
+  'draw/world', 'ui/hud', 'ui/mapselect', 'ui/hero', 'data/journey', 'journey', 'scenes', 'saves', 'bot', 'testmenu', 'loop'];
 const src = f => path.join(__dirname, 'src', f);
 function build(version) {
   const js = FILES.filter(f => fs.existsSync(src(f + '.js'))).map(f => `// ==== ${f}.js\n` + fs.readFileSync(src(f + '.js'), 'utf8').trim()).join('\n\n');

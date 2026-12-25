@@ -31,11 +31,14 @@ window.game = {
   },
 };
 
+hero = loadHero();
 loadMap(Math.max(0, Math.min(2, (Number(params.get('map')) || 1) - 1)));
 reset();
 scene = params.get('scene') || 'title';
+if (scene === 'create') openCreate();
 if (['journey', 'squad', 'hero'].includes(scene)) { // ?scene= for a look at the journey screens
-  J = loadJ(); if (!J) newJourney(); else Object.assign(loadout, J.loadout);
+  J = loadJ(); if (!J) newJourney(); else adoptHero();
+  if (scene === 'hero') openHero('journey');
   if (scene === 'squad') { J.target = 'millbrook'; squadPick = J.roster.filter(r => !r.dead && !r.injured).slice(0, slots()).map(r => r.pid); }
 }
 last = clock.now();

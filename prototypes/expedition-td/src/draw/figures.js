@@ -203,19 +203,7 @@ function drawPerson(kind, x, y, face, anim, opts = {}) {
   if (opts.down) { ctx.rotate(face * 1.35); ctx.globalAlpha = 0.75; }
   ctx.scale(face, 1);
   const bob = Math.sin(anim * 3) * 1.2, tint = opts.flash ? '#ffffff' : null;
-  if (kind === 'mc') { // caped hero; the weapon in hand shows the gear
-    shadow(0, 0, 18);
-    line(-5, -2, -6, -16, '#3a3040', 5); line(5, -2, 6, -16, '#3a3040', 5);
-    poly([[-14, -18 + bob], [-20, -6], [-4, -12 + bob]], tint || '#b02a2a');
-    poly([[-11, -16], [11, -16], [9, -38 + bob], [-9, -38 + bob]], tint || (opts.plate ? '#9aa3ae' : '#2f5d9a'));
-    poly([[-9, -30 + bob], [9, -30 + bob], [7, -24], [-7, -24]], '#d9b54a', null);
-    circ(0, -46 + bob, 8, tint || '#e9c39c');
-    poly([[-9, -48 + bob], [9, -48 + bob], [7, -56 + bob], [-7, -56 + bob]], '#c9cfd8');
-    poly([[-2, -56 + bob], [2, -56 + bob], [0, -66 + bob]], '#d9b54a');
-    const wpn = opts.weapon || 'crossbow';
-    if (wpn === 'sword') { line(8, -26 + bob, 22, -64 + bob, '#d8dde6', 5); line(4, -28 + bob, 13, -24 + bob, '#d9b54a', 3); }
-    else if (wpn === 'staff') { line(12, 0, 14, -60 + bob, '#5a3a20', 3); circ(14, -63 + bob, 5, '#bfe6ff', '#2a5a8a', 1.2); }
-    else { line(6, -30 + bob, 20, -34 + bob, '#5a3a20', 4); line(16, -40 + bob, 22, -28 + bob, '#3a2614', 3); }
+  if (kind === 'mc') { drawHeroFigure(opts.hero || hero, bob, tint);
   } else if (kind === 'archer') { // hooded, long bow
     shadow(0, 0, 13);
     line(-4, -2, -4, -14, '#3c3020', 4); line(4, -2, 4, -14, '#3c3020', 4);
@@ -329,4 +317,33 @@ function bondLine(a, b, label) {
     ctx.fillStyle = 'rgba(40,30,10,0.85)'; ctx.fillRect(mx - tw / 2, my - 10, tw, 20);
     text(label, mx, my, 13, '#ffd75a', 'center', true);
   }
+}
+
+function drawHeroFigure(h, bob, tint) { // caped hero: look, armor and the weapon in hand
+  const L = h.look, pick = k => LOOKS[k][L[k]], wide = [1, 1.18, 0.94][L.body], tall = L.body === 2 ? -4 : 0, color = pick('color');
+  const A = HARMOR[h.armor], metal = ['martial', 'engineer'].includes(A.cls), body = metal ? '#9aa3ae' : A.cls === 'wildborn' ? '#5a7a3a' : A.cls === 'arcane' ? '#4a3a7a' : '#6a5030';
+  shadow(0, 0, 18 * wide);
+  line(-5, -2, -6, -16, '#3a3040', 5); line(5, -2, 6, -16, '#3a3040', 5);
+  poly([[-14 * wide, -18 + bob], [-20 * wide, -6], [-4, -12 + bob]], tint || color);
+  poly([[-11 * wide, -16], [11 * wide, -16], [9 * wide, -38 + bob + tall], [-9 * wide, -38 + bob + tall]], tint || body);
+  poly([[-9 * wide, -30 + bob], [9 * wide, -30 + bob], [7 * wide, -24], [-7 * wide, -24]], color, null);
+  const y = -46 + bob + tall, skin = tint || pick('skin');
+  if (L.hair === 1) poly([[-9, y - 4], [9, y - 4], [10, y + 14], [-10, y + 14]], pick('hairColor'), null);
+  if (L.face === 1) poly([[-7, y - 6], [7, y - 6], [6, y + 3], [1, y + 10], [-5, y + 3]], skin); else if (L.face === 2) poly([[-7, y - 7], [7, y - 7], [7, y + 7], [-7, y + 7]], skin); else circ(0, y, 8, skin);
+  circ(2, y - 1, 1.2, pick('eyes'), null); circ(6, y - 1, 1.2, pick('eyes'), null);
+  if (L.beard) poly([[-3, y + 4], [7, y + 3], [3, y + (L.beard === 2 ? 14 : 8)]], L.beard === 2 ? pick('hairColor') : 'rgba(40,30,20,0.5)', null);
+  if (L.mark === 1) line(3, y + 1, 7, y + 5, '#a04040', 1.2); if (L.mark === 2) line(1, y - 6, 5, y - 2, '#a04040', 1.2); if (L.mark === 3) line(-1, y + 1, 7, y + 2, '#c03030', 2);
+  if (L.helmet === 0 && metal) { poly([[-9, y - 2], [9, y - 2], [7, y - 10], [-7, y - 10]], '#c9cfd8'); poly([[-2, y - 10], [2, y - 10], [0, y - 20]], color); }
+  else if (L.hair !== 3) { poly([[-8, y - 2], [-6, y - 9], [2, y - 11], [8, y - 4]], pick('hairColor'), null); if (L.hair === 2) circ(-9, y - 4, 4, pick('hairColor'), null); }
+  const type = HWEAPONS[h.weapon].type, c = ['#d8dde6', '#bfe6ff', '#ffb060', '#ff7ad0'][HWEAPONS[h.weapon].tier];
+  if (type === 'sword') line(9, -26 + bob, 21, -52 + bob, c, 4);
+  else if (type === 'greatsword') { line(8, -26 + bob, 22, -64 + bob, c, 6); line(4, -28 + bob, 13, -24 + bob, '#d9b54a', 3); }
+  else if (type === 'staff') { line(12, 0, 14, -60 + bob, '#5a3a20', 3); circ(14, -63 + bob, 5, c, '#2a5a8a', 1.2); }
+  else if (type === 'bow') { ctx.strokeStyle = '#6b4320'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(8, -30 + bob, 17, -1.3, 1.3); ctx.stroke(); line(13, -46 + bob, 13, -14 + bob, c, 1); }
+  else if (type === 'relic') { poly([[11, -34 + bob], [21, -37 + bob], [22, -25 + bob], [12, -22 + bob]], '#7a3a2a'); circ(17, -42 + bob, 3, c, null); }
+  else if (type === 'seal') { circ(15, -32 + bob, 6, '#d9b54a'); circ(15, -32 + bob, 2.5, c, null); }
+  else if (type === 'claws') for (const d of [0, 4, 8]) line(10 + d * 0.5, -24 + bob, 18 + d, -16 + bob, c, 2);
+  else if (type === 'gadget') { circ(15, -24 + bob, 7, '#3a3a40'); line(15, -31 + bob, 19, -37 + bob, c, 2); }
+  else if (type === 'cannon') { line(2, -28 + bob, 24, -32 + bob, '#4a4a52', 8); circ(25, -32 + bob, 3, c, null); }
+  else { line(6, -30 + bob, 20, -34 + bob, '#5a3a20', 4); line(16, -40 + bob, 22, -28 + bob, '#3a2614', 3); }
 }
