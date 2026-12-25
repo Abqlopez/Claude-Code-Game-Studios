@@ -51,3 +51,5 @@ const outfitsOwned = () => Object.keys(OUTFITS).filter(k => camp && camp.quests 
 function cycleOutfit() { const all = [null, ...outfitsOwned()], next = all[(all.indexOf(hero.outfit || null) + 1) % all.length]; if (next) hero.outfit = next; else delete hero.outfit; saveHero(); }
 const outfitColor = h => h && h.outfit && OUTFITS[h.outfit];
 drawCampfire = (orig => () => { orig(); if (outfitsOwned().length) btn(1040, 40, 200, 40, T.outfit(hero.outfit ? KINDS[hero.outfit].short : null), cycleOutfit); })(drawCampfire);
+// the end screens say what the battle changed (Crowns, who joined)
+const drawCampNote = () => { if (camp) (campNote || []).slice(0, 4).forEach((s, i) => text(s, W / 2, H / 2 + 104 + i * 26, 18, '#ffd75a', 'center')); };

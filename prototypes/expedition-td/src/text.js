@@ -1,6 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  camp_retry: 'R: try again    Enter: back to the map', camp_back: 'Enter: back to the map',
   outfit: n => n ? 'Outfit: ' + n : 'Outfit: your own',
   search_hint: (a, b) => 'Click what glows. Found ' + a + ' of ' + b + '.', guard_octavia: 'Protect Octavia: if she goes down, the trial is lost.', octavia_fell: 'Octavia is down. The trial is over.',
   settings: 'Settings and saves', set_volume: v => 'Volume: ' + v + '% (M mutes)', set_speed: s => 'Battles start at speed ' + s + 'x', set_auto: a => 'Auto-start waves: ' + (a ? 'on' : 'off'), slots_title: 'Campaign save slots',

@@ -173,7 +173,8 @@ const scenes = {
       scenes.play.draw(); ctx.fillStyle = 'rgba(30,0,0,0.55)'; ctx.fillRect(0, 0, W, H);
       text(state.gained || T.game_over, W / 2, H / 2 - 50, 54, '#ffb0a0', 'center', true);
       text(T.you_held_until_wave(M.name, state.wave), W / 2, H / 2 + 10, 24, '#f2ead2');
-      text(state.mode === 'journey' ? T.enter_fall_back_and_carry : T.r_retry_this_map_enter, W / 2, H / 2 + 60, 24, '#fff');
+      text(camp ? (state.stop ? T.camp_retry : T.camp_back) : state.mode === 'journey' ? T.enter_fall_back_and_carry : T.r_retry_this_map_enter, W / 2, H / 2 + 60, 24, '#fff');
+      drawCampNote();
     },
   },
   results: {
@@ -186,7 +187,8 @@ const scenes = {
       scenes.play.draw(); ctx.fillStyle = 'rgba(10,20,0,0.55)'; ctx.fillRect(0, 0, W, H);
       text(state.gained, W / 2, H / 2 - 60, 56, '#ffe2a0', 'center', true);
       text(T.all_waves_held_gate_hero(state.waves.length, Math.ceil(state.gate), tune.gate_hp, state.mcLevel), W / 2, H / 2 + 4, 22, '#f2ead2');
-      text(state.mode === 'journey' ? T.enter_carry_on : T.r_play_this_map_again, W / 2, H / 2 + 56, 24, '#fff');
+      text(camp ? T.enter_carry_on : state.mode === 'journey' ? T.enter_carry_on : T.r_play_this_map_again, W / 2, H / 2 + 56, 24, '#fff');
+      drawCampNote();
     },
   },
 };

@@ -159,3 +159,6 @@
 ## v32
 - Leader outfits: a finished quest lets the hero wear that leader's colour (button at the campfire).
 - Fixed: the quest board only showed 10 of the ready quests.
+
+## v33
+- Campaign end screens now say what changed (Crowns, hero point, who joined) and no longer say "choose a map".

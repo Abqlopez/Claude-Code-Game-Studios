@@ -49,7 +49,7 @@ function stopWaves(s, m) {
   const gentle = !camp.done.trail; // no Hidden or Flying until Hask joins
   return campaignWaves(Object.assign({}, m, { region: s.pool || Math.floor(s.region) }, { bosses: s.boss ? (m.bosses.length ? m.bosses.filter(b => b <= s.waves) : [s.waves]) : [], twist: m.twist }), { waves: s.waves, noSpecial: gentle });
 }
-function playStop(id) {
+function playStop(id) { campNote = '';
   const s = stopById(id), i = MAPS.findIndex(m => m.id === s.map);
   fitSquad(); campStop = id; testSquad = SQUAD; shopTab = pickedClasses()[0] || 'martial';
   startMap(i); setupStop(s); scene = 'play';
