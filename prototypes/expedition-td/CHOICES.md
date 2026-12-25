@@ -16,3 +16,19 @@
 - The bot is average: it loses some battles a person would win, and never sells or moves anyone.
 - Some config names are machine-made (`m_3`, `amount_2`). They get better names as each system is rebuilt.
 - Carried over from v16: losing snowballs in the journey; the lantern rest and camp healing are untested.
+
+## Stage 1
+- Supports are placed from a second shop row in Skirmish (H, or the button above the panel). Martial and Ranger test squads now carry their own support in place of the old placeholder Support.
+- Supports are not in the journey yet: they unlock with leaders in Stages 4 and 7.
+- Support prices 150 to 170 gold. All support and status numbers are in `src/config/supports.js`.
+- A support with no upgrades still does a little of its job (a small heal, meal or shield).
+- Healing per support: the Bannerman on each kill near the banner, the Cook at wave start, the Wardweaver by shields, the Medic by a station, the Herbalist over time.
+- The Medic places the station himself, beside whoever has the most company.
+- Class buffs on supports: Martial and Ranger work, Arcane is written but has no leader yet. Engineer (cheaper upgrades) and Wildborn (slow healing) come with their leaders.
+- Golden rule growth: Brynja combo damage, Hask trap speed, Cassia trick bolt rate, Ninja Pierce +1, Houndmaster bite on Hidden.
+- Burn comes from the Cook's Hot Peppers. Nothing uses Poison or Hushed yet; the Menu can apply all three.
+
+## Known problems (Stage 1)
+- Bannerman "Never Falter" and Medic "Clean Bandages" clearing bad effects do nothing: no enemy staggers or debuffs your people yet (Stage 2).
+- Wardweaver, Medic and Herbalist are tested for working, not for balance.
+- Without a support the bot rarely wins with Cassia (0 of 9) or Hask (1 of 9).

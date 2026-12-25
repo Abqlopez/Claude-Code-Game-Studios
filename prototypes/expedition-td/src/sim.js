@@ -6,6 +6,7 @@ function simUnits(dt) {
   movePets(dt);
   for (const u of state.units.filter(v => v.dead)) removeUnit(u);
   updateBonds();
+  updateSupports(dt);
   for (const f of state.flares) { f.t -= dt; for (const e of state.enemies) if (e.kind === 'badger' && rdist(e, f) <= f.r) e.revealT = Math.max(e.revealT || 0, NUM.simUnits.revealT); }
   state.flares = state.flares.filter(f => f.t > 0);
   for (const l of state.units) if (l.kind === 'cassia' && l.b >= NUM.simUnits.b_limit && l.down <= 0) for (const e of state.enemies) if (e.kind === 'badger' && rdist(e, l) <= stats(l).range) e.revealT = Math.max(e.revealT || 0, NUM.simUnits.revealT_2); // Full Arsenal: her whole range stays lit
@@ -18,9 +19,10 @@ function simUnits(dt) {
       for (const s of state.units) if (s.kind === 'support' && s.down <= 0 && s.a >= 3 && rdist(s, u) <= stats(s).range) mul = NUM.simUnits.mul;
       if (isFollower(u.kind) && state.units.some(m => m.kind === 'monk' && m !== u && m.b >= 3 && m.down <= 0 && rdist(m, u) <= NUM.simUnits.rdist_limit)) mul = NUM.simUnits.mul_2; // Meditation
       if (u.kind === 'cassia') mul *= tune.slippery_up; // Slippery
+      if (stationFast(u)) mul = Math.max(mul, SUP.medic.rise); // Field Hospital
       u.down -= dt * mul;
       if (u.down <= 0 && state.mode === 'journey' && u.pid) { // nobody came: they die. Someone in range: they get up, hurt
-        const helper = state.units.find(h => h !== u && h.down <= 0 && (h.kind === 'support' || h.kind === 'mc') && rdist(h, u) <= stats(h).range);
+        const helper = state.units.find(h => h !== u && h.down <= 0 && (h.kind === 'support' || h.kind === 'mc' || isSupport(h.kind)) && rdist(h, u) <= stats(h).range);
         if (!helper) {
           u.dead = true; state.outcomes[u.pid] = 'dead'; state.gone[u.pid] = 'dead'; sfx.lose();
           say(T.died_nobody_reached_them_in(u.name), 4); fx({ type: 'text', x: u.x, y: u.y - 50, s: u.name + T.died, c: '#ff6a5a', t: 2 });
@@ -105,6 +107,7 @@ function simUnits(dt) {
     }
     if (u.cd > 0) continue;
     u.cd = 1 / rate;
+    if (u.sup && u.sup.echo && (u.echoN = (u.echoN || 0) + 1) % SUP.wardweaver.echo === 0) u.cd = 0.1; // Echo: it repeats itself
     foes.sort((p, q) => ((q.markT > 0) - (p.markT > 0)) || (u.kind === 'ninja' ? camo(q) - camo(p) : 0) || (progress(q) - progress(p))); // Marked enemies first; the Ninja goes for camo
     if (u.kind === 'mc') {
       const t0 = foes[0];
@@ -154,6 +157,7 @@ function simUnits(dt) {
     } else if (u.kind === 'hound') {
       houndBite(u, st, foes[0]);
     } else if (u.kind === 'houndmaster') {
+    } else if (isSupport(u.kind)) { shoot(u, foes[0], 'orb', st.dmg); // supports barely do damage
     } else if (u.kind === 'monk') {
       const hit = st.sweep ? foes : [foes[0]]; sfx.hit();
       for (const e of hit) { hurtEnemy(e, st.dmg, false, 'might'); if (st.stun && e.hp > 0) { e.staggerT = tune.stagger_time; tipOnce('stagger'); } }
@@ -210,6 +214,7 @@ function simEnemies(dt) {
     e.lowT = Math.max(0, (e.lowT || 0) - dt); e.caughtT = Math.max(0, (e.caughtT || 0) - dt);
     if (e.caughtT > 0 && (!state.units.includes(e.catcher) || e.catcher.down > 0)) e.caughtT = 0; // he went down: it slips the collar
     if (e.weak > 1) { e.weakT -= dt; if (e.weakT <= 0) { e.weak--; e.weakT = tune.weak_fade; } } // extra stacks fade to the base
+    if (!tickStatus(e, dt)) continue;
     if (e.bleed > 0) { e.bleedT -= dt; hurtEnemy(e, tune.bleed_dps * e.bleed * dt); if (e.bleedT <= 0) e.bleed = 0; if (e.hp <= 0) continue; }
     if (e.kind === 'alpha' && (e.stun > 0 || e.staggerT > 0)) { e.stun = 0; e.staggerT = 0; if (e.windup > 0) { e.windup = 0; e.slamCd = Math.max(e.slamCd, NUM.simEnemies.slamCd); } } // the boss never stops walking
     if (e.stun > 0) { e.stun -= dt; continue; }
@@ -265,7 +270,7 @@ function simEnemies(dt) {
       else { const mv = Math.min(dd, offSpeed(e) * dt); e.x += (p.x - e.x) / dd * mv; e.y += (p.y + e.off - e.y) / dd * mv; }
       continue;
     }
-    if (e.kind === 'wolf' && !e.hunted && e.d > NUM.simEnemies.d_limit) { // the pack leaves the road, once
+    if (e.kind === 'wolf' && !e.hunted && !(e.hushT > 0) && e.d > NUM.simEnemies.d_limit) { // the pack leaves the road, once
       const t = loneliest(); if (t) { e.hunted = true; e.mode = 'attack'; e.target = t; e.t = tune.wolf_hunt_time; e.blockedBy = null; continue; }
     }
     // walking the road: shields and a sword-hero hold ground enemies
@@ -297,7 +302,7 @@ function simEnemies(dt) {
         }
         continue;
       }
-      if (e.slamCd <= 0) {
+      if (e.slamCd <= 0 && !(e.hushT > 0)) {
         let best = null, bestN = 0;
         for (const u of state.units) {
           if (u.down > 0 || Math.hypot(u.x - e.x, u.y - e.y) > NUM.simEnemies.hypot_limit_5) continue;
@@ -375,10 +380,8 @@ function simShots(dt) {
       if (s.mark) { e.markT = tune.mark_time_hunter; tipOnce('mark'); }
       if (s.haskMark) markIt(e);
       if (s.whistle) { e.slowT = NUM.simShots.slowT_2; e.slowK = Math.max(e.slowK, NUM.simShots.slowK_2); }
-      if (s.pierce) {
-        const next = state.enemies.find(o => o !== e && o.hp > 0 && o.mode === 'walk' && Math.hypot(o.x - e.x, o.y - e.y) < NUM.simShots.hypot_limit_2);
-        if (next) hurtEnemy(next, s.dmg * NUM.simShots.hurtEnemy_2, false, s.type, s.punct);
-      }
+      if (s.pierce) for (const next of state.enemies.filter(o => o !== e && o.hp > 0 && o.mode === 'walk' && Math.hypot(o.x - e.x, o.y - e.y) < NUM.simShots.hypot_limit_2).slice(0, Number(s.pierce))) // how many more it goes through
+        hurtEnemy(next, s.dmg * NUM.simShots.hurtEnemy_2, false, s.type, s.punct);
     } else { s.x += (tx - s.x) / dd * mv; s.y += (ty - s.y) / dd * mv; s.ang = Math.atan2(ty - s.y, tx - s.x); }
   }
   state.shots = state.shots.filter(s => !s.done);

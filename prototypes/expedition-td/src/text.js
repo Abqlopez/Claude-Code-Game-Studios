@@ -267,6 +267,8 @@ const UI = {
   squads: ['Old towers', 'Ryo', 'Hask', 'Cassia', 'Full team', 'Vanguard', 'Brynja'], endings: ['Journey won', 'Journey lost'],
 };
 Object.assign(T, UI);
+Object.assign(T, { show_supports: 'H: class supports', back_to_squad: 'H: back to the squad', class_buff: 'class buff from a leader', tune_up: 'tuned up', last_stand: 'Last Stand!', test_status: 'Status',
+  support_job: { bannerman: 'heals on kills', cook: 'feeds each wave', wardweaver: 'shields', medic: 'healing station', herbalist: 'heals over time' } });
 const TITLE = 'Expedition TD';
 const BUILD = '__VERSION__';
 const CONTROLS = [

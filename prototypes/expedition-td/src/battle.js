@@ -5,7 +5,7 @@ function reset() {
   seed = Number(params.get('seed')) || CONFIG.seed;
   state = {
     t: 0, score: 0, gained: '', gold: tune.start_gold, gate: tune.gate_hp, wave: 0, phase: 'build',
-    units: [], enemies: [], shots: [], fx: [], villagers: [], queue: [], zones: [], traps: [], flares: [], bountyPaid: 0, waveT: 0, tideT: 0, tideLast: 'low',
+    units: [], enemies: [], shots: [], fx: [], villagers: [], queue: [], zones: [], traps: [], flares: [], bountyPaid: 0, waveT: 0, tideT: 0, stations: [], tideLast: 'low',
     placing: 'mc', selected: null, nextId: 0, mcLevel: 1, mcXp: 0, strikeCd: 0, skillCd: 0, guardT: 0, speed: 1,
     msg: '', msgT: 0, kills: 0, saved: 0, lost: 0, shake: 0, won: false, stallPaid: 0,
     stalls: M.stalls.map(s => ({ x: s.x, y: s.y, hp: tune.stall_hp })),
@@ -40,6 +40,7 @@ function startWave() {
   }
   if (w.villagers && M.vPath) for (let i = 0; i < tune.villagers_per_wave; i++) state.queue.push({ t: 2 + i * NUM.startWave.t, kind: 'villager' });
   state.queue.sort((a, b) => a.t - b.t);
+  cookMeals();
   for (const m of state.units) if (m.kind === 'merchant' && m.a >= 4 && m.down <= 0) { state.gold += NUM.startWave.gold; fx({ type: 'text', x: m.x, y: m.y - 60, s: T.caravan_120, c: '#ffd75a', t: 1.5 }); }
   sfx.wave(); events.push({ type: 'wave', n: state.wave });
   if (haskUp(4, 'c')) { // Read the Wild
@@ -69,6 +70,7 @@ function endWave() {
 // ---- Player actions ---------------------------------------------------------------------
 function trySelectOrPlace(x, y) {
   for (let i = 0; i < abils().length; i++) if (inR(abilRect(i), x, y)) { useAbility(i); return; }
+  if (state.mode !== 'journey' && inR(SHELF_RECT, x, y)) { toggleShelf(); return; }
   if (y > BOTTOM) { panelClick(x, y); return; }
   let best = null;
   for (const u of state.units) if (Math.hypot(u.x - x, u.y - 14 - y) < 30 && (!best || Math.hypot(u.x - x, u.y - y) < Math.hypot(best.x - x, best.y - y))) best = u;
@@ -79,7 +81,8 @@ function trySelectOrPlace(x, y) {
   state.selected = null;
 }
 function shopEntries() { // skirmish: any kind, any number; journey: the hero and this battle's squad, once each
-  if (state.mode !== 'journey') return (testSquad === NUM.shopEntries.map ? ['mc', 'brynja', 'berserker', 'axethrower', 'archer', 'support'] : testSquad === NUM.shopEntries.map_2 ? ['mc', 'vanguard', 'knight', 'spearman', 'archer', 'support'] : testSquad === NUM.shopEntries.map_3 ? ['mc', 'ryo', 'hask', 'ninja', 'rarcher', 'arbalist'] : testSquad === NUM.shopEntries.map_4 ? ['mc', 'cassia', 'catchpole', 'arbalist', 'shield', 'support'] : testSquad === NUM.shopEntries.map_5 ? ['mc', 'hask', 'houndmaster', 'rarcher', 'shield', 'support'] : testSquad ? ['mc', 'ryo', 'ninja', 'monk', 'archer', 'support'] : ['mc', 'archer', 'shield', 'support', 'hunter', 'merchant']).map(k => ({ kind: k }));
+  if (state.mode !== 'journey' && supportShelf) return ['mc', ...SUPPORT_KINDS].map(k => ({ kind: k }));
+  if (state.mode !== 'journey') return (testSquad === NUM.shopEntries.map ? ['mc', 'brynja', 'berserker', 'axethrower', 'archer', 'bannerman'] : testSquad === NUM.shopEntries.map_2 ? ['mc', 'vanguard', 'knight', 'spearman', 'archer', 'bannerman'] : testSquad === NUM.shopEntries.map_3 ? ['mc', 'ryo', 'hask', 'ninja', 'rarcher', 'arbalist'] : testSquad === NUM.shopEntries.map_4 ? ['mc', 'cassia', 'catchpole', 'arbalist', 'shield', 'cook'] : testSquad === NUM.shopEntries.map_5 ? ['mc', 'hask', 'houndmaster', 'rarcher', 'shield', 'cook'] : testSquad ? ['mc', 'ryo', 'ninja', 'monk', 'archer', 'bannerman'] : ['mc', 'archer', 'shield', 'support', 'hunter', 'merchant']).map(k => ({ kind: k }));
   return [{ kind: 'mc' }, ...state.squad.map(pid => ({ kind: PEOPLE[pid].kind, pid, name: PEOPLE[pid].name }))];
 }
 function choose(i) {

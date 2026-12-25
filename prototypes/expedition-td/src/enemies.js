@@ -61,6 +61,16 @@ function detects(u, e) {
   if (u.kind === 'hound') { const o = ownerOf(u); return !!(o && o.b >= 1); } // Keen Nose
   return u.kind === 'mc' && rdist(e, u) <= tune.hero_detect;
 }
+function addBurn(e) { if (!(e.burnT > 0)) e.burnFor = 0; e.burnT = tune.burn_out; tipOnce('burn'); } // no stacking: it grows while it stays lit
+function addPoison(e, dps = tune.poison_dps, time = tune.poison_time) { if (!(e.poisonT > 0) || dps >= e.poisonDps) { e.poisonDps = dps; e.poisonT = time; } tipOnce('poison'); } // the strongest wins
+function addHush(e, time = tune.hush_time) { e.hushT = Math.max(e.hushT || 0, time * (e.kind === 'alpha' ? tune.hush_boss : 1)); if (e.kind === 'alpha') e.windup = 0; if (e.kind === 'wolf') e.circleT = 0; tipOnce('hush'); }
+const canHeal = e => !(e.poisonT > 0); // for Regrowing enemies (Stage 2)
+function tickStatus(e, dt) { // false: it died
+  e.hushT = Math.max(0, (e.hushT || 0) - dt);
+  if (e.burnT > 0 && !hidden(e)) { e.burnT -= dt; e.burnFor += dt; hurtEnemy(e, Math.min(tune.burn_max, tune.burn_dps + tune.burn_grow * e.burnFor) * dt); }
+  if (e.poisonT > 0 && !hidden(e)) { e.poisonT -= dt; hurtEnemy(e, e.poisonDps * dt); }
+  return e.hp > 0;
+}
 const addWeak = e => { e.weak = Math.min(tune.weak_max, e.weak + 1); e.weakT = tune.weak_fade; tipOnce('weak'); };
 const addBleed = e => { e.bleed = Math.min(tune.bleed_max, e.bleed + 1); e.bleedT = tune.bleed_time; tipOnce('bleed'); };
 let SRC = null; // who is dealing the damage right now (null: nobody, a trap or a bleed)
@@ -77,6 +87,7 @@ function hurtEnemy(e, dmg, crit = false, type = null, punct = false) {
   if (e.caughtT > 0 && (e.caughtTier >= NUM.hurtEnemy.caughtTier_limit || (e.caughtTier >= NUM.hurtEnemy.caughtTier_limit_2 && SRC && CASSIA_CREW.has(SRC.kind)))) dmg *= 1 + tune.catch_bonus; // Bring 'Em In / Big Game
   if (e.bounty && SRC && SRC.kind === 'cassia' && SRC.c >= NUM.hurtEnemy.c_limit) dmg *= 1 + tune.bounty_hurt; // Dead or Alive
   e.hp -= dmg; e.flash = 0.08;
+  if (SRC && SRC.sup && SRC.sup.burn && rng() < SRC.sup.burn) addBurn(e); // Hot Peppers
   if (crit) fx({ type: 'text', x: e.x, y: e.y - 30, s: T.crit, c: '#ffd75a', t: 0.6 });
   if (e.hp <= 0) killEnemy(e);
 }
@@ -89,6 +100,7 @@ function killEnemy(e) {
     SRC.purse = (SRC.purse || 0) + tune.pocket_gold * grow(SRC.c - 1, NUM.killEnemy.purse_c);
     const g = Math.floor(SRC.purse); if (g > 0) { SRC.purse -= g; payBounty(SRC, g); } }
   if (e.bounty) collectBounty(e);
+  bannerOnKill(e);
   addXp(tune['bounty_' + e.kind]);
   fx({ type: 'text', x: e.x, y: e.y - (isAir(e) ? ALT + 20 : 20), s: '+' + g, c: '#ffd75a', t: 0.8 });
   fx({ type: 'puff', x: e.x, y: e.y, t: 0.4, r: ENEMY[e.kind].r * 1.6 });

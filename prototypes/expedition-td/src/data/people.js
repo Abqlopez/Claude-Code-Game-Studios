@@ -57,6 +57,14 @@ KINDS.berserker = { name: 'Berserker', short: 'Berserker', role: 'Follower', cls
   tiers: [['Bloodied', 'Quick Temper', "Can't Stop", 'Red Mist'], ['Dual Wield', 'Rending', 'Reckless', 'Bloodbath']] };
 KINDS.axethrower = { name: 'Axe Thrower', short: 'Axe Thrower', role: 'Follower', cls: 'martial', follower: true, paths: ['Heavy Axes', 'Skyfall'],
   tiers: [['Heavier Axes', 'Armor Split', 'Ricochet', 'Great Axe'], ['Strong Arm', 'Quick Throw', 'Wing Clipper', 'Axe Rain']] };
+const SUPPORTS = [ // one per class; path A heals, path B buffs (Followers page)
+  ['bannerman', 'Bannerman', 'Bannerman', 'martial', ['Rally', 'Colors'], [['Rally', 'Victory Cry', 'Back on Your Feet', 'Last Stand'], ['Hold Steady', 'Close Ranks', 'Never Falter', 'War Banner']]],
+  ['cook', 'Camp Cook', 'Cook', 'ranger', ['Hearty', 'Spice'], [['Hot Meal', 'Rations', 'Second Helping', 'Feast'], ['Carrot Stew', 'Strong Coffee', 'Hot Peppers', 'Secret Recipe']]],
+  ['wardweaver', 'Wardweaver', 'Wardweaver', 'arcane', ['Ward', 'Quicken'], [['Ward', 'Quick Stitch', 'Shatter', 'Great Ward'], ['Quicken', 'Clear Mind', 'Echo', 'Borrowed Time']]],
+  ['medic', 'Field Medic', 'Medic', 'engineer', ['Station', 'Overclock'], [['Healing Station', 'Clean Bandages', 'Second Station', 'Field Hospital'], ['Tune-Up', 'Coolant', 'Double Shift', 'Full Power']]],
+  ['herbalist', 'Herbalist', 'Herbalist', 'wildborn', ['Regrowth', 'Tonic'], [['Salve', 'Fresh Sprouts', 'Deep Medicine', 'Cure-All'], ['Tonic', 'Thick Skin', 'Wild Brew', "Mother's Blessing"]]],
+];
+for (const [k, name, short, cls, paths, tiers] of SUPPORTS) KINDS[k] = { name, short, role: 'Class support', cls, follower: true, support: true, paths, tiers };
 const VG_CREW = new Set(['knight', 'spearman']);
 const MELEE = new Set(['brynja', 'berserker', 'vanguard', 'knight', 'spearman', 'shield', 'captain', 'footman', 'ryo', 'monk', 'hound', 'catchpole']);
 const isLeader = k => !!(KINDS[k] && KINDS[k].leader), isFollower = k => !!(KINDS[k] && KINDS[k].follower);
@@ -64,7 +72,7 @@ const auraRange = l => l.kind === 'vanguard' ? tune.presence * (l.a >= 5 ? 1.5 :
 function leaderFor(u) { // the leader whose aura reaches this follower, if any
   if (!isFollower(u.kind) || u.x === undefined || !state) return null;
   const cls = KINDS[u.kind].cls;
-  return state.units.find(l => isLeader(l.kind) && (KINDS[l.kind].followers || []).includes(u.kind) && l.down <= 0 && rdist(l, u) <= auraRange(l)) || null;
+  return state.units.find(l => isLeader(l.kind) && ((KINDS[l.kind].followers || []).includes(u.kind) || (KINDS[u.kind].support && KINDS[l.kind].cls === cls)) && l.down <= 0 && rdist(l, u) <= auraRange(l)) || null;
 }
 function canUpLeader(u, p) { // 3 paths x 5 tiers: tiers 1-2 in two paths, tiers 3-5 in one only
   const t = [u.a, u.b, u.c || 0], next = t[p] + 1;

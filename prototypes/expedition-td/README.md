@@ -8,3 +8,10 @@ node build.js 18         # releases/expedition-td-v18.html
 node tools/menu-test.js  # saves and test menu
 node tools/parity.js     # same play as v16 (about 5 minutes; only meaningful until Stage 1 changes the rules)
 ```
+
+Stage 1 checks:
+
+```sh
+node tools/stage1-test.js    # supports, statuses, golden rule fixes
+node tools/supports-test.js  # bot runs with and without supports (about 6 minutes)
+```

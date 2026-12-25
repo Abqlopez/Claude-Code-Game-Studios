@@ -39,16 +39,17 @@ function blastHit(s, e) { // a blast bolt lands
   const u = s.src; blast(e.x, e.y, s.blast, s.bdmg, u.b >= 4); sfx.slam();
   if (u.b >= 5 && !s.payload) for (let i = 0; i < NUM.blastHit.i_limit; i++) { const a = i * NUM.blastHit.a + state.t; blast(e.x + Math.cos(a) * NUM.blastHit.blast, e.y + Math.sin(a) * NUM.blastHit.blast_2 * PERSP, s.blast * NUM.blastHit.blast_3, s.bdmg * NUM.blastHit.blast_4, true); }
 }
+const tricks = u => grow(u.b - 1, GOLDEN.cassiaTricks); // golden rule: trick bolts fire more often at every tier
 function cassiaSpecials(u, st, foes, dt) {
   postBounties(u, dt);
   if (!foes.length && u.cd < -st.reload) u.mag = st.mag; // quiet moment: top up
   if (u.b >= 1 && (u.flareCd = (u.flareCd || NUM.cassiaSpecials.flareCd) - dt) <= 0) { // Flare Bolt; the Bolt Belt aims it at Hidden enemies herself
     const sneak = u.b >= 4 && state.enemies.find(e => e.hp > 0 && camo(e) && rdist(e, u) <= st.range);
-    if (foes.length || sneak) { const t = sneak || foes[0]; u.flareCd = u.b >= 4 ? tune.flare_every / 2 : tune.flare_every; state.flares.push({ x: t.x, y: t.y, r: tune.flare_radius, t: tune.flare_time }); sfx.whoosh(); }
+    if (foes.length || sneak) { const t = sneak || foes[0]; u.flareCd = (u.b >= 4 ? tune.flare_every / 2 : tune.flare_every) / tricks(u); state.flares.push({ x: t.x, y: t.y, r: tune.flare_radius, t: tune.flare_time }); sfx.whoosh(); }
   }
   if (u.b >= 2 && (u.netCd = (u.netCd || 1) - dt) <= 0) {
     const t = foes.filter(isAir).sort((p, q) => progress(q) - progress(p))[0];
-    if (t) { u.netCd = u.b >= 4 ? tune.net_every * NUM.cassiaSpecials.netCd_b4 : tune.net_every; shoot(u, t, 'net', st.dmg, { netDown: true }); sfx.shot(); }
+    if (t) { u.netCd = (u.b >= 4 ? tune.net_every * NUM.cassiaSpecials.netCd_b4 : tune.net_every) / tricks(u); shoot(u, t, 'net', st.dmg, { netDown: true }); sfx.shot(); }
   }
 }
 function cassiaShoot(u, st, foes, mul) { // one bolt; sets her own cooldown: a short gap in a burst, a long one to reload
@@ -59,7 +60,7 @@ function cassiaShoot(u, st, foes, mul) { // one bolt; sets her own cooldown: a s
   u.shotN = (u.shotN || 0) + 1;
   const e = u.a >= 4 ? foes[u.shotN % Math.min(NUM.cassiaShoot.e_a4, foes.length)] : foes[0]; u.last = e;
   const armored = (RESISTS[e.kind] || []).includes('finesse') && !(e.sunderT > 0);
-  const every = u.b >= 4 ? (armored ? 1 : Math.ceil(tune.blast_shots / 2)) : tune.blast_shots;
+  const every = u.b >= 4 && armored ? 1 : Math.max(1, Math.round((u.b >= 4 ? tune.blast_shots / 2 : tune.blast_shots) / tricks(u)));
   if (u.payload && !isAir(e)) { u.payload = false; shoot(u, e, 'blast', 0, { blast: tune.payload_radius, bdmg: st.dmg * tune.payload_mul, payload: true }); fx({ type: 'text', x: u.x, y: u.y - 70, s: T.payload, c: '#ffb060', t: 0.9 }); }
   else if (u.b >= 3 && !isAir(e) && u.shotN % every === 0) shoot(u, e, 'blast', 0, { blast: tune.blast_radius, bdmg: st.dmg * tune.blast_mul });
   else shoot(u, e, 'bolt2', st.dmg, { suppress: u.a >= 3, through: tune.cassia_pierce });

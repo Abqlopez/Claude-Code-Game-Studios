@@ -131,6 +131,7 @@ const scenes = {
       if (pressed('KeyI')) upgrade(1);
       if (pressed('KeyO')) upgrade(2);
       if (pressed('KeyX') || pressed('Delete')) sell();
+      if (pressed('KeyH')) toggleShelf();
       if (pressed('KeyQ')) heroStrike();
       if (pressed('KeyE')) useAbility(0);
       if (pressed('KeyR')) useAbility(1);

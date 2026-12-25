@@ -62,8 +62,8 @@ function springTrap(t, u, seen = new Set()) {
 function haskSpecials(u, st, dt) {
   u.trapCd = (u.trapCd || NUM.haskSpecials.trapCd) - dt; u.pitCd = (u.pitCd || NUM.haskSpecials.pitCd) - dt; u.calledCd = (u.calledCd || NUM.haskSpecials.calledCd) - dt;
   const mine = state.traps.filter(t => t.owner === u.id);
-  if (u.b >= 1 && u.trapCd <= 0) { u.trapCd = tune.trap_every; if (mine.filter(t => !t.big).length < (u.b >= 2 ? NUM.haskSpecials.length_limit_b2 : NUM.haskSpecials.length_limit)) { const q = trapSpot(u, false); if (q) state.traps.push(q); } }
-  if (u.b >= 4 && u.pitCd <= 0) { u.pitCd = tune.pit_every; if (mine.filter(t => t.big).length < NUM.haskSpecials.length_limit_2) { const q = trapSpot(u, true); if (q) state.traps.push(q); } }
+  if (u.b >= 1 && u.trapCd <= 0) { u.trapCd = tune.trap_every / grow(u.b - 1, GOLDEN.haskTraps); if (mine.filter(t => !t.big).length < (u.b >= 2 ? NUM.haskSpecials.length_limit_b2 : NUM.haskSpecials.length_limit)) { const q = trapSpot(u, false); if (q) state.traps.push(q); } }
+  if (u.b >= 4 && u.pitCd <= 0) { u.pitCd = tune.pit_every / grow(u.b - 1, GOLDEN.haskTraps); if (mine.filter(t => t.big).length < NUM.haskSpecials.length_limit_2) { const q = trapSpot(u, true); if (q) state.traps.push(q); } }
   for (const t of mine) {
     if (t.done) continue;
     if (u.b >= 4) { const b = state.enemies.find(e => e.kind === 'burrower' && e.mode === 'tell' && Math.hypot(e.x - t.x, e.y - t.y) < NUM.haskSpecials.hypot_limit); // caught underground
@@ -116,7 +116,7 @@ function movePets(dt) {
 }
 function houndBite(h, st, e) {
   const o = ownerOf(h) || { a: 0, b: 0 }; h.bite = e;
-  let d = st.dmg;
+  let d = st.dmg * (e.kind === 'badger' && o.b >= 1 ? grow(o.b, GOLDEN.houndHidden) : 1); // Bloodhound path: harder bites on Hidden
   if (o.a >= 4 && state.units.filter(v => v.pet === h.pet && v.bite === e && v.down <= 0).length >= NUM.houndBite.length_limit) { d *= tune.pack_bonus; if ((e.packShown || 0) < state.t - 1) { e.packShown = state.t; fx({ type: 'text', x: e.x, y: e.y - 40, s: T.pack, c: '#ff8a7a', t: 0.6 }); } }
   hurtEnemy(e, d, false, 'might');
   for (const x of state.enemies) if (x !== e && x.blockedBy === h && x.hp > 0) hurtEnemy(x, st.dmg, false, 'might');

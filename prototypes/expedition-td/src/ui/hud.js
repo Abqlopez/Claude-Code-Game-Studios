@@ -54,11 +54,12 @@ function drawHUD() {
     const st = stats(u);
     text(KINDS[u.kind].short + (u.high ? T.hill : ''), 796, BOTTOM + 20, 14, '#fff4d8', 'left', true);
     text(T.hp(Math.ceil(u.hp), Math.round(st.maxhp)), 796, BOTTOM + 40, 13, '#c9b48a', 'left');
-    const line3 = u.kind === 'houndmaster' ? T.hounds(state.units.filter(h => h.pet === u.id).length) : u.kind === 'support' ? T.heal_n(st.heal) : u.kind === 'merchant' ? `+${Math.round(st.income)} / ${tune.merchant_tick}s` : T.dmg_n(st.dmg.toFixed(1));
+    const line3 = u.kind === 'houndmaster' ? T.hounds(state.units.filter(h => h.pet === u.id).length) : u.kind === 'support' ? T.heal_n(st.heal) : isSupport(u.kind) ? T.support_job[u.kind] : u.kind === 'merchant' ? `+${Math.round(st.income)} / ${tune.merchant_tick}s` : T.dmg_n(st.dmg.toFixed(1));
     text(line3, 796, BOTTOM + 58, 13, '#c9b48a', 'left');
     const dt1 = dtypeOf(u);
-    if (dt1 && u.kind !== 'support') { ctx.font = `13px ${FONT}`; text(DTYPES[dt1].name, 796 + ctx.measureText(line3).width + 10, BOTTOM + 58, 13, DTYPES[dt1].c, 'left', true); }
+    if (dt1 && u.kind !== 'support' && !isSupport(u.kind)) { ctx.font = `13px ${FONT}`; text(DTYPES[dt1].name, 796 + ctx.measureText(line3).width + 10, BOTTOM + 58, 13, DTYPES[dt1].c, 'left', true); }
     if ((u.bonds || []).length) text(u.bonds.map(b => b.name).join(', '), 796, BOTTOM + 76, 13, '#ffd75a', 'left');
+    else if (isSupport(u.kind)) text(leaderFor(u) ? T.class_buff : T.no_leader_aura, 796, BOTTOM + 76, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
     else if (isFollower(u.kind)) text(leaderFor(u) ? T.aura(Math.round(100 * (KINDS[u.kind].cls === 'ranger' ? tune.ranger_buff : tune.martial_buff)), KINDS[u.kind].cls === 'ranger' ? T.range : T.damage) : T.no_leader_aura, 796, BOTTOM + 76, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
     else if (isLeader(u.kind)) text(T.leader((u.kind === 'ryo' && u.c >= 4) || u.kind === 'hask' || u.kind === 'cassia' ? T.hits_flyers : T.ground), 796, BOTTOM + 76, 13, '#ffd75a', 'left');
     if (u.kind === 'cassia' && u.c >= 1) text(T.bounty_gold_this_wave(state.bountyPaid, tune.bounty_cap, u.c >= 5 ? T.most_wanted_collected(u.collected || 0) : ''), 892, BOTTOM - 14, 14, '#ffd75a', 'left', true);
@@ -96,5 +97,6 @@ function drawHUD() {
       text(`+${Math.floor(u.spent * tune.sell_refund)}`, SELL_RECT.x + 36, SELL_RECT.y + 50, 14, '#ffd75a');
     }
   } else text(T.click_a_person_to_see, 900, BOTTOM + 44, 14, '#a89880', 'left');
+  if (state.mode !== 'journey') { panelBox(SHELF_RECT, true, supportShelf); text(supportShelf ? T.back_to_squad : T.show_supports, SHELF_RECT.x + SHELF_RECT.w / 2, SHELF_RECT.y + 12, 13, '#fff4d8', 'center', true); }
   drawAbilities();
 }

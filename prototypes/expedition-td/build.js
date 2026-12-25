@@ -2,8 +2,8 @@
 // node build.js [number]  ->  releases/expedition-td-v<number>.html (without a number: play.html, not committed)
 // Joins every source file, in this order, into one page that plays offline.
 const fs = require('fs'), path = require('path');
-const FILES = ['config/numbers', 'config/abilities', 'text', 'engine', 'geometry', 'data/maps', 'maps', 'data/people', 'people', 'data/enemies', 'enemies',
-  'battle', 'combat', 'leaders/ryo', 'leaders/vanguard', 'leaders/brynja', 'leaders/hask', 'leaders/cassia', 'sim', 'ui/panel', 'draw/ground', 'draw/figures',
+const FILES = ['config/numbers', 'config/abilities', 'config/supports', 'text', 'engine', 'geometry', 'data/maps', 'maps', 'data/people', 'people', 'data/enemies', 'enemies',
+  'battle', 'combat', 'leaders/ryo', 'leaders/vanguard', 'leaders/brynja', 'leaders/hask', 'leaders/cassia', 'supports', 'sim', 'ui/panel', 'draw/ground', 'draw/figures',
   'draw/world', 'ui/hud', 'ui/mapselect', 'data/journey', 'journey', 'scenes', 'saves', 'bot', 'testmenu', 'loop'];
 const src = f => path.join(__dirname, 'src', f);
 function build(version) {

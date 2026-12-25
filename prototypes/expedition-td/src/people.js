@@ -50,8 +50,17 @@ function toughness(u) { // v11: how much of a hit gets through to a Vanguard-cre
   return m;
 }
 const grow = (tier, first) => 1 + first * STEPS.slice(0, Math.max(0, tier)).reduce((s, v) => s + v, 0);
-function stats(u) {
+function stats(u) { // a unit's own numbers, then what the supports and its class buff add
+  const st = baseStats(u), m = u.sup;
+  let range = 0, rate = 0, dmg = 0;
+  if (isSupport(u.kind)) { const L = leaderFor(u), c = KINDS[u.kind].cls; st.aura = !!L; if (L) { if (c === 'martial') dmg += tune.martial_buff; if (c === 'ranger') range += tune.ranger_buff; if (c === 'arcane') rate += tune.martial_buff; } }
+  if (m) { range += m.range; rate += m.rate; dmg += m.dmg; }
+  if (range) st.range *= 1 + range; if (rate && st.rate) st.rate *= 1 + rate; if (dmg && st.dmg) st.dmg *= 1 + dmg;
+  return st;
+}
+function baseStats(u) {
   const hg = u.high ? 1 + tune.high_ground_range : 1;
+  if (isSupport(u.kind)) return { range: tune[u.kind + '_range'] * hg, dmg: tune[u.kind + '_damage'], rate: tune[u.kind + '_rate'], maxhp: tune[u.kind + '_hp'], air: true };
   if (u.kind === 'mc') {
     const lv = 1 + tune.mc_level_bonus * (state.mcLevel - 1), w = loadout.weapon, plate = loadout.armor === 'plate';
     return {
@@ -117,7 +126,7 @@ function stats(u) {
   }
   if (u.kind === 'brynja') { const a = u.a, b = u.b, c = u.c || 0; return {
     range: tune.brynja_range * hg * (c >= 3 ? NUM.brynja_stats.range_c3 : 1) * (c >= 4 ? NUM.brynja_stats.range_c4 : 1) * (c >= 5 ? NUM.brynja_stats.range_c5 : 1),
-    dmg: tune.brynja_damage * (a >= 4 ? NUM.brynja_stats.dmg_a4 : 1) * grow(c, NUM.brynja_stats.dmg_c) * (c >= 3 ? NUM.brynja_stats.dmg_c3 : 1) * (b >= 3 ? NUM.brynja_stats.dmg_b3 : 1) * (u.rematchT > 0 ? 1 + tune.rematch_bonus : 1),
+    dmg: tune.brynja_damage * grow(a, GOLDEN.brynjaFury) * (a >= 4 ? NUM.brynja_stats.dmg_a4 : 1) * grow(c, NUM.brynja_stats.dmg_c) * (c >= 3 ? NUM.brynja_stats.dmg_c3 : 1) * (b >= 3 ? NUM.brynja_stats.dmg_b3 : 1) * (u.rematchT > 0 ? 1 + tune.rematch_bonus : 1),
     rate: tune.brynja_rate * (a >= 3 ? NUM.brynja_stats.rate_a3 : 1) * (a >= 4 ? NUM.brynja_stats.rate_a4 : 1) * grow(b, NUM.brynja_stats.rate_b) * (b >= 3 ? NUM.brynja_stats.rate_b3 : 1) * (c >= 3 ? NUM.brynja_stats.rate_c3 : 1) * (1 + (b >= 3 ? Math.min(NUM.brynja_stats.rate_b3_2, u.lust || 0) : 0)),
     maxhp: tune.brynja_hp, block: tune.brynja_block, knock: c >= 2 ? NUM.brynja_stats.knock_c2 * grow(c - 2, NUM.brynja_stats.knock_c) : 0,
   }; }
@@ -133,7 +142,8 @@ function stats(u) {
   if (u.kind === 'ninja' || u.kind === 'monk') {
     const L = leaderFor(u), ad = L ? tune.martial_buff : 0, ar = 0, k = u.kind;
     const base = { range: tune[k + '_range'] * hg, dmg: tune[k + '_damage'] * (1 + ad), rate: tune[k + '_rate'] * (1 + ar), maxhp: tune[k + '_hp'], aura: !!L };
-    if (k === 'ninja') { base.rate *= grow(u.b, NUM.ninja_stats.rate_b); base.pierce = u.a >= 1; base.shots = u.b >= 2 ? NUM.ninja_stats.shots_b2 : 1; base.air = u.b >= 3; }
+    if (k === 'ninja') { base.rate *= grow(u.b, NUM.ninja_stats.rate_b); base.pierce = u.a; // golden rule: Pierce +1 each tier
+    base.shots = u.b >= 2 ? NUM.ninja_stats.shots_b2 : 1; base.air = u.b >= 3; }
     else { base.maxhp *= grow(u.a, NUM.ninja_stats.maxhp_a); base.dmg *= grow(u.b, NUM.ninja_stats.dmg_b); base.block = tune.monk_block; base.sweep = u.a >= 2; base.stun = u.a >= 3; }
     return base;
   }
@@ -176,17 +186,20 @@ function hurtUnit(u, dmg) {
   if (u.kind === 'mc' && state.guardT > 0) dmg *= 1 - tune.guard_reduction;
   if (u.kind === 'footman') { const L = leaderFor(u); if (L && L.a >= 4) dmg *= NUM.hurtUnit.dmg_2; } // Hold the line
   if (u.kind === 'cassia') dmg *= tune.slippery_dmg;
-  dmg *= toughness(u);
+  dmg *= toughness(u) * (1 - ((u.sup && u.sup.cut) || 0));
   if (u.kind === 'arbalist' && u.b >= 2) dmg *= NUM.hurtUnit.dmg_3; // Pavise
   if (((u.kind === 'shield' && u.a >= 4) || (u.kind === 'captain' && u.c >= 5)) && u.unbreakCd <= 0 && (u.hp - dmg) < st.maxhp * NUM.hurtUnit.hp_limit) {
     u.unbreakT = NUM.hurtUnit.unbreakT; u.unbreakCd = NUM.hurtUnit.unbreakCd; fx({ type: 'text', x: u.x, y: u.y - 60, s: T.unbreakable, c: '#ffe28a', t: 1.2 }); return;
   }
+  dmg = soak(u, dmg);
   u.hp -= dmg; u.flash = 0.12;
+  lastStand(u, st.maxhp);
   if (u.kind === 'berserker' && u.a >= 3 && u.frenzy >= 1 && u.hp < 1) u.hp = 1; // Can't Stop
   if (u.kind === 'brynja' && u.b >= 3) u.lust = Math.min(NUM.hurtUnit.lust, (u.lust || 0) + NUM.hurtUnit.lust_2);
   if (u.hp <= 0) {
     u.hp = 0; u.down = u.kind === 'mc' ? tune.mc_down_time : tune.companion_down_time; u.downMax = u.down;
     if (u.kind === 'mc') state.guardT = 0;
+    state.downs = (state.downs || 0) + 1;
     sfx.down(); fx({ type: 'text', x: u.x, y: u.y - 50, s: u.kind === 'mc' ? T.hero_downed : (u.name || KINDS[u.kind].short) + T.downed, c: '#ff8a7a', t: 1.4 });
     if (state.mode === 'journey' && u.pid) say(T.is_down_bring_the_hero(u.name, u.name), 4);
     events.push({ type: 'downed', kind: u.kind });

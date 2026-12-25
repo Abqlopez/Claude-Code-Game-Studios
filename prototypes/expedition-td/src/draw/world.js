@@ -77,6 +77,7 @@ function drawWorld() {
   for (const s of state.stalls) items.push({ y: s.y, draw: () => drawStall(s) });
   items.push({ y: M.gate.y + 30, draw: drawWall });
   for (const u of state.units) items.push({ y: u.y, draw: () => drawUnit(u) });
+  items.push({ y: H, draw: drawSupports });
   for (const v of state.villagers) items.push({ y: v.y, draw: () => drawPerson('villager', v.x, v.y, v.face, v.anim) });
   for (const e of state.enemies) if (!hidden(e) && !isAir(e)) items.push({ y: e.y, draw: () => drawFoe(e) });
   if (placing) items.push({ y: mouse.y, draw: () => { ctx.globalAlpha = 0.65; drawPerson(state.placing, mouse.x, mouse.y, 1, state.t, { weapon: loadout.weapon }); ctx.globalAlpha = 1; } });
@@ -169,6 +170,9 @@ function drawFoe(e) {
   if (e.sunderT > 0 && RESISTS[e.kind]) tags.push([T.sd, '#d8d8d8']);
   if (e.staggerT > 0) tags.push(['!', '#ffe28a']);
   if (e.lowT > 0) tags.push([T.lo, '#ffb060']);
+  if (e.burnT > 0) tags.push(['F', '#ff8a3a']);
+  if (e.poisonT > 0) tags.push(['P', '#9ee07a']);
+  if (e.hushT > 0) tags.push(['H', '#8fb4ff']);
   tags.forEach((t, i) => text(t[0], e.x - (tags.length - 1) * 11 + i * 22, e.y - top - 14, 12, t[1], 'center', true));
   if (e.hp < e.maxhp) hpBar(e.x, e.y - top, e.hp / e.maxhp, e.kind === 'alpha' ? 70 : 26, '#e05a4a');
   const rs = RESISTS[e.kind];

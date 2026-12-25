@@ -104,7 +104,25 @@ function drawBrynjaCrew(kind, x, y, face, anim, opts) {
   }
   ctx.restore();
 }
+const SUPPORT_LOOK = { bannerman: '#a84a3a', cook: '#d8cbb0', wardweaver: '#4a5aa8', medic: '#8a8f98', herbalist: '#5a7a3a' };
+function drawSupport(kind, x, y, face, anim, opts) { // placeholder: a robe in the class color, plus its one tool
+  ctx.save(); ctx.translate(x, y);
+  if (opts.scale) ctx.scale(opts.scale, opts.scale);
+  if (opts.down) { ctx.rotate(face * 1.35); ctx.globalAlpha = 0.75; }
+  ctx.scale(face, 1);
+  const bob = Math.sin(anim * 3) * 1.2, t = opts.flash ? '#ffffff' : null;
+  shadow(0, 0, 12);
+  if (kind === 'bannerman') { line(-12, -2, -12, -64, '#6a4a28', 3); poly([[-12, -64], [8, -60 + bob], [-12, -48]], '#c0483a'); }
+  poly([[-10, -2], [10, -2], [7, -32 + bob], [-7, -32 + bob]], t || SUPPORT_LOOK[kind]);
+  circ(0, -40 + bob, 7, t || '#d8b090');
+  if (kind === 'cook') { ell(13, -8, 8, 6, '#4a4a50'); line(9, -28 + bob, 14, -12, '#a8a8b0', 3); ell(0, -48 + bob, 7, 5, '#f0ead8'); }
+  if (kind === 'wardweaver') { circ(13, -26 + bob, 5, '#bfe6ff', null); line(-9, -24 + bob, 13, -26 + bob, '#bfe6ff', 1.5); }
+  if (kind === 'medic') { poly([[8, -16], [20, -16], [20, -4], [8, -4]], '#c0483a'); line(14, -13, 14, -7, '#f0ead8', 2.5); line(11, -10, 17, -10, '#f0ead8', 2.5); }
+  if (kind === 'herbalist') { ell(12, -12, 7, 5, '#8a6a3a'); circ(10, -17, 3, '#9ee07a', null); circ(15, -18, 3, '#7ac05a', null); }
+  ctx.restore();
+}
 function drawPerson(kind, x, y, face, anim, opts = {}) {
+  if (SUPPORT_LOOK[kind]) { drawSupport(kind, x, y, face, anim, opts); return; }
   if (kind === 'brynja' || kind === 'berserker' || kind === 'axethrower') { drawBrynjaCrew(kind, x, y, face, anim, opts); return; }
   if (kind === 'vanguard' || kind === 'knight' || kind === 'spearman') { drawVanguardCrew(kind, x, y, face, anim, opts); return; }
   if (kind === 'cassia' || kind === 'catchpole' || kind === 'arbalist') { drawCassiaCrew(kind, x, y, face, anim, opts); return; }
