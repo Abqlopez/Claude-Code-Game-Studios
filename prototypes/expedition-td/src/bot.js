@@ -1,0 +1,55 @@
+// PROTOTYPE - NOT FOR PRODUCTION
+// A bot that plays battles by itself: places the hero, buys the squad, upgrades, uses skills, starts waves.
+// It draws no random numbers, so the same seed always gives the same battle.
+const bot = { on: false, path: 0, lazy: false, skills: true, wait: 0 };
+const BOT_WAIT = 30, BOT_GRID = 24, BOT_CREW = 7; // steps between decisions, spacing of spots it tries, people before it saves for upgrades
+const botRange = k => (CONFIG[k === 'mc' ? loadout.weapon + '_range' : k + '_range'] || { value: 100 }).value;
+function botSpot(kind) { // the free spot that covers the most road; followers also want their leader
+  const R = botRange(kind), lead = isFollower(kind) && state.units.find(l => isLeader(l.kind) && KINDS[l.kind].cls === KINDS[kind].cls);
+  const road = []; for (const p of M.roadPaths) for (let d = 60; d < p.total; d += 30) road.push(posAt(p, d));
+  let best = null, top = -1;
+  for (let x = 30; x < 1110; x += BOT_GRID) for (let y = TOP + 30; y < BOTTOM - 10; y += BOT_GRID) {
+    if (spotProblem(x, y) || onFlats(x, y)) continue;
+    let v = road.filter(q => rdist(q, { x, y }) < R).length;
+    if (lead && rdist(lead, { x, y }) <= auraRange(lead) * 0.9) v = v * 1.5 + 2;
+    if (v > top) { top = v; best = { x, y }; }
+  }
+  return best;
+}
+function botBuy(i) {
+  const kind = shopEntries()[i].kind; state.placing = null; choose(i);
+  if (state.placing !== kind) return false;
+  const p = botSpot(kind); if (!p) { state.placing = null; return false; }
+  placeAt(p.x, p.y); return true;
+}
+function botUpgrade() { // leaders first, one main path and a splash of the next
+  const order = state.units.filter(u => u.kind !== 'mc' && !u.pet).sort((a, b) => isLeader(b.kind) - isLeader(a.kind) || a.id - b.id);
+  for (const u of order) {
+    const n = isLeader(u.kind) ? 3 : 2, main = bot.path % n;
+    for (const p of [main, (main + 1) % n]) {
+      if (!(isLeader(u.kind) ? canUpLeader(u, p) : canUp(u, p)) || (p !== main && tierOf(u, p) >= 2)) continue;
+      if (state.gold < upPrice(u, tierOf(u, p))) return; // save up for it
+      state.selected = u; upgrade(p); return;
+    }
+  }
+}
+function botStep() {
+  if (bot.wait-- > 0) return;
+  bot.wait = BOT_WAIT;
+  const shop = shopEntries(), mine = state.units.filter(u => u.kind !== 'mc' && !u.pet);
+  if (!heroUnit()) { botBuy(0); return; }
+  const have = k => mine.filter(u => u.kind === k).length;
+  const want = shop.map((e, i) => ({ i, k: e.kind, n: have(e.kind), pid: e.pid })).slice(1)
+    .filter(e => !(e.n && (isLeader(e.k) || e.pid)) && !(e.pid && state.gone[e.pid])).sort((a, b) => a.n - b.n || a.i - b.i)[0];
+  if (want && (bot.lazy || mine.length < BOT_CREW)) { if (state.gold >= costOf(want.k) && botBuy(want.i)) return; }
+  else if (!bot.lazy) botUpgrade();
+  if (state.phase === 'build') { startWave(); return; }
+  if (!bot.skills || !state.enemies.length) return;
+  const mc = heroUnit(), foe = state.enemies.filter(e => e.hp > 0 && !hidden(e) && !camo(e)).sort((a, b) => rdist(a, mc) - rdist(b, mc))[0];
+  if (!foe || mc.down > 0) return;
+  mouse.x = foe.x; mouse.y = aimY(foe);
+  if (state.strikeCd <= 0 && rdist(foe, mc) < 120) heroStrike();
+  if (state.skillCd <= 0 && rdist(foe, mc) < botRange('mc')) heroSkill();
+  const u = abilUnit(), i = u && u.down <= 0 ? abils().findIndex(a => !(u[a.cd] > 0)) : -1;
+  if (i >= 0) useAbility(i);
+}

@@ -1,0 +1,19 @@
+// PROTOTYPE - NOT FOR PRODUCTION
+// node build.js [number]  ->  releases/expedition-td-v<number>.html (without a number: play.html, not committed)
+// Joins every source file, in this order, into one page that plays offline.
+const fs = require('fs'), path = require('path');
+const FILES = ['config/numbers', 'config/abilities', 'text', 'engine', 'geometry', 'data/maps', 'maps', 'data/people', 'people', 'data/enemies', 'enemies',
+  'battle', 'combat', 'leaders/ryo', 'leaders/vanguard', 'leaders/brynja', 'leaders/hask', 'leaders/cassia', 'sim', 'ui/panel', 'draw/ground', 'draw/figures',
+  'draw/world', 'ui/hud', 'ui/mapselect', 'data/journey', 'journey', 'scenes', 'saves', 'bot', 'testmenu', 'loop'];
+const src = f => path.join(__dirname, 'src', f);
+function build(version) {
+  const js = FILES.filter(f => fs.existsSync(src(f + '.js'))).map(f => `// ==== ${f}.js\n` + fs.readFileSync(src(f + '.js'), 'utf8').trim()).join('\n\n');
+  const put = (page, mark, s) => page.split(mark).join(s);
+  return put(put(fs.readFileSync(src('page.html'), 'utf8'), '/*GAME*/', js), '__VERSION__', version);
+}
+module.exports = { build };
+if (require.main === module) {
+  const v = process.argv[2], out = path.join(__dirname, v ? `releases/expedition-td-v${v}.html` : 'play.html');
+  if (v && fs.existsSync(out)) { console.error(`${out} exists. Old builds are never overwritten: use the next number.`); process.exit(1); }
+  fs.writeFileSync(out, build(v ? 'v' + v : 'dev')); console.log(out);
+}
