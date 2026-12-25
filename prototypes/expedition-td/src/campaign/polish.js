@@ -1,0 +1,46 @@
+// PROTOTYPE - NOT FOR PRODUCTION
+// ---- quest searching steps and the two trials ---------------------------------------------
+// what you have to find before some quest battles (Leader Quests "step by step")
+const QUEST_FINDS = {
+  ryo: ['A comb', 'A hairbrush', 'Shoes by the door'], brynja: ['A small footprint', 'Another footprint', 'The girl, hiding'], vanguard: ['The first group', 'The second group', 'The third group'],
+  hask: ['A torn root', 'A hoof print', 'A patch of green'], cassia: ['The baker\'s story', 'The smith\'s story', 'The child\'s story'], everdean: ['A cup', 'A drawing', 'A ribbon'],
+  aldous: ['A floating stone', 'A floating chair', 'His daughter'], morwenna: ['The thread pulls east', 'It glows brighter', 'Her brother\'s cell'], octavia: ['Black powder', 'More powder'],
+  kestrane: ['The first door', 'The second door', 'The third door'], rosalind: ['A tin horse', 'A spinning top', 'A wooden duck', 'A marble', 'A rag doll'], ottoline: ['One bee', 'More bees', 'The right tree'], wilhelmina: ['A warning in the forest', 'A warning on the coast', 'A warning under the city'],
+};
+let finds = null, findQuest = null;
+const spotFor = (i, n) => ({ x: 130 + (i * 397 + 170) % 980, y: 170 + (i * 233 + n * 41) % 300 });
+playQuest = (orig => k => {
+  if (!QUEST_FINDS[k]) return orig(k);
+  findQuest = { k, then: () => orig(k) }; finds = QUEST_FINDS[k].map(() => false); scene = 'search';
+})(playQuest);
+function findSpot(i) {
+  finds[i] = true; sfx.gold();
+  if (finds.every(Boolean)) { const f = findQuest.then; findQuest = null; f(); }
+}
+function drawSearch() {
+  buttons = []; clear('#1c1a14');
+  if (!findQuest) { scene = 'campfire'; return; }
+  const list = QUEST_FINDS[findQuest.k];
+  text(QUESTS[findQuest.k][0], W / 2, 60, 26, '#ffe2a0', 'center', true);
+  text(T.search_hint(finds.filter(Boolean).length, list.length), W / 2, 92, 15, '#d8c8a8', 'center');
+  list.forEach((label, i) => { const p = spotFor(i, list.length);
+    if (finds[i]) return text(label, p.x + 40, p.y + 20, 16, '#9ad08a', 'center');
+    btn(p.x, p.y, 80, 34, '', () => findSpot(i));
+    ctx.fillStyle = '#ffe98a'; ctx.beginPath(); ctx.arc(p.x + 40, p.y + 17, 5 + Math.sin(clock.now() * 5 + i) * 2, 0, 7); ctx.fill(); });
+  btn(1060, 556, 180, 46, T.back, () => { findQuest = null; scene = 'quests'; });
+}
+// ---- Trials: No Prayers (keep Octavia standing) and The One Who Took It (your god self) ----
+BOSS_NUM.godself = [5000, 20, 36, 200, 100, 36];
+boss_('godself', 'Your God Self', 'lion', '#2a2040', '#c8a0ff');
+Object.assign(T.sign, { godself: 'your own footsteps' }); Object.assign(T.tip, { godself: 'You, holding the heart. Every leader who left makes it stronger.' });
+const departed = () => ['vanguard', 'lucian', 'kestrane', 'everdean'].filter(k => company.gone[k] === 'left').length;
+stopWaves = (orig => (s, m) => { const w = orig(s, m); if (s.id === 'trial2') w[w.length - 1].groups.push({ kind: 'godself', count: 1, gap: 1, delay: 3 }); return w; })(stopWaves);
+spawn = (orig => (kind, ri = 0) => { const e = orig(kind, ri); if (e && kind === 'godself' && camp) { e.maxhp *= 1 + 0.2 * departed(); e.hp = e.maxhp; } return e; })(spawn);
+const guardOctavia = () => camp.joined.includes('octavia') && !unavailable('octavia');
+playStop = (orig => id => {
+  if (id !== 'trial1' || !guardOctavia()) return orig(id);
+  const keep = Object.assign({}, camp.squad);
+  if (!camp.squad.engineer && Object.values(camp.squad).filter(Boolean).length >= cp_slots()) delete camp.squad[CLASS_ORDER.find(c => camp.squad[c])];
+  camp.squad.engineer = 'octavia'; orig(id); camp.squad = keep; saveCamp(); say(T.guard_octavia, 5);
+})(playStop);
+hurtUnit = (orig => (u, dmg) => { orig(u, dmg); if (state.stop === 'trial1' && u.kind === 'octavia' && u.down > 0) { state.gate = 0; say(T.octavia_fell, 4); } })(hurtUnit);

@@ -83,6 +83,7 @@ const scenes = {
   loot: { update() { clickButtons(); }, draw() { drawLoot(); } },
   ending: { update() { clickButtons(); }, draw() { drawEnding(); } },
   settings: { update() { clickButtons(); if (pressed('Escape')) scene = 'title'; }, draw() { drawSettings(); } },
+  search: { update() { clickButtons(); if (pressed('Escape')) scene = 'quests'; }, draw() { drawSearch(); } },
   quests: { update() { clickButtons(); if (pressed('Escape')) scene = 'campfire'; }, draw() { drawQuestBoard(); } },
   choice: { update() { clickButtons(); }, draw() { drawChoice(); } },
   remnant: { update() { clickButtons(); }, draw() { drawRemnant(); } },

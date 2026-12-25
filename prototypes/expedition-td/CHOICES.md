@@ -150,3 +150,8 @@
 ## v30
 - Fixed: bosses other than Greyback were walking in early at full strength.
 - Eased the coast (Tide) and Wreckers maps after bot runs.
+
+## v31
+- Quest searching steps: a simple "click what glows" screen before most quest battles.
+- Trial No Prayers: Octavia is in the squad and the trial is lost if she goes down.
+- Trial The One Who Took It: Your God Self walks in the last wave, stronger for each leader who left over a Remnant.
