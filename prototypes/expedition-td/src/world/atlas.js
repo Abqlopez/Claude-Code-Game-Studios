@@ -16,5 +16,5 @@ function drawAtlas() {
   });
   btn(28, 556, 200, 46, T.squad_button, openSquad);
   btn(240, 556, 240, 46, T.continue_battle, () => resumeBattle(), { off: !savedBattle() });
-  btn(1052, 556, 200, 46, T.back, () => { scene = 'maps'; });
+  btn(1052, 556, 200, 46, T.back, () => { scene = freeLeaders ? 'title' : 'maps'; });
 }

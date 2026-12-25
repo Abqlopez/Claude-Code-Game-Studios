@@ -29,4 +29,4 @@ campaignMap('hall', 'Hall of the Unmoving', 6, 50, [25, 50], 'freeze', 'frozen t
 Object.assign(MAPS[0], { region: 1, waves_n: 10, bosses: [10] });
 Object.assign(MAPS[1], { region: 3, waves_n: 25, bosses: [] });
 Object.assign(MAPS[2], { region: 1, waves_n: 15, bosses: [] });
-for (const [id, ease] of [['solstice', 0.8], ['fogwatch', 0.45], ['wreckers', 0.48], ['sunder', 0.46], ['ascent', 0.56]]) MAPS.find(m => m.id === id).ease = ease;
+for (const [id, ease] of [['elderroot', 0.75], ['solstice', 0.7], ['fogwatch', 0.45], ['wreckers', 0.48], ['sunder', 0.46], ['ascent', 0.56]]) MAPS.find(m => m.id === id).ease = ease;

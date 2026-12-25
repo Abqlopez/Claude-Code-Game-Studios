@@ -141,3 +141,8 @@
 - Worldeater and Godless are the hero's weapon renamed with its Echo. Godless skips the journal pages and the three parts for now.
 - Trials are normal side battles (No Prayers bans Wildborn); "protect Octavia" and the god-self fight are not built.
 - Shatter ends with a 5-wave fuse battle.
+
+## v29 (Stage 10, first pass)
+- Free Play (from the campaign map) uses joined leaders and your hero on any map; nothing is written back to the campaign.
+- Settings: volume, starting speed, auto-start, 3 campaign save slots.
+- tools/balance.js lets the bot play the main road in order.

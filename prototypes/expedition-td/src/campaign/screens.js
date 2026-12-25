@@ -32,7 +32,8 @@ function drawRoute() {
   });
   if (regionDone(routePage)) btn(650, 556, 200, 46, T.hunt_button, () => hunt(routePage));
   btn(40, 556, 200, 46, T.to_camp, () => { campTab = 'fire'; scene = 'campfire'; }, { hot: true });
-  btn(260, 556, 240, 46, T.continue_battle, () => resumeBattle(), { off: !(savedBattle() && savedBattle().body.includes('"stop"')) });
+  btn(260, 556, 240, 46, T.continue_battle, () => resumeBattle(), { off: !campSaveWaiting() });
+  btn(520, 556, 120, 46, T.free_play, startFreePlay, { off: !camp.done.road });
   btn(1060, 556, 180, 46, T.back, leaveCamp);
   (campNote || []).forEach((s, i) => text(s, 40, 626 + i * 18, 14, '#ffd75a', 'left'));
 }
