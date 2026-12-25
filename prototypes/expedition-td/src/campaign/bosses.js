@@ -73,10 +73,12 @@ drawTwist = (orig => () => { orig(); drawBossTells(); })(drawTwist);
 // ---- which boss walks in a boss battle ---------------------------------------------------
 campaignWaves = (orig => (m, opt = {}) => {
   const out = orig(m, opt), kind = BOSS_OF[m.id];
-  if (kind && (m.bosses || []).length) out.forEach((w, i) => w.groups.forEach(g => {
-    if (g.kind !== 'greyback') return;
-    g.kind = kind === 'scorched' && i < out.length - 1 ? 'greyback' : kind;
-    if (kind === 'singer') { g.count = BOSS_RULE.choir; g.gap = 1; }
-  }));
+  if (kind && (m.bosses || []).length) out.forEach((w, i) => {
+    if (i < out.length - 1) { // only the farm region sends a plain Greyback ahead; elsewhere the boss waits for the end
+      if (kind !== 'scorched' && w.groups.length > 1) w.groups = w.groups.filter(g => g.kind !== 'greyback');
+      return;
+    }
+    for (const g of w.groups) if (g.kind === 'greyback') { g.kind = kind; if (kind === 'singer') { g.count = BOSS_RULE.choir; g.gap = 1; } }
+  });
   return out;
 })(campaignWaves);

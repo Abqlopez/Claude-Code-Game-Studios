@@ -146,3 +146,7 @@
 - Free Play (from the campaign map) uses joined leaders and your hero on any map; nothing is written back to the campaign.
 - Settings: volume, starting speed, auto-start, 3 campaign save slots.
 - tools/balance.js lets the bot play the main road in order.
+
+## v30
+- Fixed: bosses other than Greyback were walking in early at full strength.
+- Eased the coast (Tide) and Wreckers maps after bot runs.
