@@ -51,6 +51,6 @@ function botStep() {
   if (!foe || mc.down > 0) return;
   mouse.x = foe.x; mouse.y = aimY(foe);
   if ((state.skillCd <= 0 || state.echoSpare > 0) && rdist(foe, mc) < Math.max(160, botRange('mc'))) { mouse.x = foe.x; mouse.y = foe.y; castEcho(); }
-  const u = abilUnit(), i = u && u.down <= 0 ? abils().findIndex(a => !(u[a.cd] > 0)) : -1;
+  const i = abils().findIndex(a => a.u.down <= 0 && !(a.u[a.cd] > 0));
   if (i >= 0) useAbility(i);
 }

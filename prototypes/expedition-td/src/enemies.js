@@ -31,7 +31,7 @@ function loneliest() { // wolves: whoever stands farthest from their nearest fri
 }
 const guardFor = t => t.kind === 'knight' || t.kind === 'vanguard' ? null : state.units.filter(k => k.kind === 'knight' && k.down <= 0 && rdist(k, t) <= tune.guard_range).sort((p, q) => dist(p, t) - dist(q, t))[0] || null; // Bodyguard
 const offSpeed = e => ENEMY[e.kind].dig ? foeSpeed(e) : groundSpeed(e); // speed off the road
-const foeDps = e => lowBlow(e) * ENEMY[e.kind].dps;
+const foeDps = e => lowBlow(e) * ENEMY[e.kind].dps * (e.itchT > state.t ? 0.7 : 1) * (e.dizzyFoe > state.t ? 0.65 : 1);
 function burrowTarget() {
   const alive = state.units.filter(u => u.down <= 0);
   if (!alive.length) return null;
@@ -45,6 +45,8 @@ const sneaky = e => e.under || ENEMY[e.kind].hidden || e.veilT > 0;
 const camo = e => sneaky(e) && !(e.markT > 0) && !(e.revealT > 0); // Hidden: towers can't see it unless Marked or they detect it
 function detects(u, e) {
   if (!camo(e)) return true;
+  if (SELF_SIGHT[u.kind] && SELF_SIGHT[u.kind](u)) return true;
+  if (e.senseT > state.t && u.kind === 'lucian') return true;
   if (u.kind === 'hunter' && u.b >= 2) return true;
   if (u.kind === 'ninja') return true; // hits camo himself, never reveals it
   if (u.kind === 'hask' && u.c >= 1 && rdist(e, u) <= stats(u).range) return true; // Tracker's Eye
@@ -69,11 +71,11 @@ function hurtEnemy(e, dmg, crit = false, type = null, punct = false) {
   if (e.hp <= 0 || hidden(e)) return;
   if (e.weak > 0) dmg *= 1 + tune.weak_base + tune.weak_per * (e.weak - 1);
   [e, dmg] = foeGuard(e, dmg, punct); if (!(dmg > 0)) return;
-  e.flash = 0.08; dmg = resistHit(e, dmg, type, punct); if (punct && e.res.includes('finesse')) tipOnce('puncture');
+  e.flash = 0.08; type = bestType(type, e); dmg = resistHit(e, dmg, type, punct); if (punct && e.res.includes('finesse')) tipOnce('puncture');
   if (e.snareT > 0 && state.trapMaster) dmg *= 1 + tune.trap_bonus; // Master Trapper
   if (e.caughtT > 0 && (e.caughtTier >= NUM.hurtEnemy.caughtTier_limit || (e.caughtTier >= NUM.hurtEnemy.caughtTier_limit_2 && SRC && CASSIA_CREW.has(SRC.kind)))) dmg *= 1 + tune.catch_bonus; // Bring 'Em In / Big Game
   if (e.bounty && SRC && SRC.kind === 'cassia' && SRC.c >= NUM.hurtEnemy.c_limit) dmg *= 1 + tune.bounty_hurt; // Dead or Alive
-  e.hp -= dmg; afterHit(e, dmg);
+  e.hp -= dmg; afterHit(e, dmg); threadShare(e, dmg);
   if (SRC && SRC.sup && SRC.sup.burn && rng() < SRC.sup.burn) addBurn(e); // Hot Peppers
   if (crit) fx({ type: 'text', x: e.x, y: e.y - 30, s: T.crit, c: '#ffd75a', t: 0.6 });
   if (e.hp <= 0 && e.mode !== 'downed') killEnemy(e);

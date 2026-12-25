@@ -122,6 +122,7 @@ function drawSupport(kind, x, y, face, anim, opts) { // placeholder: a robe in t
   ctx.restore();
 }
 function drawPerson(kind, x, y, face, anim, opts = {}) {
+  if (CREW_LOOK[kind]) { drawCrew(kind, x, y, face, anim, opts); return; }
   if (SUPPORT_LOOK[kind]) { drawSupport(kind, x, y, face, anim, opts); return; }
   if (kind === 'brynja' || kind === 'berserker' || kind === 'axethrower') { drawBrynjaCrew(kind, x, y, face, anim, opts); return; }
   if (kind === 'vanguard' || kind === 'knight' || kind === 'spearman') { drawVanguardCrew(kind, x, y, face, anim, opts); return; }

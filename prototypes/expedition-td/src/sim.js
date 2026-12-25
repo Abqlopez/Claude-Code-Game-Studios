@@ -20,6 +20,7 @@ function simUnits(dt) {
       for (const s of state.units) if (s.kind === 'support' && s.down <= 0 && s.a >= 3 && rdist(s, u) <= stats(s).range) mul = NUM.simUnits.mul;
       if (isFollower(u.kind) && state.units.some(m => m.kind === 'monk' && m !== u && m.b >= 3 && m.down <= 0 && rdist(m, u) <= NUM.simUnits.rdist_limit)) mul = NUM.simUnits.mul_2; // Meditation
       if (u.kind === 'cassia') mul *= tune.slippery_up; // Slippery
+      if (CREW[u.kind] && CREW[u.kind].downed) CREW[u.kind].downed(u, dt);
       if (stationFast(u)) mul = Math.max(mul, SUP.medic.rise); // Field Hospital
       u.down -= dt * mul;
       if (u.down <= 0 && state.mode === 'journey' && u.pid) { // nobody came: they die. Someone in range: they get up, hurt
@@ -37,6 +38,8 @@ function simUnits(dt) {
     for (const k of ['stoneT', 'knockT', 'noHealT', 'dizzyT']) if (u[k] > 0) u[k] -= dt;
     if ((u.stoneT > 0 || u.knockT > 0 || u.noHealT > 0) && cleansed(u)) u.stoneT = u.knockT = u.noHealT = 0;
     if (state.phase !== 'wave' || flooded(u) || u.stoneT > 0 || u.knockT > 0) continue;
+    if (u.marchT > 0) u.marchT -= dt; else u.marchK = u.marchD = u.marchCut = 0;
+    if (u.broken) continue;
     const st = stats(u), rate = (st.rate || 1) * inspireMul(u);
     u.cd -= dt; u.abil -= dt; u.abil2 -= dt; u.snareCd = (u.snareCd || 0) - dt;
     if (u.kind === 'merchant') {
@@ -100,6 +103,7 @@ function simUnits(dt) {
     if (u.kind === 'vanguard') vanguardSpecials(u, st, dt);
     if (u.kind === 'cassia') cassiaSpecials(u, st, foes, dt);
     if (u.kind === 'catchpole') catchpoleSpecials(u, dt);
+    if (CREW[u.kind]) crewUpdate(u, st, foes, dt);
     if (!foes.length) continue;
     u.face = foes[0].x < u.x ? -1 : 1;
     if (u.kind === 'archer' && u.a >= 4 && u.abil <= 0) { u.abil = NUM.simUnits.abil_7; u.storm = NUM.simUnits.storm; fx({ type: 'storm', x: u.x, y: u.y, r: st.range, t: 2 }); sfx.strike(); }
@@ -114,6 +118,8 @@ function simUnits(dt) {
     foes.sort((p, q) => ((q.markT > 0) - (p.markT > 0)) || (u.kind === 'ninja' ? camo(q) - camo(p) : 0) || (progress(q) - progress(p))); // Marked enemies first; the Ninja goes for camo
     if (u.kind === 'mc') {
       heroAttack(u, st, foes);
+    } else if (CREW[u.kind]) {
+      crewAttack(u, st, foes);
     } else if (u.kind === 'archer') {
       for (let i = 0; i < Math.min(st.shots, foes.length); i++) {
         const crit = st.crit && rng() < NUM.simUnits.rng_limit;
@@ -215,6 +221,7 @@ function simEnemies(dt) {
     if (e.caughtT > 0 && (!state.units.includes(e.catcher) || e.catcher.down > 0)) e.caughtT = 0; // he went down: it slips the collar
     if (e.weak > 1) { e.weakT -= dt; if (e.weakT <= 0) { e.weak--; e.weakT = tune.weak_fade; } } // extra stacks fade to the base
     if (!tickStatus(e, dt)) continue;
+    if (crewStep(e, dt)) continue;
     if (foeStep(e, dt) || e.hp <= 0) continue;
     if (e.bleed > 0) { e.bleedT -= dt; hurtEnemy(e, tune.bleed_dps * e.bleed * dt); if (e.bleedT <= 0) e.bleed = 0; if (e.hp <= 0) continue; }
     if (e.kind === 'greyback' && (e.stun > 0 || e.staggerT > 0)) { e.stun = 0; e.staggerT = 0; if (e.windup > 0) { e.windup = 0; e.slamCd = Math.max(e.slamCd, NUM.simEnemies.slamCd); } } // the boss never stops walking
@@ -326,6 +333,7 @@ function simEnemies(dt) {
       }
       continue;
     }
+    if (wallAhead(e)) continue;
     const path = M.roadPaths[e.ri];
     e.d += groundSpeed(e) * dt;
     const p = posAt(path, e.d); e.x = p.x; e.y = p.y + e.off; e.face = p.dx < 0 ? -1 : 1;
@@ -416,7 +424,7 @@ function simStep(dt) {
   for (const z of state.zones) z.t -= dt;
   state.zones = state.zones.filter(z => z.t > 0);
   if (state.phase === 'wave') simWave(dt);
-  simUnits(dt); SRC = null; simEnemies(dt); simShots(dt); SRC = null;
+  simUnits(dt); tickWalls(dt); SRC = null; simEnemies(dt); simShots(dt); SRC = null;
   for (const f of state.fx) f.t -= dt;
   state.fx = state.fx.filter(f => f.t > 0);
   if (state.gate <= 0) {

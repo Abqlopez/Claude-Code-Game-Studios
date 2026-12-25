@@ -80,6 +80,7 @@ const scenes = {
     draw: drawNote,
   },
   create: { update() { clickButtons(); if (pressed('Escape')) scene = 'title'; }, draw() { drawCreate(); } },
+  squad: { update() { clickButtons(); if (pressed('Escape') || pressed('KeyQ')) scene = 'maps'; }, draw() { drawSquadScreen(); } },
   hero: { update() { clickButtons(); if (pressed('Enter') || pressed('Escape') || pressed('KeyH')) scene = heroBack; }, draw() { drawHero(); } },
   end: {
     update() { if (pressed('Enter') || clicks.length) { clicks.length = 0; clearJ(); J = null; titleSel = 0; scene = 'title'; } },
@@ -92,8 +93,9 @@ const scenes = {
       if (pressed('KeyL')) testSquad = (testSquad + 1) % 7;
       ['Digit1', 'Digit2', 'Digit3'].forEach((c, i) => { if (pressed(c)) startMap(i); });
       if (scene === 'maps' && (pressed('Enter') || pressed('Space'))) startMap(mapSel);
-      while (scene === 'maps' && clicks.length) { const c = clicks.shift(); for (let i = 0; i < 3; i++) if (inR(cardRect(i), c.x, c.y)) startMap(i); mapClick(c); }
+      while (scene === 'maps' && clicks.length) { const c = clicks.shift(); for (let i = 0; i < 3; i++) if (inR(cardRect(i), c.x, c.y)) { if (testSquad === SQUAD) testSquad = 0; startMap(i); } if (inR(MAP_SQUAD, c.x, c.y)) openSquad(); mapClick(c); }
       if (pressed('KeyN')) openCreate();
+      if (pressed('KeyQ')) openSquad();
       if (pressed('KeyH')) openHero('maps');
       clicks.length = 0;
     },
@@ -131,6 +133,7 @@ const scenes = {
       if (pressed('KeyE')) useAbility(0);
       if (pressed('KeyR')) useAbility(1);
       if (pressed('KeyT')) useAbility(2);
+      ['KeyY', 'KeyU', 'KeyI', 'KeyO'].forEach((c, i) => { if (pressed(c)) useAbility(3 + i); });
       if (pressed('KeyW')) castEcho();
       if (pressed('Space')) startWave();
       for (let i = 0; i < state.speed && scene === 'play'; i++) simStep(dt);

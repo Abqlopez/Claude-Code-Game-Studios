@@ -1,6 +1,6 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // ---- Bottom panel -----------------------------------------------------------------------
-function shopRect(i) { return { x: 8 + i * 104, y: BOTTOM + 10, w: 98, h: 74 }; }
+function shopRect(i) { const n = state ? shopEntries().length : 6, step = Math.min(104, Math.floor(626 / Math.max(1, n))); return { x: 8 + i * step, y: BOTTOM + 10, w: step - 6, h: 74 }; }
 const SKILL_RECT = { x: 636, y: BOTTOM + 10, w: 152, h: 74 };
 const UP_RECT = [{ x: 892, y: BOTTOM + 10, w: 150, h: 74 }, { x: 1046, y: BOTTOM + 10, w: 150, h: 74 }];
 const UP3_RECT = [0, 1, 2].map(i => ({ x: 892 + i * 102, y: BOTTOM + 10, w: 100, h: 74 })); // leaders: 3 paths

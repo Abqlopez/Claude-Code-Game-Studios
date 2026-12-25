@@ -82,7 +82,7 @@ function canUpLeader(u, p) { // 3 paths x 5 tiers: tiers 1-2 in two paths, tiers
   return true;
 }
 const tierOf = (u, p) => p === 0 ? u.a : p === 1 ? u.b : (u.c || 0);
-const upPrice = (u, t) => isLeader(u.kind) ? tune['lead_t' + (t + 1)] : isFollower(u.kind) ? Math.round(upCost(t) * tune.follower_up_mul) : upCost(t);
+const upPrice = (u, t) => Math.round((isLeader(u.kind) ? tune['lead_t' + (t + 1)] : isFollower(u.kind) ? upCost(t) * tune.follower_up_mul : upCost(t)) * (classLeader(u) === 'engineer' ? 1 - CREW_RULE.engineer_off : 1));
 const BONDS = [
   { a: 'archer', b: 'shield', name: 'Cover fire', what: 'archer +damage' },
   { a: 'shield', b: 'support', name: 'Old friends', what: 'shield takes less damage' },

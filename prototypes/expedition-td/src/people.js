@@ -53,12 +53,14 @@ const grow = (tier, first) => 1 + first * STEPS.slice(0, Math.max(0, tier)).redu
 function stats(u) { // a unit's own numbers, then what the supports and its class buff add
   const st = baseStats(u), m = u.sup;
   let range = 0, rate = 0, dmg = 0;
-  if (isSupport(u.kind)) { const L = leaderFor(u), c = KINDS[u.kind].cls; st.aura = !!L; if (L) { if (c === 'martial') dmg += tune.martial_buff; if (c === 'ranger') range += tune.ranger_buff; if (c === 'arcane') rate += tune.martial_buff; } }
+  if (isSupport(u.kind)) { const L = leaderFor(u), c = KINDS[u.kind].cls; st.aura = !!L; if (L) { if (c === 'martial') dmg += tune.martial_buff; if (c === 'ranger') range += tune.ranger_buff; if (c === 'arcane') rate += CREW_RULE.arcane_buff; } }
+  if (u.marchT > 0) { rate += u.marchK || 0; dmg += u.marchD || 0; }
   if (m) { range += m.range; rate += m.rate; dmg += m.dmg; }
   if (range) st.range *= 1 + range; if (rate && st.rate) st.rate *= 1 + rate; if (dmg && st.dmg) st.dmg *= 1 + dmg;
   return st;
 }
 function baseStats(u) {
+  if (CREW[u.kind]) return crewStats(u);
   const hg = u.high ? 1 + tune.high_ground_range : 1;
   if (isSupport(u.kind)) return { range: tune[u.kind + '_range'] * hg, dmg: tune[u.kind + '_damage'], rate: tune[u.kind + '_rate'], maxhp: tune[u.kind + '_hp'], air: true };
   if (u.kind === 'mc') return heroStats(u);
@@ -179,7 +181,7 @@ function hurtUnit(u, dmg) {
   if (u.kind === 'mc' && state.guardT > 0) dmg *= 0.4;
   if (u.kind === 'footman') { const L = leaderFor(u); if (L && L.a >= 4) dmg *= NUM.hurtUnit.dmg_2; } // Hold the line
   if (u.kind === 'cassia') dmg *= tune.slippery_dmg;
-  dmg *= toughness(u) * (1 - ((u.sup && u.sup.cut) || 0));
+  dmg *= toughness(u) * (1 - ((u.sup && u.sup.cut) || 0)) * (u.marchT > 0 ? 1 - (u.marchCut || 0) : 1);
   if (u.kind === 'arbalist' && u.b >= 2) dmg *= NUM.hurtUnit.dmg_3; // Pavise
   if (((u.kind === 'shield' && u.a >= 4) || (u.kind === 'captain' && u.c >= 5)) && u.unbreakCd <= 0 && (u.hp - dmg) < st.maxhp * NUM.hurtUnit.hp_limit) {
     u.unbreakT = NUM.hurtUnit.unbreakT; u.unbreakCd = NUM.hurtUnit.unbreakCd; fx({ type: 'text', x: u.x, y: u.y - 60, s: T.unbreakable, c: '#ffe28a', t: 1.2 }); return;

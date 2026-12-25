@@ -1,6 +1,17 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  class_name: { martial: 'Martial', ranger: 'Ranger', arcane: 'Arcane', engineer: 'Engineer', wildborn: 'Wildborn' },
+  pick_squad: 'Pick your squad', pick_squad_sub: 'One leader per class. In battle you can place every follower of the classes you bring.', squad_button: 'Q  Pick a squad (all 15 leaders)',
+  start_on: n => `Fight: ${n}`,
+
+  turned: 'Turned!', beat: 'BEAT', dead_silence: 'Dead Silence', ambush: 'Ambush!', never_alone: 'Never Alone', dragged_under: 'Dragged under', last_rites: 'Last Rites!',
+  bring_it_down: 'Bring It Down', buckle: 'Buckles!', dance_for_me: 'Dance for Me', cocooned: 'Cocooned', fright: 'Fright!', passed_on: 'Passed on', fire_in_the_hole: 'Fire in the Hole',
+  pop_up: 'Surprise!', everything_at_once: 'Everything at Once', cooling: 'Cooling down...', rip_free: 'Rip Free!', get_in: 'Get In', your_turn: 'Your Turn', crunch: 'Crunch!',
+  empty_the_hive: 'Empty the Hive', hive_gone: 'The hive is out...', shed_skin: 'Sheds its skin', wild_charge: 'Wild Charge', howl: 'Howl!', kinship: 'Kinship', box_broken: 'The box broke!',
+  crew_job: st => `dmg ${st.dmg.toFixed(1)} · ${st.rate.toFixed(2)}/s${st.block ? ` · blocks ${st.block}` : ''}`,
+  class_aura: { martial: 'Leader aura: more damage', ranger: 'Leader aura: more range', arcane: 'Leader aura: attacks faster', engineer: 'Leader aura: cheaper upgrades', wildborn: 'Leader aura: slowly heals' },
+
   out_of_bounds: "out of bounds",
   blocked_deep_water: "blocked: deep water",
   blocked_cliffs: "blocked: cliffs",

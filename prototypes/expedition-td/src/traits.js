@@ -14,7 +14,7 @@ function resistHit(e, dmg, type, punct) { // loud either way: a dull tink, or a 
     if (punct && type === 'finesse') { popup(e, T.cracked, '#ffd75a', 'breakT'); return dmg * tune.puncture_mul; }
     e.flash = 0;
     if (popup(e, T.resisted, '#b8b0a0', 'resShown', NUM.hurtEnemy.t_limit)) { fx({ type: 'ring', x: e.x, y: e.y - (isAir(e) ? ALT : 10), r: 9, t: 0.2, c: '#d8d8d8' }); sfx.tink(); }
-    return dmg * tune.resist_mul;
+    return dmg * (e.stripT > state.t ? tune.resist_mul + (1 - tune.resist_mul) * e.stripK : tune.resist_mul);
   }
   const answer = e.res.includes(type) || (e.res.includes('finesse') && (type === 'might' || punct));
   if (answer && popup(e, T.cracked, '#ffd75a', 'breakT', 1.2)) { fx({ type: 'ring', x: e.x, y: e.y - (isAir(e) ? ALT : 10), r: 20, t: 0.3, c: '#ffd75a' }); sfx.crack(); }

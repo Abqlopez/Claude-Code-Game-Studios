@@ -57,7 +57,8 @@ function updateSupports(dt) {
     });
     healUnit(v, (station + herbHeal) * dt, false);
     if (station + herbHeal > 0 && v.hp < stats(v).maxhp && (v.healFx = (v.healFx || 0) - dt) <= 0) { v.healFx = 1; fx({ type: 'heal', x: v.x, y: v.y - 20, t: 0.6 }); }
-    if (m.recharge) for (const k of ['abil', 'abil2', 'manifCd', 'armyCd', 'callCd', 'orderCd']) if (v[k] > 0) v[k] -= dt * m.recharge;
+    if (isFollower(v.kind) && classLeader(v) === 'wildborn') healUnit(v, stats(v).maxhp * CREW_RULE.wild_regen * dt, false);
+    if (m.recharge) for (const k of ['abil', 'abil2', 'manifCd', 'armyCd', 'callCd', 'orderCd', 'silenceCd', 'neverCd', 'starCd', 'danceCd', 'fireCd', 'overCd', 'getinCd', 'turnCd', 'hiveCd', 'chargeCd']) if (v[k] > 0) v[k] -= dt * m.recharge;
   }
 }
 function wardPulse(s, dt) {

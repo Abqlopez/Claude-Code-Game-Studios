@@ -72,11 +72,13 @@ function drawWorld() {
     ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(mouse.x, mouse.y, st.range, st.range * PERSP, 0, 0, 7); ctx.fill(); ctx.stroke();
     if (!prob) for (const b of bondsAt(state.placing, mouse.x, mouse.y, null)) bondLine({ x: mouse.x, y: mouse.y }, b.partner, b.name);
   }
+  drawCrewGround();
   const items = [];
   for (const p of PROPS) items.push({ y: p.y, draw: () => drawProp(p) });
   for (const b of M.buildings) items.push({ y: b.y, draw: () => drawBuilding(b) });
   for (const s of state.stalls) items.push({ y: s.y, draw: () => drawStall(s) });
   items.push({ y: M.gate.y + 30, draw: drawWall });
+  crewItems(items);
   for (const u of state.units) items.push({ y: u.y, draw: () => drawUnit(u) });
   items.push({ y: H, draw: drawSupports });
   for (const v of state.villagers) items.push({ y: v.y, draw: () => drawPerson('villager', v.x, v.y, v.face, v.anim) });
@@ -108,7 +110,7 @@ function drawWorld() {
     else if (f.type === 'heal') { ctx.globalAlpha = k; text('+', f.x, f.y - (1 - k) * 18, 20, '#7dff7d', 'center', true); ctx.globalAlpha = 1; }
     else if (f.type === 'spear') { ctx.globalAlpha = k; line(f.x, f.y - 26, f.x2, f.y2 - 12, '#6a4a28', 4); circ(f.x2, f.y2 - 12, 4, '#d8dde6'); ctx.globalAlpha = 1; }
     else if (f.type === 'swing') { ctx.strokeStyle = `rgba(255,255,255,${k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x + f.face * 14, f.y - 24, 18, f.face > 0 ? -1.2 : 1.9, f.face > 0 ? 1.2 : 4.3); ctx.stroke(); }
-    else if (f.type === 'beam') { ctx.globalAlpha = k; line(f.x, f.y, f.x2, f.y2, '#bff4ff', 6 * k + 1); ctx.globalAlpha = 1; }
+    else if (f.type === 'beam') { ctx.globalAlpha = k; line(f.x, f.y, f.x2, f.y2, f.c || '#bff4ff', (f.w || 6) * k + 1); ctx.globalAlpha = 1; }
     else if (f.type === 'storm') {
       for (let i = 0; i < 10; i++) {
         const a = (i * 2.39 + f.t * 3) % 6.28, rr = f.r * ((i * 0.37 + f.t) % 1);

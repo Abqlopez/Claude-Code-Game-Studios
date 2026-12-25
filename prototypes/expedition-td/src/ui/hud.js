@@ -34,7 +34,7 @@ function drawHUD() {
     const on = k === 'mc' ? !hasMc : hasMc && !placed && !gone && state.gold >= c;
     panelBox(r, on, state.placing === k && state.placingPid === (en.pid || null));
     drawPerson(k, r.x + r.w - 17, r.y + 66, 1, state.t * 0.3, { scale: 0.75, hero });
-    text(en.name || KINDS[k].short, r.x + 7, r.y + 16, 14, on || placed ? '#fff4d8' : '#a89880', 'left', true);
+    text(en.name || KINDS[k].short, r.x + 4, r.y + 16, r.w < 80 ? 10 : r.w < 96 ? 12 : 14, on || placed ? '#fff4d8' : '#a89880', 'left', true);
     const nf = state.units.filter(v => isFollower(v.kind)).length, lp = isLeader(k) && state.units.some(v => v.kind === k);
     const sub = k === 'mc' ? (hasMc ? T.placed : T.free) : gone === 'dead' ? T.fallen : gone ? T.pulled_back : placed || lp ? T.placed : T.gold_2(c);
     text(sub, r.x + 7, r.y + 37, 13, gone === 'dead' ? '#ff8a7a' : on ? '#ffd75a' : '#a89880', 'left');
@@ -52,14 +52,14 @@ function drawHUD() {
     const st = stats(u);
     text(KINDS[u.kind].short + (u.high ? T.hill : ''), 796, BOTTOM + 20, 14, '#fff4d8', 'left', true);
     text(T.hp(Math.ceil(u.hp), Math.round(st.maxhp)), 796, BOTTOM + 40, 13, '#c9b48a', 'left');
-    const line3 = u.kind === 'houndmaster' ? T.hounds(state.units.filter(h => h.pet === u.id).length) : u.kind === 'support' ? T.heal_n(st.heal) : isSupport(u.kind) ? T.support_job[u.kind] : u.kind === 'merchant' ? `+${Math.round(st.income)} / ${tune.merchant_tick}s` : T.dmg_n(st.dmg.toFixed(1));
+    const line3 = CREW[u.kind] ? T.crew_job(st) : u.kind === 'houndmaster' ? T.hounds(state.units.filter(h => h.pet === u.id).length) : u.kind === 'support' ? T.heal_n(st.heal) : isSupport(u.kind) ? T.support_job[u.kind] : u.kind === 'merchant' ? `+${Math.round(st.income)} / ${tune.merchant_tick}s` : T.dmg_n(st.dmg.toFixed(1));
     text(line3, 796, BOTTOM + 58, 13, '#c9b48a', 'left');
     const dt1 = dtypeOf(u);
     if (dt1 && u.kind !== 'support' && !isSupport(u.kind)) { ctx.font = `13px ${FONT}`; text(DTYPES[dt1].name, 796 + ctx.measureText(line3).width + 10, BOTTOM + 58, 13, DTYPES[dt1].c, 'left', true); }
     if ((u.bonds || []).length) text(u.bonds.map(b => b.name).join(', '), 796, BOTTOM + 76, 13, '#ffd75a', 'left');
     else if (isSupport(u.kind)) text(leaderFor(u) ? T.class_buff : T.no_leader_aura, 796, BOTTOM + 76, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
-    else if (isFollower(u.kind)) text(leaderFor(u) ? T.aura(Math.round(100 * (KINDS[u.kind].cls === 'ranger' ? tune.ranger_buff : tune.martial_buff)), KINDS[u.kind].cls === 'ranger' ? T.range : T.damage) : T.no_leader_aura, 796, BOTTOM + 76, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
-    else if (isLeader(u.kind)) text(T.leader((u.kind === 'ryo' && u.c >= 4) || u.kind === 'hask' || u.kind === 'cassia' ? T.hits_flyers : T.ground), 796, BOTTOM + 76, 13, '#ffd75a', 'left');
+    else if (isFollower(u.kind)) text(leaderFor(u) ? T.class_aura[KINDS[u.kind].cls] : T.no_leader_aura, 796, BOTTOM + 76, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
+    else if (isLeader(u.kind)) text(T.leader((u.kind === 'ryo' && u.c >= 4) || u.kind === 'hask' || u.kind === 'cassia' || (CREW[u.kind] && stats(u).air) ? T.hits_flyers : T.ground), 796, BOTTOM + 76, 13, '#ffd75a', 'left');
     if (u.kind === 'cassia' && u.c >= 1) text(T.bounty_gold_this_wave(state.bountyPaid, tune.bounty_cap, u.c >= 5 ? T.most_wanted_collected(u.collected || 0) : ''), 892, BOTTOM - 14, 14, '#ffd75a', 'left', true);
     if (u.kind === 'mc') {
       const can = state.phase === 'build';
@@ -90,6 +90,7 @@ function drawHUD() {
       text(`+${Math.floor(u.spent * tune.sell_refund)}`, SELL_RECT.x + 36, SELL_RECT.y + 50, 14, '#ffd75a');
     }
   } else text(T.click_a_person_to_see, 900, BOTTOM + 44, 14, '#a89880', 'left');
-  if (state.mode !== 'journey') { panelBox(SHELF_RECT, true, supportShelf); text(supportShelf ? T.back_to_squad : T.show_supports, SHELF_RECT.x + SHELF_RECT.w / 2, SHELF_RECT.y + 12, 13, '#fff4d8', 'center', true); }
+  if (usingSquad()) drawTabs();
+  else if (state.mode !== 'journey') { panelBox(SHELF_RECT, true, supportShelf); text(supportShelf ? T.back_to_squad : T.show_supports, SHELF_RECT.x + SHELF_RECT.w / 2, SHELF_RECT.y + 12, 13, '#fff4d8', 'center', true); }
   drawAbilities();
 }

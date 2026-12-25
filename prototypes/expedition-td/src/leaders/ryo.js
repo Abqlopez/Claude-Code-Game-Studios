@@ -40,15 +40,25 @@ const ABIL = {
     : u.c >= 5 ? [['advance', 'E', T.advance], ['hold', 'R', T.hold], ['assault', 'T', T.assault]].map(([order, key, name]) => ({ id: 'order', order, key, name, cd: 'orderCd', on: 'orderT' })) // formation orders share one cooldown
     : u.c >= 4 ? [{ id: 'order', order: 'all', key: 'E', name: T.order, cd: 'orderCd', on: 'orderT' }] : [],
 };
-const abilUnit = () => state.units.find(v => ABIL[v.kind]);
-const abils = () => { const u = abilUnit(); return u ? ABIL[u.kind](u).filter(Boolean) : []; };
-const abilRect = i => ({ x: W - 150 * (abils().length - i), y: BOTTOM - 50, w: 144, h: 42 });
+const ABIL_KEYS = ['E', 'R', 'T', 'Y', 'U', 'I', 'O'];
+const abils = () => { // every person with a button, in the order they were placed
+  const out = [];
+  for (const u of state.units) {
+    const list = ABIL[u.kind] ? ABIL[u.kind](u) : CREW[u.kind] ? crewAbilities(u) : [];
+    for (const A of list.filter(Boolean)) out.push(Object.assign(A, { u, key: ABIL_KEYS[out.length] || '-' }));
+  }
+  return out;
+};
+const abilUnit = () => (abils()[0] || {}).u;
+const abilRect = i => { const n = abils().length, w = Math.min(144, Math.floor(650 / Math.max(1, n)) - 6); return { x: W - (w + 6) * (n - i), y: BOTTOM - 50, w, h: 42 }; };
 function useAbility(i) {
-  const u = abilUnit(), A = abils()[i];
+  const A = abils()[i];
   if (!A) return;
+  const u = A.u;
   if (u.down > 0) { say(KINDS[u.kind].name + T.is_down); sfx.deny(); return; }
   if (state.phase !== 'wave') { say(T.use_it_during_a_wave); sfx.deny(); return; }
   if (u[A.cd] > 0) { sfx.deny(); return; }
+  if (A.crew) { useCrewAbility(u, A); return; }
   if (A.id === 'manif') { u.manifCd = NUM.useAbility.manifCd; u.manifT = NUM.useAbility.manifT; fx({ type: 'text', x: u.x, y: u.y - 76, s: T.spiritual_manifestation, c: '#bfe6ff', t: 1.2 }); sfx.level(); }
   else if (A.id === 'army') { u.armyCd = tune.army_every; u.armyT = tune.army_time; say(T.spiritual_army, 2); sfx.strike(); }
   else if (A.id === 'call') { // Guardian's Call: they leave what they are doing and come for him
@@ -64,9 +74,8 @@ function useAbility(i) {
   }
 }
 function drawAbilities() {
-  const u = abilUnit(); if (!u) return;
   abils().forEach((A, i) => {
-    const r = abilRect(i), cd = u[A.cd] || 0, ok = cd <= 0 && u.down <= 0 && state.phase === 'wave';
+    const u = A.u, r = abilRect(i), cd = u[A.cd] || 0, ok = cd <= 0 && u.down <= 0 && state.phase === 'wave';
     panelBox(r, ok, u[A.on] > 0 && (!A.order || A.order === u.order));
     text(`${A.key} ${A.name}`, r.x + r.w / 2, r.y + 14, 14, ok ? '#bfe6ff' : '#a89880', 'center', true);
     text(cd > 0 ? T.s(Math.ceil(cd)) : state.phase === 'wave' ? T.ready : T.in_a_wave, r.x + r.w / 2, r.y + 31, 12, '#c9b48a');
