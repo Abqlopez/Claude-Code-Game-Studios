@@ -123,3 +123,4 @@
 - Crowns: 30 + 2 per wave, +50 first win; a loss drops 20% there. Potion 50, lantern 60, amulet 120.
 - Join quests are simplified checks (gate health, nobody down, potion, amulet). Cassia's "more kills than her" reads as "gate untouched".
 - Story lines are short placeholders (src/campaign/stops.js).
+- The test menu's save slots and journey buttons still work on the old Journey saves, not the campaign (to move over in Stage 10).
