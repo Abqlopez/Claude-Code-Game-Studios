@@ -44,3 +44,10 @@ playStop = (orig => id => {
   camp.squad.engineer = 'octavia'; orig(id); camp.squad = keep; saveCamp(); say(T.guard_octavia, 5);
 })(playStop);
 hurtUnit = (orig => (u, dmg) => { orig(u, dmg); if (state.stop === 'trial1' && u.kind === 'octavia' && u.down > 0) { state.gate = 0; say(T.octavia_fell, 4); } })(hurtUnit);
+// ---- leader outfits: each finished quest lets the hero wear that leader's colour (looks only) --
+const OUTFITS = { ryo: '#3a4a7a', brynja: '#7a5a3a', vanguard: '#6a6e78', hask: '#5a6a3a', cassia: '#8a2a3a', lucian: '#4a5a6a', everdean: '#b86a9a', aldous: '#4a3a7a',
+  morwenna: '#3a2a3a', octavia: '#a86a2a', kestrane: '#2a6a6a', rosalind: '#c87a9a', ottoline: '#c8a020', osric: '#7a4a2a', wilhelmina: '#d8d0b0' };
+const outfitsOwned = () => Object.keys(OUTFITS).filter(k => camp && camp.quests && camp.quests[k] && camp.quests[k] !== 'hidden');
+function cycleOutfit() { const all = [null, ...outfitsOwned()], next = all[(all.indexOf(hero.outfit || null) + 1) % all.length]; if (next) hero.outfit = next; else delete hero.outfit; saveHero(); }
+const outfitColor = h => h && h.outfit && OUTFITS[h.outfit];
+drawCampfire = (orig => () => { orig(); if (outfitsOwned().length) btn(1040, 40, 200, 40, T.outfit(hero.outfit ? KINDS[hero.outfit].short : null), cycleOutfit); })(drawCampfire);

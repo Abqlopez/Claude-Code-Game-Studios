@@ -126,7 +126,7 @@ function drawQuestBoard() {
   text(T.quests_title, W / 2, 46, 28, '#ffe2a0', 'center', true);
   const list = questList();
   if (!list.length) text(T.no_quests, W / 2, 120, 16, '#d8c8a8', 'center');
-  list.slice(0, 10).forEach((k, i) => btn(40 + (i % 2) * 610, 80 + Math.floor(i / 2) * 66, 590, 58, '! ' + KINDS[k].short + ': ' + QUESTS[k][0], () => startQuest(k), { hot: true, sub: QUEST_RULE.rule_text[QUESTS[k][4]] }));
+  list.forEach((k, i) => btn(40 + (i % 2) * 610, 72 + Math.floor(i / 2) * 43, 590, 39, '! ' + KINDS[k].short + ': ' + QUESTS[k][0] + (QUESTS[k][4] ? '  (' + QUEST_RULE.rule_text[QUESTS[k][4]] + ')' : ''), () => startQuest(k), { hot: true, size: 13 }));
   text(T.ending_quests, 40, 440, 17, '#9ee7ff', 'left', true);
   [T.eq_ancient(countRem('returned')), T.eq_change(countRem('absorbed'), damageStat(), weaponLevel('worldeater'), !!camp.done.trial2), T.eq_nature(camp.quests && camp.quests.wilhelmina === 'a'), T.eq_shatter(!!camp.godless, hero.stats.grit, !!camp.done.trial1)]
     .forEach((s, i) => text(s, 40, 466 + i * 22, 14, '#d8c8a8', 'left'));

@@ -321,7 +321,7 @@ function bondLine(a, b, label) {
 }
 
 function drawHeroFigure(h, bob, tint) { // caped hero: look, armor and the weapon in hand
-  const L = h.look, pick = k => LOOKS[k][L[k]], wide = [1, 1.18, 0.94][L.body], tall = L.body === 2 ? -4 : 0, color = pick('color');
+  const L = h.look, pick = k => LOOKS[k][L[k]], wide = [1, 1.18, 0.94][L.body], tall = L.body === 2 ? -4 : 0, color = outfitColor(h) || pick('color');
   const A = HARMOR[h.armor], metal = ['martial', 'engineer'].includes(A.cls), body = metal ? '#9aa3ae' : A.cls === 'wildborn' ? '#5a7a3a' : A.cls === 'arcane' ? '#4a3a7a' : '#6a5030';
   shadow(0, 0, 18 * wide);
   line(-5, -2, -6, -16, '#3a3040', 5); line(5, -2, 6, -16, '#3a3040', 5);

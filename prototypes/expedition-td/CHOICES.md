@@ -155,3 +155,7 @@
 - Quest searching steps: a simple "click what glows" screen before most quest battles.
 - Trial No Prayers: Octavia is in the squad and the trial is lost if she goes down.
 - Trial The One Who Took It: Your God Self walks in the last wave, stronger for each leader who left over a Remnant.
+
+## v32
+- Leader outfits: a finished quest lets the hero wear that leader's colour (button at the campfire).
+- Fixed: the quest board only showed 10 of the ready quests.
