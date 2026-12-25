@@ -12,7 +12,9 @@ function openCreate() { draft = newHero('martial', 'wayfarer', ''); draft.name =
 const lookRows = () => Object.keys(LOOKS);
 const lookLabel = (k, i) => typeof LOOKS[k][i] === 'string' && LOOKS[k][i][0] !== '#' ? LOOKS[k][i] : `${i + 1} / ${LOOKS[k].length}`;
 function pickClass(c) { const d = newHero(c, CLASSES[c].weapons[0], draft.name); d.look = draft.look; draft = d; }
-function finishCreate() { hero = draft; newJourney(); J.hero = hero; saveHero(); scene = 'journey'; }
+function finishCreate() {
+  if (practice) { hero = unlockAll(draft); saveHero(); scene = 'maps'; return; }
+  hero = draft; newJourney(); J.hero = hero; saveHero(); scene = 'journey'; }
 function drawCreate() {
   buttons = []; clear('#241d14');
   text(T.make_your_hero, W / 2, 46, 32, '#ffe2a0', 'center', true);
@@ -30,8 +32,8 @@ function drawCreate() {
   CLASSES[draft.cls].weapons.forEach((w, i) => btn(820, 342 + i * 66, 380, 58, HWEAPONS[w].name, () => { const d = newHero(draft.cls, w, draft.name); d.look = draft.look; draft = d; },
     { hot: draft.weapon === w, sub: `${TYPE_NAME[HWEAPONS[w].type]} · ${ECHOES[w].name}` }));
   text(T.armor_is(HARMOR[draft.armor].name, HARMOR[draft.armor].what), 820, 500, 13, '#c9b48a', 'left');
-  btn(820, 530, 380, 48, T.begin, finishCreate, { hot: true, size: 18 });
-  btn(60, 660, 160, 36, T.back, () => { scene = 'title'; });
+  btn(820, 530, 380, 48, practice ? T.use_hero : T.begin, finishCreate, { hot: true, size: 18 });
+  btn(60, 660, 160, 36, T.back, () => { scene = practice ? 'maps' : 'title'; });
 }
 function openHero(back) { heroBack = back; heroTab = 'stats'; heroNote = ''; page = 0; scene = 'hero'; }
 const wallet = () => J ? J.supplies : 0;
@@ -59,6 +61,10 @@ function drawHero() {
   else if (heroTab === 'armor') gearGrid(Object.keys(HARMOR), id => hero.armor === id, id => { hero.armor = id; }, id => HARMOR[id].tier === 0 ? HERO.buyArmor : 0,
     id => ({ name: HARMOR[id].name, needs: missing(HARMOR[id]), sub: HARMOR[id].what }));
   else drawCharmTab();
+  if (practice) {
+    btn(760, 660, 140, 36, T.add_levels, () => { hero.level += 10; hero.points += 10; saveHero(); });
+    btn(910, 660, 140, 36, T.weapon_up, () => { hero.wlv[hero.weapon] = (weaponLevel() + 1) % (HERO.wlvMax + 1); heroNote = T.weapon_now(HWEAPONS[hero.weapon].name, weaponLevel()); saveHero(); });
+  }
   text(heroNote, W / 2, 646, 16, '#ffb0a0');
   btn(560, 660, 160, 36, T.done, () => { scene = heroBack; });
 }

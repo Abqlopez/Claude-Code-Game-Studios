@@ -92,7 +92,9 @@ const scenes = {
       if (pressed('KeyL')) testSquad = (testSquad + 1) % 7;
       ['Digit1', 'Digit2', 'Digit3'].forEach((c, i) => { if (pressed(c)) startMap(i); });
       if (scene === 'maps' && (pressed('Enter') || pressed('Space'))) startMap(mapSel);
-      while (scene === 'maps' && clicks.length) { const c = clicks.shift(); for (let i = 0; i < 3; i++) if (inR(cardRect(i), c.x, c.y)) startMap(i); }
+      while (scene === 'maps' && clicks.length) { const c = clicks.shift(); for (let i = 0; i < 3; i++) if (inR(cardRect(i), c.x, c.y)) startMap(i); mapClick(c); }
+      if (pressed('KeyN')) openCreate();
+      if (pressed('KeyH')) openHero('maps');
       clicks.length = 0;
     },
     draw() {
@@ -100,6 +102,7 @@ const scenes = {
       text(T.choose_a_map, W / 2, 80, 44, '#ffe2a0', 'center', true);
       text('Arrows or 1-3, Enter to start. Different maps need different plans.', W / 2, 128, 18, '#d8c8a8');
       for (let i = 0; i < 3; i++) drawMapCard(i);
+      drawMapHeroButtons();
       text(T.hero_gear_carries_over(HWEAPONS[hero.weapon].name, HARMOR[hero.armor].name), W / 2, 630, 17, '#9ee7ff');
       text(T.l_leader_test_squad(testSquad === 6 ? T.brynja_brynja_berserker_axe_thrower : testSquad === 5 ? T.vanguard_vanguard_knight_spearman_archer : testSquad === 4 ? T.full_team_ryo_swarms_hask : testSquad === 3 ? T.cassia_cassia_catchpole_arbalist_shield : testSquad === 2 ? T.hask_hask_houndmaster_archer_shield : testSquad ? T.ryo_ryo_ninja_monk_archer : T.off_old_towers), W / 2, 662, 18, testSquad ? '#ffd75a' : '#d8c8a8', 'center', true);
     },

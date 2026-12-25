@@ -73,3 +73,6 @@
 - Not every Echo, weapon skill level or charm effect is checked for its exact number; the test checks they run without errors.
 - The bot plays the hero crudely (it places once and casts on cooldown).
 - Gear screens are plain lists; no comparison view.
+
+## v21
+- Skirmish has its own hero, saved apart from the journey's, with all gear and Echoes unlocked. The map screen has New hero (N) and Change build (H), plus +10 levels and Weapon level buttons there for testing. Stat requirements still apply.

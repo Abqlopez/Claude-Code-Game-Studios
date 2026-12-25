@@ -325,3 +325,4 @@ Object.assign(T, {
   charm_help: 'Two slots. Never two of the same, and only one keepsake.', no_echo: 'This weapon has no Echo in it.', no_echo_short: 'No Echo', echo_lv: l => `Echo ${l}`,
   hero_points: (p, up) => `${p} hero points${up ? `, ${up} level${up > 1 ? 's' : ''} up!` : ''}`, hero_gear: 'Gear changes at the campfire.', test_hero: 'Hero', unlock_all: 'Unlock all', add_levels: '+10 levels', fill_bars: 'Fill weapon bars',
 });
+Object.assign(T, { use_hero: 'Use this hero', weapon_up: 'Weapon level +1', weapon_now: (n, l) => `${n} is now +${l}`, skirmish_new_hero: 'N  New hero (class and look)', skirmish_build: 'H  Change build' });

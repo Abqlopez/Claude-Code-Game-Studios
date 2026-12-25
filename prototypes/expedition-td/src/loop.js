@@ -44,3 +44,4 @@ if (['journey', 'squad', 'hero'].includes(scene)) { // ?scene= for a look at the
 last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
+if (scene === 'maps' && !J) enterPractice();

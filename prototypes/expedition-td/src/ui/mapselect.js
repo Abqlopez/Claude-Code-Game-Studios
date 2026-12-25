@@ -1,6 +1,9 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // ---- Map select -------------------------------------------------------------------------
 let mapSel = 0, testSquad = Number(params.get('test')) || 0; // L on the map screen: leader test squad
+const MAP_NEW = { x: 340, y: 576, w: 290, h: 38 }, MAP_BUILD = { x: 650, y: 576, w: 290, h: 38 };
+function mapClick(c) { if (inR(MAP_NEW, c.x, c.y)) openCreate(); else if (inR(MAP_BUILD, c.x, c.y)) openHero('maps'); }
+function drawMapHeroButtons() { for (const [r, s] of [[MAP_NEW, T.skirmish_new_hero], [MAP_BUILD, T.skirmish_build]]) { panelBox(r, true, false); text(s, r.x + r.w / 2, r.y + 25, 16, '#fff4d8', 'center', true); } }
 const cardRect = i => ({ x: 70 + i * 390, y: 170, w: 360, h: 400 });
 function drawMapCard(i) {
   const r = cardRect(i), m = MAPS[i], on = i === mapSel;

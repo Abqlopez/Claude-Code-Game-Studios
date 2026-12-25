@@ -4,6 +4,7 @@ const CLICK_SCENES = new Set(['play', 'maps', 'title', 'journey', 'squad', 'hero
 let J = null, note = null, squadPick = [], titleSel = 0, confirmNew = false;
 
 function newJourney() {
+  leavePractice();
   J = { node: 'start', path: ['start'], results: {}, target: null,
     roster: [{ pid: 'mara', injured: 0, dead: false }, { pid: 'bram', injured: 0, dead: false }],
     supplies: 0, hero, allies: [], won: 0, fought: 0, bonds: {}, over: false, victory: false };
@@ -106,7 +107,7 @@ function buy(item) {
   if (hero.owned[item] || J.supplies < c) { sfx.deny(); return; }
   J.supplies -= c; hero.owned[item] = true; J.hero = hero; sfx.level(); saveJ();
 }
-function adoptHero() { if (J.hero && HWEAPONS[J.hero.weapon]) hero = J.hero; else J.hero = hero; }
+function adoptHero() { practice = false; if (J.hero && HWEAPONS[J.hero.weapon]) hero = J.hero; else J.hero = hero; }
 function titleItems() {
   const s = loadJ(), out = [];
   if (s && !s.over) out.push({ id: 'continue', label: T.continue_journey_won_fought(s.won, s.fought) });
@@ -123,7 +124,7 @@ function titleAction(id) {
     if (s && !s.over && !confirmNew) { confirmNew = true; return; }
     confirmNew = false; openCreate(); return;
   }
-  confirmNew = false; if (id === 'hero') { openHero('title'); return; } scene = 'maps';
+  confirmNew = false; if (id === 'hero') { leavePractice(); openHero('title'); return; } enterPractice(); scene = 'maps';
 }
 const squadRect = i => ({ x: 70 + (i % 4) * 290, y: 170 + Math.floor(i / 4) * 160, w: 270, h: 140 });
 const noteShopRect = i => ({ x: W / 2 - 300, y: 470 + i * 44, w: 600, h: 38 });
