@@ -1,6 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  got_part: (a, b) => 'A part for the charge (' + a + '/' + b + ').', fuse_needs: (p, pm, c, cm) => 'The Last Fuse: explorer pages ' + p + '/' + pm + ' (wall of names, the last page). Parts ' + c + '/' + cm + ' (win in different regions).',
   camp_retry: 'R: try again    Enter: back to the map', camp_back: 'Enter: back to the map',
   outfit: n => n ? 'Outfit: ' + n : 'Outfit: your own',
   search_hint: (a, b) => 'Click what glows. Found ' + a + ' of ' + b + '.', guard_octavia: 'Protect Octavia: if she goes down, the trial is lost.', octavia_fell: 'Octavia is down. The trial is over.',

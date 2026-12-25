@@ -53,3 +53,17 @@ const outfitColor = h => h && h.outfit && OUTFITS[h.outfit];
 drawCampfire = (orig => () => { orig(); if (outfitsOwned().length) btn(1040, 40, 200, 40, T.outfit(hero.outfit ? KINDS[hero.outfit].short : null), cycleOutfit); })(drawCampfire);
 // the end screens say what the battle changed (Crowns, who joined)
 const drawCampNote = () => { if (camp) (campNote || []).slice(0, 4).forEach((s, i) => text(s, W / 2, H / 2 + 104 + i * 26, 18, '#ffd75a', 'center')); };
+// ---- The Last Fuse: the old explorers' pages and three charge parts, before the forge --------
+const FUSE_RULE = { parts: 3, pages: ['names', 'lastpage'] };
+const fusePages = () => FUSE_RULE.pages.filter(id => camp.done[id]).length;
+const fuseParts = () => Object.keys(camp.parts || {}).length;
+canForge = (orig => () => orig() && fusePages() === FUSE_RULE.pages.length && fuseParts() >= FUSE_RULE.parts)(canForge);
+campaignEnd = (orig => won => {
+  const s = !state.paid && stopById(state.stop);
+  orig(won);
+  if (!won || !s || !camp.quests.octavia || camp.godless || countRem('absorbed')) return;
+  const r = Math.floor(s.region);
+  camp.parts = camp.parts || {};
+  if (fuseParts() < FUSE_RULE.parts && !camp.parts[r]) { camp.parts[r] = true; campNote = [].concat(campNote || [], T.got_part(fuseParts(), FUSE_RULE.parts)); saveCamp(); }
+})(campaignEnd);
+drawQuestBoard = (orig => () => { orig(); if (camp.quests.octavia && !camp.godless) text(T.fuse_needs(fusePages(), FUSE_RULE.pages.length, fuseParts(), FUSE_RULE.parts), 40, 560, 14, '#ffd75a', 'left'); })(drawQuestBoard);

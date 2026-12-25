@@ -101,7 +101,7 @@ function makeWeapon(id, name, from) {
 }
 function registerEndingWeapons() { if (!camp) return; if (camp.worldeater) makeWeapon('worldeater', 'Worldeater', camp.worldeater); if (camp.godless) makeWeapon('godless', 'Godless', camp.godless); }
 function grantWorldeater() { camp.worldeater = hero.weapon; registerEndingWeapons(); hero.owned.worldeater = true; saveHero(); campNote = [T.got_worldeater]; }
-const canForge = () => !camp.godless && questDone('octavia') && camp.joined.includes('octavia') && !company.gone.octavia && !countRem('absorbed') && weaponLevel(hero.start) >= STAT_NEED.level;
+let canForge = () => !camp.godless && questDone('octavia') && camp.joined.includes('octavia') && !company.gone.octavia && !countRem('absorbed') && weaponLevel(hero.start) >= STAT_NEED.level;
 function forgeGodless() { camp.godless = hero.start; registerEndingWeapons(); hero.owned.godless = true; hero.wlv.godless = hero.wlv[hero.start] || 0; saveHero(); saveCamp(); story(['Octavia builds the fuse into your first weapon.', 'No god ever touched it. It is Godless now.'], () => { scene = 'campfire'; }); }
 const damageStat = () => Math.max(...STATS.filter(s => s !== 'grit').map(s => hero.stats[s]));
 endingOpen = id => {

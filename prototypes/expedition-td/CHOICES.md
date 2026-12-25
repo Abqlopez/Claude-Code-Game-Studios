@@ -162,3 +162,6 @@
 
 ## v33
 - Campaign end screens now say what changed (Crowns, hero point, who joined) and no longer say "choose a map".
+
+## v34
+- The Last Fuse now needs both explorer pages (the wall of names, the last explorer's page) and three charge parts (one per region you win in after Octavia's quest) before Godless can be made. The "elite guards" are not separate fights.
