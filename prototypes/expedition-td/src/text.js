@@ -1,6 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Every line the player reads. Names of people, places and enemies sit beside them in data/.
 const T = {
+  camp_tools: 'Campaign', camp_open: 'Open the map', camp_all: 'Join all leaders', camp_crowns: '+500 Crowns', camp_skip: 'Clear next main stop', done_word: 'done',
   got_part: (a, b) => 'A part for the charge (' + a + '/' + b + ').', fuse_needs: (p, pm, c, cm) => 'The Last Fuse: explorer pages ' + p + '/' + pm + ' (wall of names, the last page). Parts ' + c + '/' + cm + ' (win in different regions).',
   camp_retry: 'R: try again    Enter: back to the map', camp_back: 'Enter: back to the map',
   outfit: n => n ? 'Outfit: ' + n : 'Outfit: your own',
