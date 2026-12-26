@@ -74,8 +74,8 @@ function simUnits(dt) {
       fx({ type: 'ring', x: u.x, y: u.y, r, t: 0.7, c: '#ffd75a', fill: true }); sfx.level();
     }
     const inRange = enemiesInRange(u, st.range, st.air);
-    if (MELEE.has(u.kind)) for (const e of state.enemies) if (e.blockedBy === u && e.hp > 0 && !hidden(e) && !inRange.includes(e)) inRange.push(e); // always hit what you hold
     const foes = MELEE.has(u.kind) ? inRange : inRange.filter(e => isAir(e) || hasLos(u, e.x, aimY(e)));
+    for (const e of state.enemies) if (e.blockedBy === u && e.hp > 0 && !hidden(e) && !foes.includes(e)) foes.push(e); // always hit what you hold, hero included
     if (inRange.length && !foes.length) u.blind = true;
     if (u.kind === 'shield') {
       if (u.b >= 3 && u.abil <= 0 && foes.length) {

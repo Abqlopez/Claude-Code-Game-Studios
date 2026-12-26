@@ -176,3 +176,7 @@
 ## v37
 
 - Introduction: Idris Vell, an old healer who leads every class support, talks you through the first battle. Voss now joins before wave 5 of The road out, with 800 bonus gold and the Bannerman. Idris is not a tower. His name, lines, look and the gold are placeholders.
+
+## v38
+
+- Fixed: a unit could hold an enemy it could not reach or see (claws hero, enemy above or below, or behind a tree), so neither got anywhere. Whoever holds an enemy can now always hit it.

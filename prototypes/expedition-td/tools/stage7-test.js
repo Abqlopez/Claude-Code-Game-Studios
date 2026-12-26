@@ -15,6 +15,10 @@ for (const id of ['road', 'lastmarch']) check('bot wins ' + id, run(`goStop('${i
 check('the intro brings Voss in before wave 5', run(`enterCamp(true); goStop('road'); while (scene === 'story') { clicks.push({ x: 1, y: 1 }); storyStep(); }
   const before = shopEntries().map(e => e.kind).join(); state.wave = 4; state.phase = 'wave'; endWave(); const talking = scene === 'story' && storyLines === INTRO_LINES; while (scene === 'story') { clicks.push({ x: 1, y: 1 }); storyStep(); }
   const after = shopEntries().map(e => e.kind).join(); drawFrame(); before === 'mc' && talking && after === 'mc,vanguard,knight,spearman,bannerman' && state.gold >= 800 && scene === 'play' || [before, talking, after, state.gold, scene].join(' / ')`));
+check('a claws hero hits whatever it holds, even out of reach', run(`enterCamp(true); hero.weapon = 'claws'; hero.owned.claws = true; playStop('road'); state.units = []; choose(0); state.placing = null;
+  const p = posAt(M.roadPaths[0], 300); placeAt(p.x, p.y); if (!heroUnit()) state.units.push({ kind: 'mc', x: p.x, y: p.y, a: 0, b: 0, c: 0, id: 99, bonds: [], cd: 0, down: 0 }); const h = heroUnit(); h.hp = stats(h).maxhp;
+  h.x = p.x; h.y = p.y - 45; const e = spawn('brushhare', 0); e.d = 300; e.x = p.x; e.y = p.y; e.off = 0; const out = rdist(e, h) > stats(h).range;
+  state.phase = 'wave'; state.queue = []; e.blockedBy = h; const hp = e.hp; for (let i = 0; i < 120 && e.hp > 0; i++) simStep(1 / 60); out && e.hp < hp || [out, e.hp, hp].join()`));
 check('every stop can be played to the end', run(`let fails = []; camp.amulet = true; camp.potions = 3; camp.flags.spared = true;
   for (let pass = 0; pass < 3; pass++) for (const s of STOPS) { if (camp.done[s.id] && !questOpen(s)) continue; if (!stopOpen(s)) continue; playStop(s.id); if (!state.waves.length || state.waves.some(w => !w.groups.length)) fails.push('waves ' + s.id); state.gate = 100; state.tally = { any: 0, followers: 0 }; state.won = true; companyEnd(true); }
   const left = STOPS.filter(s => !camp.done[s.id]).map(s => s.id); left.length || fails.length ? 'left ' + left + ' ' + fails : true`));
