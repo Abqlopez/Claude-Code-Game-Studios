@@ -2,7 +2,7 @@
 // ---- Skirmish squad picker (one leader per class) and the shop that goes with it ---------
 const CLASS_ORDER = ['martial', 'ranger', 'arcane', 'engineer', 'wildborn'];
 let leadersOf = c => Object.keys(KINDS).filter(k => k !== 'captain' && KINDS[k].leader && KINDS[k].cls === c);
-const followersOf = c => leadersOf(c).flatMap(k => KINDS[k].followers).concat(SUPPORT_KINDS.filter(k => KINDS[k].cls === c));
+let followersOf = c => leadersOf(c).flatMap(k => KINDS[k].followers).concat(SUPPORT_KINDS.filter(k => KINDS[k].cls === c));
 const SQUAD = 7; // testSquad value for a picked squad
 let classPick = { martial: 'ryo', ranger: 'hask', arcane: 'everdean', engineer: 'octavia', wildborn: 'ottoline' }, shopTab = 'martial';
 try { classPick = JSON.parse(localStorage.getItem('xtd-squad')) || classPick; } catch (e) { /* first visit */ }

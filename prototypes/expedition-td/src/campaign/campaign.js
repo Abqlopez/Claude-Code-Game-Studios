@@ -7,6 +7,12 @@ const readCamp = () => { try { return JSON.parse(localStorage.getItem(CAMP_KEY))
 const saveCamp = () => { if (!camp) return; try { localStorage.setItem(CAMP_KEY, JSON.stringify(camp)); } catch (e) { /* private window */ } };
 saveCompany = (orig => () => { if (camp) saveCamp(); else orig(); })(saveCompany);
 saveSquad = (orig => () => { if (camp) { camp.squad = classPick; saveCamp(); } else orig(); })(saveSquad);
+// Campaign: recruiting a leader unlocks their two followers for good, and the class's support (Followers page)
+followersOf = (orig => c => {
+  if (!camp) return orig(c);
+  const mine = camp.joined.filter(k => KINDS[k].cls === c);
+  return mine.length ? mine.flatMap(k => KINDS[k].followers).concat(SUPPORT_KINDS.filter(k => KINDS[k].cls === c)) : [];
+})(followersOf);
 function enterCamp(fresh) {
   leavePractice(); J = null;
   if (!camp) { skirmishCompany = company; skirmishPick = classPick; }

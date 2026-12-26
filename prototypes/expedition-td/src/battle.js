@@ -87,7 +87,7 @@ function trySelectOrPlace(x, y) {
   state.selected = null;
 }
 function shopEntries() { // skirmish: any kind, any number; journey: the hero and this battle's squad, once each
-  if (state.mode !== 'journey' && supportShelf) return ['mc', ...SUPPORT_KINDS].map(k => ({ kind: k }));
+  if (state.mode !== 'journey' && !camp && supportShelf) return ['mc', ...SUPPORT_KINDS].map(k => ({ kind: k }));
   if (usingSquad()) return customShop();
   if (state.mode !== 'journey') return (testSquad === NUM.shopEntries.map ? ['mc', 'brynja', 'berserker', 'axethrower', 'archer', 'bannerman'] : testSquad === NUM.shopEntries.map_2 ? ['mc', 'vanguard', 'knight', 'spearman', 'archer', 'bannerman'] : testSquad === NUM.shopEntries.map_3 ? ['mc', 'ryo', 'hask', 'ninja', 'rarcher', 'arbalist'] : testSquad === NUM.shopEntries.map_4 ? ['mc', 'cassia', 'catchpole', 'arbalist', 'shield', 'cook'] : testSquad === NUM.shopEntries.map_5 ? ['mc', 'hask', 'houndmaster', 'rarcher', 'shield', 'cook'] : testSquad ? ['mc', 'ryo', 'ninja', 'monk', 'archer', 'bannerman'] : ['mc', 'archer', 'shield', 'support', 'hunter', 'merchant']).map(k => ({ kind: k }));
   return [{ kind: 'mc' }, ...state.squad.map(pid => ({ kind: PEOPLE[pid].kind, pid, name: PEOPLE[pid].name }))];

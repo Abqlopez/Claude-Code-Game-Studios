@@ -7,7 +7,7 @@ const UP3_RECT = [0, 1, 2].map(i => ({ x: 892 + i * 102, y: BOTTOM + 10, w: 100,
 const SELL_RECT = { x: 1200, y: BOTTOM + 10, w: 72, h: 74 };
 const SHELF_RECT = { x: 8, y: BOTTOM - 30, w: 190, h: 24 };
 let supportShelf = false; // Skirmish: any support can be placed without a leader (until Stage 4)
-function toggleShelf() { if (state.mode === 'journey') return; supportShelf = !supportShelf; state.placing = null; }
+function toggleShelf() { if (state.mode === 'journey' || camp) return; supportShelf = !supportShelf; state.placing = null; }
 const inR = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 function panelClick(x, y) {
   const onButton = shopEntries().some((_, i) => inR(shopRect(i), x, y));

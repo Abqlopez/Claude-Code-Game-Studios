@@ -168,3 +168,7 @@
 
 ## v35
 - The test menu (` key) now has campaign tools (open the map, join all leaders, +500 Crowns, clear the next stop) in place of the old Journey saves and buttons. Campaign save slots are under Settings on the title screen.
+
+## v36
+
+- Campaign: you can place only the followers of leaders you have recruited, plus that class's support (Followers page). The support shelf (H) is off in the campaign. Skirmish and the test tools still allow everything.

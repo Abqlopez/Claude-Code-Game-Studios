@@ -91,6 +91,6 @@ function drawHUD() {
     }
   } else text(T.click_a_person_to_see, 900, BOTTOM + 44, 14, '#a89880', 'left');
   if (usingSquad()) drawTabs();
-  else if (state.mode !== 'journey') { panelBox(SHELF_RECT, true, supportShelf); text(supportShelf ? T.back_to_squad : T.show_supports, SHELF_RECT.x + SHELF_RECT.w / 2, SHELF_RECT.y + 12, 13, '#fff4d8', 'center', true); }
+  else if (state.mode !== 'journey' && !camp) { panelBox(SHELF_RECT, true, supportShelf); text(supportShelf ? T.back_to_squad : T.show_supports, SHELF_RECT.x + SHELF_RECT.w / 2, SHELF_RECT.y + 12, 13, '#fff4d8', 'center', true); }
   drawAbilities();
 }
