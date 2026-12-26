@@ -22,6 +22,12 @@ check('a claws hero hits whatever it holds, even out of reach', run(`enterCamp(t
   state.phase = 'wave'; state.queue = []; e.blockedBy = h; const hp = e.hp; for (let i = 0; i < 120 && e.hp > 0; i++) simStep(1 / 60); out && e.hp < hp || [out, e.hp, hp].join()`));
 check('every stop opens as a cut scene on its map', run(`enterCamp(true); const dull = []; for (const s of STOPS) { camp.flags.spared = true; goStop(s.id); let n = 0;
   if (scene !== 'talk') dull.push(s.id); while (scene === 'talk' && n++ < 60) { drawFrame(); clicks.push({ x: 1, y: 1 }); talkStep(); } if (scene !== 'play') dull.push(s.id + ':' + scene); } enterCamp(true); !dull.length || dull.join()`));
+check('the prologue plays from waking up to the first battle', run(`enterCamp(true); openCreate(); finishCreate(); const next = () => { clicks.push({ x: 1, y: 1 }); if (scene === 'story') storyStep(); else if (lineNow().choices) { clicks.length = 0; hit.add('Digit1'); walkStep(0.02); hit.clear(); } else walkStep(0.02); drawFrame(); };
+  const talkOut = () => { let n = 0; while (pro && (scene === 'story' || pro.dlg) && n++ < 200) next(); };
+  talkOut(); const seen = [];
+  for (const id of ['stairs', 'desk', 'window', 'stairs', 'gate', 'cart', 'tamsin', 'cart', 'tamsin', 'magnolia', 'gate']) { drawFrame(); const t = thingList().find(t => t.id === id); if (!t) { seen.push('missing ' + id); break; } interact(t); talkOut(); seen.push(pro.area); }
+  const where = pro.area; pro.x = 600; walkStep(0.02); talkOut(); const done = camp.flags.prologue;
+  where === 'road' && done === 'done' && scene === 'talk' && state.stop === 'road' || [seen, where, done, scene].join(' / ')`));
 check('every stop can be played to the end', run(`let fails = []; camp.amulet = true; camp.potions = 3; camp.flags.spared = true;
   for (let pass = 0; pass < 3; pass++) for (const s of STOPS) { if (camp.done[s.id] && !questOpen(s)) continue; if (!stopOpen(s)) continue; playStop(s.id); if (!state.waves.length || state.waves.some(w => !w.groups.length)) fails.push('waves ' + s.id); state.gate = 100; state.tally = { any: 0, followers: 0 }; state.won = true; companyEnd(true); }
   const left = STOPS.filter(s => !camp.done[s.id]).map(s => s.id); left.length || fails.length ? 'left ' + left + ' ' + fails : true`));

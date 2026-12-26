@@ -1,7 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // ---- Stage 8: the Order and the Crownless, journal pages, boss loot and the ending ---------
 const FACTION_LINES = {
-  road: ['A notice on the burned door: "Exploring broke the world. Stay home. The Order of Stillness."'],
+  road: ['A notice nailed to the gate: "Exploring broke the world. Stay home. The Order of Stillness."'],
   halfspan: ['Prior Anselm, very gently: "I burn maps so that no one else dies looking. Give me yours?"'],
   greyback: ['Marshal Isolde of the Crownless: "Voss. You left a crown on the floor. I picked it up."'],
   wolf: ['Soldiers of the Crownless help you bar the gate. They ask a lot about the mountain.'],

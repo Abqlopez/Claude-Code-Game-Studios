@@ -2,12 +2,11 @@
 // ---- The introduction: Idris Vell walks you through the first battle, and Voss joins before wave 5 --
 const INTRO = { stop: 'road', wave: 4, gold: 800 };
 // who can talk in a cut scene: the name in front of a line, and who to draw (no name: the narrator)
-const VOICES = { Idris: null, Voss: 'vanguard', Hask: 'hask', Morwenna: 'morwenna', Brynja: 'brynja', Lucian: 'lucian', Kestrane: 'kestrane', Wilhelmina: 'wilhelmina', 'Prior Anselm': '#8a8a92', 'Marshal Isolde': '#7a2a2a' };
+const VOICES = { You: null, Tamsin: null, Magnolia: null, Idris: null, Voss: 'vanguard', Hask: 'hask', Morwenna: 'morwenna', Brynja: 'brynja', Lucian: 'lucian', Kestrane: 'kestrane', Wilhelmina: 'wilhelmina', 'Prior Anselm': '#8a8a92', 'Marshal Isolde': '#7a2a2a' };
 const SPOT = { x: 860, y: 590 };
 const INTRO_HELLO = [
-  'Idris: "You\'re the map copier. You\'ve never swung that thing at anything, have you?"',
-  'Idris: "I\'m Idris. I mend people. Try not to make me."',
-  'Idris: "That gate has health. If it falls, we\'re done. Stand where you can see the road."',
+  'Idris: "There is your gate, and there they come. If it falls, we\'re done."',
+  'Idris: "Stand where you can see the road. I\'ll talk you through it."',
 ];
 let convo = null, bubble = null, cast = {}, heroSince = 0; // talk: click-through bubbles, the battle waits. bubble: a tip that fades.
 const SPEAKER = new RegExp(`^(${Object.keys(VOICES).join('|')})(?:,[^:"]*| of [^:"]*)?: `);
@@ -57,8 +56,8 @@ companyTick = (orig => dt => {
   if (bubble && (bubble.t -= dt) <= 0) bubble = null;
   if (state.stop === INTRO.stop && state.msgT > 0 && speaker(state.msg)) { bubble = { line: state.msg, t: 5 }; state.msgT = 0; }
 })(companyTick);
-function drawIdris() { // he floats and talks: not a tower, can't be placed or hurt
-  const { x, y } = idrisAt(), lift = 16 + Math.sin(clock.now() * 2.2) * 5;
+function drawIdris(at = idrisAt()) { // he floats and talks: not a tower, can't be placed or hurt
+  const { x, y } = at, lift = 16 + Math.sin(clock.now() * 2.2) * 5;
   const shape = (c, pts) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach(([a, b], i) => ctx[i ? 'lineTo' : 'moveTo'](x + a, y + b - lift)); ctx.closePath(); ctx.fill(); };
   const dot = (c, a, b, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + a, y + b - lift, r, 0, 7); ctx.fill(); };
   ctx.save();

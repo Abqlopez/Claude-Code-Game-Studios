@@ -5,7 +5,7 @@ const STOPS = [];
 const stop = (id, region, name, map, waves, x = {}) => STOPS.push(Object.assign({ id, region, name, map, waves }, x));
 const sideStop = (id, region, name, map, waves, x = {}) => stop(id, region, name, map, waves, Object.assign({ side: true }, x));
 const noDowns = c => c.tally.any === 0, cleanGate = c => c.gate >= 100, gateOver = n => c => c.gate >= n;
-stop('road', 1, 'The road out', 'village', 10, { teach: 'road', lines: ['The map shop burned last night. You saved one page.', 'It is a journal. It ends with: "I took it. I am sorry."', 'You pick up your weapon and walk.'] });
+stop('road', 1, 'The road out', 'village', 10, { teach: 'road', lines: ['The first page reads: "Day one. The hills go on further than anyone said. I can\'t wait."', 'You pick up your weapon and walk.'] });
 stop('lastmarch', 1, 'Lastmarch', 'village', 10, { teach: 'crew', join: 'vanguard', when: 'before', lines: ['Voss stops at a fence that does not need mending.', 'Voss: "I mended that for three years. Somebody else can have it."'] });
 stop('halfspan', 1, 'Halfspan', 'market', 15, { join: 'octavia', lines: ['Half a bridge, and a woman nailing the other half back.', 'Someone in grey robes is burning maps in the square.'] });
 stop('greyback', 1, 'Scorched Greyback', 'smolder', 20, { boss: true, lines: ['The old bear came out of the burned fields wrong. It smoulders.', 'Nothing Old World does that.'] });

@@ -188,3 +188,9 @@
 ## v40
 
 - Every campaign stop opens as a cut scene on its own map: the hero and speakers walk in and talk in bubbles, narration sits in a box. The Old Greyback choice screen, endings and after-battle screens are unchanged. Anselm and Isolde are placeholder robed figures.
+
+## v41
+
+- New campaign opens with a playable prologue: build your hero, opening narration, wake up in your room, Emberwheat Vale (Tamsin, the traveler's cart, Voss, Magnolia), the book "The Unfinished Adventure", then Idris saves you on the road. Reply choices are flavor only. Skip button bottom right.
+- The first page no longer says "I took it. I am sorry." (it gave away the twist). Map 1 only keeps two short Idris lines at the start.
+- Still placeholder: room, village and road art; Tamsin and Magnolia figures. The hero shows their armor and weapon from the first scene.
