@@ -1,16 +1,19 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // ---- The introduction: Idris Vell walks you through the first battle, and Voss joins before wave 5 --
-const INTRO = { stop: 'road', wave: 4, gold: 800, voss: { x: 860, y: 590 } };
+const INTRO = { stop: 'road', wave: 4, gold: 800 };
+// who can talk in a cut scene: the name in front of a line, and who to draw (no name: the narrator)
+const VOICES = { Idris: null, Voss: 'vanguard', Hask: 'hask', Morwenna: 'morwenna', Brynja: 'brynja', Lucian: 'lucian', Kestrane: 'kestrane', Wilhelmina: 'wilhelmina', 'Prior Anselm': '#8a8a92', 'Marshal Isolde': '#7a2a2a' };
+const SPOT = { x: 860, y: 590 };
 const INTRO_HELLO = [
   'Idris: "You\'re the map copier. You\'ve never swung that thing at anything, have you?"',
   'Idris: "I\'m Idris. I mend people. Try not to make me."',
   'Idris: "That gate has health. If it falls, we\'re done. Stand where you can see the road."',
 ];
-let convo = null, bubble = null, vossSince = null; // talk: click-through bubbles, the battle waits. bubble: a tip that fades.
-const speaker = line => (/^(Idris|Voss): /.exec(line) || [])[1] || 'Idris';
-const vossX = () => vossSince === null ? INTRO.voss.x : Math.max(INTRO.voss.x, W + 30 - (clock.now() - vossSince) * 260);
+let convo = null, bubble = null, cast = {}, heroSince = 0; // talk: click-through bubbles, the battle waits. bubble: a tip that fades.
+const SPEAKER = new RegExp(`^(${Object.keys(VOICES).join('|')})(?:,[^:"]*| of [^:"]*)?: `);
+const speaker = line => (SPEAKER.exec(line) || [])[1] || null;
 const idrisAt = () => { const t = clock.now(); return { x: 1125 + Math.sin(t * 0.35) * 60, y: 505 + Math.sin(t * 0.8) * 35 }; }; // he drifts
-function startTalk(lines, then) { convo = { lines, i: 0, then }; scene = 'talk'; }
+function startTalk(lines, then) { convo = { lines, i: 0, then }; cast = {}; heroSince = clock.now(); scene = 'talk'; }
 function endTalk() { const then = convo.then; convo = null; scene = 'play'; if (then) then(); }
 function talkStep() {
   if (pressed('Escape')) return endTalk();
@@ -52,7 +55,7 @@ endWave = (orig => () => {
 companyTick = (orig => dt => {
   orig(dt);
   if (bubble && (bubble.t -= dt) <= 0) bubble = null;
-  if (state.stop === INTRO.stop && state.msgT > 0 && /^(Idris|Voss): /.test(state.msg)) { bubble = { line: state.msg, t: 5 }; state.msgT = 0; }
+  if (state.stop === INTRO.stop && state.msgT > 0 && speaker(state.msg)) { bubble = { line: state.msg, t: 5 }; state.msgT = 0; }
 })(companyTick);
 function drawIdris() { // he floats and talks: not a tower, can't be placed or hurt
   const { x, y } = idrisAt(), lift = 16 + Math.sin(clock.now() * 2.2) * 5;
@@ -72,7 +75,7 @@ function drawIdris() { // he floats and talks: not a tower, can't be placed or h
   text('Idris', x, y + 20, 14, '#fff4d8', 'center', true);
 }
 function speechBubble(at, line) { // a bubble over whoever is talking
-  const who = speaker(line), said = line.replace(/^(Idris|Voss): /, ''), W_MAX = 300;
+  const who = speaker(line), said = line.replace(SPEAKER, ''), W_MAX = 300;
   ctx.save(); ctx.font = '15px Georgia, serif';
   const rows = [''];
   for (const word of said.split(' ')) { const next = (rows[rows.length - 1] + ' ' + word).trim(); if (ctx.measureText(next).width > W_MAX && rows[rows.length - 1]) rows.push(word); else rows[rows.length - 1] = next; }
@@ -84,22 +87,53 @@ function speechBubble(at, line) { // a bubble over whoever is talking
   text(who, x + 12, y + 20, 14, who === 'Voss' ? '#6b4a2a' : '#2f6a4a', 'left', true);
   rows.forEach((r, i) => text(r, x + 12, y + 40 + i * 19, 15, '#2a2118', 'left'));
 }
-function drawSpeech(line) {
-  if (speaker(line) === 'Idris') { const p = idrisAt(); return speechBubble({ x: p.x, y: p.y, up: 92 }, line); }
-  const v = state.units.find(u => u.kind === 'vanguard') || { x: vossX(), y: INTRO.voss.y };
-  speechBubble({ x: v.x, y: v.y, up: 72 }, line);
+// each speaker walks in from the edge the first time they talk, and keeps their place
+function enter(name) {
+  if (!name || name === 'Idris') return null;
+  const c = cast[name] || (cast[name] = { since: clock.now(), x: SPOT.x + Object.keys(cast).length * 90, y: SPOT.y });
+  const x = Math.max(c.x, W + 30 - (clock.now() - c.since) * 320);
+  return { x, y: c.y, walking: x > c.x };
 }
-// Voss stands on the map while he has something to say and isn't placed yet
-const vossHere = () => !state.units.some(u => u.kind === 'vanguard') && ((convo && convo.lines === INTRO_LINES && convo.i > 0) || (bubble && speaker(bubble.line) === 'Voss'));
+const placed = name => state.units.find(u => u.kind === VOICES[name]);
+function drawActor(name) {
+  if (placed(name)) return;
+  const at = enter(name), look = VOICES[name], y = at.y - (at.walking ? Math.abs(Math.sin(clock.now() * 9)) * 4 : 0);
+  if (look[0] !== '#') return drawPerson(look, at.x, y, -1, clock.now(), { scale: 1.1 });
+  ctx.fillStyle = look; ctx.beginPath(); ctx.moveTo(at.x - 13, y + 2); ctx.lineTo(at.x - 7, y - 32); ctx.lineTo(at.x + 7, y - 32); ctx.lineTo(at.x + 13, y + 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d9b08c'; ctx.beginPath(); ctx.arc(at.x, y - 40, 8, 0, 7); ctx.fill();
+}
+function captionBox(line) { // the narrator
+  ctx.save(); ctx.font = '18px Georgia, serif';
+  const rows = [''];
+  for (const word of line.split(' ')) { const next = (rows[rows.length - 1] + ' ' + word).trim(); if (ctx.measureText(next).width > 640 && rows[rows.length - 1]) rows.push(word); else rows[rows.length - 1] = next; }
+  const h = rows.length * 24 + 22, y = TOP + 60;
+  ctx.fillStyle = 'rgba(23,18,12,0.88)'; ctx.fillRect(W / 2 - 340, y, 680, h);
+  ctx.restore();
+  rows.forEach((r, i) => text(r, W / 2, y + 30 + i * 24, 18, '#f2ead2', 'center'));
+}
+function drawSpeech(line) {
+  const name = speaker(line);
+  if (!name) return captionBox(line);
+  if (name === 'Idris') { const p = idrisAt(); return speechBubble({ x: p.x, y: p.y, up: 92 }, line); }
+  const u = placed(name), at = u || enter(name);
+  speechBubble({ x: at.x, y: at.y, up: 72 }, line);
+}
 scenes.play.draw = (orig => () => {
   orig();
-  if (!camp || state.stop !== INTRO.stop) return;
-  if (vossHere()) { // cut scene: he walks in from the edge of the map
-    if (vossSince === null) vossSince = clock.now();
-    const x = vossX(), walking = x > INTRO.voss.x;
-    drawPerson('vanguard', x, INTRO.voss.y - (walking ? Math.abs(Math.sin(clock.now() * 9)) * 4 : 0), -1, clock.now(), { scale: 1.1 });
-  } else vossSince = null;
-  drawIdris();
-  if (bubble && !convo) drawSpeech(bubble.line);
+  if (!camp) return;
+  if (state.stop === INTRO.stop) drawIdris();
+  if (convo) { // the hero walks in from the other side
+    if (!heroUnit()) drawPerson('mc', Math.min(SPOT.x - 130, -30 + (clock.now() - heroSince) * 600), SPOT.y, 1, clock.now(), { scale: 1.1 });
+    for (const line of convo.lines.slice(0, convo.i + 1)) { const n = speaker(line); if (n && n !== 'Idris') drawActor(n); }
+  } else if (bubble) { const n = speaker(bubble.line); if (n && n !== 'Idris') drawActor(n); drawSpeech(bubble.line); }
+  else cast = {};
 })(scenes.play.draw);
 scenes.talk = { update() { talkStep(); }, draw() { scenes.play.draw(); if (!convo) return; drawSpeech(convo.lines[convo.i]); text('click to go on  ·  Esc to skip', W / 2, BOTTOM - 14, 14, '#fff4d8', 'center', true); } };
+goStop = (orig => id => {
+  const s = stopById(id);
+  if (s.choice === 'bear' && camp.flags.spared === undefined) return orig(id); // a choice keeps its own screen
+  if (s.join && s.when === 'before') addLeader(s.join);
+  playStop(id);
+  const hello = convo ? convo.lines : []; // Idris, the first time
+  startTalk([...(s.lines || [s.name]), ...hello]);
+})(goStop);

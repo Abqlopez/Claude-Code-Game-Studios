@@ -20,6 +20,8 @@ check('a claws hero hits whatever it holds, even out of reach', run(`enterCamp(t
   const p = posAt(M.roadPaths[0], 300); placeAt(p.x, p.y); if (!heroUnit()) state.units.push({ kind: 'mc', x: p.x, y: p.y, a: 0, b: 0, c: 0, id: 99, bonds: [], cd: 0, down: 0 }); const h = heroUnit(); h.hp = stats(h).maxhp;
   h.x = p.x; h.y = p.y - 45; const e = spawn('brushhare', 0); e.d = 300; e.x = p.x; e.y = p.y; e.off = 0; const out = rdist(e, h) > stats(h).range;
   state.phase = 'wave'; state.queue = []; e.blockedBy = h; const hp = e.hp; for (let i = 0; i < 120 && e.hp > 0; i++) simStep(1 / 60); out && e.hp < hp || [out, e.hp, hp].join()`));
+check('every stop opens as a cut scene on its map', run(`enterCamp(true); const dull = []; for (const s of STOPS) { camp.flags.spared = true; goStop(s.id); let n = 0;
+  if (scene !== 'talk') dull.push(s.id); while (scene === 'talk' && n++ < 60) { drawFrame(); clicks.push({ x: 1, y: 1 }); talkStep(); } if (scene !== 'play') dull.push(s.id + ':' + scene); } enterCamp(true); !dull.length || dull.join()`));
 check('every stop can be played to the end', run(`let fails = []; camp.amulet = true; camp.potions = 3; camp.flags.spared = true;
   for (let pass = 0; pass < 3; pass++) for (const s of STOPS) { if (camp.done[s.id] && !questOpen(s)) continue; if (!stopOpen(s)) continue; playStop(s.id); if (!state.waves.length || state.waves.some(w => !w.groups.length)) fails.push('waves ' + s.id); state.gate = 100; state.tally = { any: 0, followers: 0 }; state.won = true; companyEnd(true); }
   const left = STOPS.filter(s => !camp.done[s.id]).map(s => s.id); left.length || fails.length ? 'left ' + left + ' ' + fails : true`));

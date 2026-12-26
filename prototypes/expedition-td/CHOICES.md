@@ -184,3 +184,7 @@
 ## v39
 
 - Idris floats and drifts around the first map. The intro talk is speech bubbles over the battlefield, the battle waits for your click, and Voss walks in from the edge.
+
+## v40
+
+- Every campaign stop opens as a cut scene on its own map: the hero and speakers walk in and talk in bubbles, narration sits in a box. The Old Greyback choice screen, endings and after-battle screens are unchanged. Anselm and Isolde are placeholder robed figures.
