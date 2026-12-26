@@ -180,3 +180,7 @@
 ## v38
 
 - Fixed: a unit could hold an enemy it could not reach or see (claws hero, enemy above or below, or behind a tree), so neither got anywhere. Whoever holds an enemy can now always hit it.
+
+## v39
+
+- Idris floats and drifts around the first map. The intro talk is speech bubbles over the battlefield, the battle waits for your click, and Voss walks in from the edge.
