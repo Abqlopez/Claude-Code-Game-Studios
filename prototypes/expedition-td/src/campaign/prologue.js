@@ -85,7 +85,7 @@ function enterArea(id) {
   scene = 'walk';
   if (a.wake) say_(a.wake);
 }
-function endPrologue() { pro = null; camp.flags.prologue = 'done'; saveCamp(); playStop('road'); }
+function endPrologue() { pro = null; camp.flags.prologue = 'done'; camp.journal.push(BOOK + '. Day one: the hills go on further than anyone said.', 'Day four: found a river that runs warm.'); saveCamp(); playStop('road'); }
 function say_(lines, then) { if (!lines.length) return then && then(); pro.dlg = { lines: lines.slice(), i: 0, then }; pro.goal = null; }
 const thingList = () => AREAS[pro.area].things;
 function interact(t) {
@@ -181,7 +181,7 @@ function walkDraw() {
   buttons = []; BACKDROPS[pro.area]();
   const people = thingList().filter(t => t.robe || t.look).map(t => ({ y: t.y, draw: () => t.look ? drawPerson(t.look, t.x, t.y, -1, clock.now(), { scale: 1.2 }) : robed(t.robe, t.x, t.y) }));
   const bob = pro.moving && !pro.dlg ? Math.abs(Math.sin(clock.now() * 11)) * 4 : 0;
-  people.push({ y: pro.y, draw: () => drawPerson('mc', pro.x, pro.y - bob, pro.face, clock.now(), { scale: 1.2 }) });
+  people.push({ y: pro.y, draw: () => drawPerson('mc', pro.x, pro.y - bob, pro.face, clock.now(), { scale: 1.2, hero: pro.seen.has('magnolia') ? hero : Object.assign({}, hero, { plain: true }) }) });
   people.sort((p, q) => p.y - q.y).forEach(p => p.draw());
   if (pro.saved) drawIdris(idrisHere());
   box_('rgba(23,18,12,0.85)', 0, 0, W, TOP);

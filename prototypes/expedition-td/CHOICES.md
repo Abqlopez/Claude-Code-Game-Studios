@@ -194,3 +194,10 @@
 - New campaign opens with a playable prologue: build your hero, opening narration, wake up in your room, Emberwheat Vale (Tamsin, the traveler's cart, Voss, Magnolia), the book "The Unfinished Adventure", then Idris saves you on the road. Reply choices are flavor only. Skip button bottom right.
 - The first page no longer says "I took it. I am sorry." (it gave away the twist). Map 1 only keeps two short Idris lines at the start.
 - Still placeholder: room, village and road art; Tamsin and Magnolia figures. The hero shows their armor and weapon from the first scene.
+
+## v42
+
+- Village clothes and no weapon until Magnolia at the forge. The hero maker shows the build's stats, damage, range, HP and Echo.
+- The campfire is now a scene you can click: Magnolia, the journal, quest board, map table, trader, Cordelia, the fire, the leaders.
+- After the first battle Idris talks, then tours the camp: click all eight (map last). Skip button bottom right. Older saves do not see it.
+- Art is still placeholder.

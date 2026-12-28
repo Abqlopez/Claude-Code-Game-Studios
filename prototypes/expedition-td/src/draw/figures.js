@@ -322,7 +322,7 @@ function bondLine(a, b, label) {
 
 function drawHeroFigure(h, bob, tint) { // caped hero: look, armor and the weapon in hand
   const L = h.look, pick = k => LOOKS[k][L[k]], wide = [1, 1.18, 0.94][L.body], tall = L.body === 2 ? -4 : 0, color = outfitColor(h) || pick('color');
-  const A = HARMOR[h.armor], metal = ['martial', 'engineer'].includes(A.cls), body = metal ? '#9aa3ae' : A.cls === 'wildborn' ? '#5a7a3a' : A.cls === 'arcane' ? '#4a3a7a' : '#6a5030';
+  const A = HARMOR[h.armor], metal = !h.plain && ['martial', 'engineer'].includes(A.cls), body = h.plain ? '#8a6a44' : metal ? '#9aa3ae' : A.cls === 'wildborn' ? '#5a7a3a' : A.cls === 'arcane' ? '#4a3a7a' : '#6a5030';
   shadow(0, 0, 18 * wide);
   line(-5, -2, -6, -16, '#3a3040', 5); line(5, -2, 6, -16, '#3a3040', 5);
   poly([[-14 * wide, -18 + bob], [-20 * wide, -6], [-4, -12 + bob]], tint || color);
@@ -336,6 +336,7 @@ function drawHeroFigure(h, bob, tint) { // caped hero: look, armor and the weapo
   if (L.mark === 1) line(3, y + 1, 7, y + 5, '#a04040', 1.2); if (L.mark === 2) line(1, y - 6, 5, y - 2, '#a04040', 1.2); if (L.mark === 3) line(-1, y + 1, 7, y + 2, '#c03030', 2);
   if (L.helmet === 0 && metal) { poly([[-9, y - 2], [9, y - 2], [7, y - 10], [-7, y - 10]], '#c9cfd8'); poly([[-2, y - 10], [2, y - 10], [0, y - 20]], color); }
   else if (L.hair !== 3) { poly([[-8, y - 2], [-6, y - 9], [2, y - 11], [8, y - 4]], pick('hairColor'), null); if (L.hair === 2) circ(-9, y - 4, 4, pick('hairColor'), null); }
+  if (h.plain) return; // village clothes: no weapon yet
   const type = HWEAPONS[h.weapon].type, c = ['#d8dde6', '#bfe6ff', '#ffb060', '#ff7ad0'][HWEAPONS[h.weapon].tier];
   if (type === 'sword') line(9, -26 + bob, 21, -52 + bob, c, 4);
   else if (type === 'greatsword') { line(8, -26 + bob, 22, -64 + bob, c, 6); line(4, -28 + bob, 13, -24 + bob, '#d9b54a', 3); }

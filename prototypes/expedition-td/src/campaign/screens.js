@@ -42,10 +42,11 @@ function drawCampfire() {
   clear(['#241d14', '#3a2c14', '#14241a', '#1c2428', '#2e2414', '#1c1a28', '#26282c'][region]);
   text(T.camp_title, W / 2, 46, 30, '#ffe2a0', 'center', true);
   text(T.route_line(camp.crowns, camp.joined.length, cp_slots()), W / 2, 72, 14, '#d8c8a8', 'center');
-  ctx.fillStyle = '#ff9a3a'; ctx.beginPath(); ctx.ellipse(W / 2, 330, 40 + Math.sin(clock.now() * 6) * 4, 24, 0, 0, 7); ctx.fill();
-  ['mc', ...camp.joined.filter(k => !company.gone[k])].forEach((k, i, a) => { const ang = i / a.length * 6.283; drawPerson(k, W / 2 + Math.cos(ang) * 290, 350 + Math.sin(ang) * 130, 1, clock.now()); });
-  const spots = [[T.spot_smith, () => openHero('campfire')], [T.spot_fire, () => { fitSquad(); scene = 'campsquad'; }], [T.spot_leaders, openCompany], [T.spot_trader, () => { scene = 'trader'; }], [T.spot_journal, () => { scene = 'journal'; }],
-    [T.spot_cordelia, () => { cordeliaLine = CORDELIA_LINES[camp.won % CORDELIA_LINES.length]; scene = 'cordelia'; }], [T.spot_quests(questList().length), () => { scene = 'quests'; }], [T.spot_map, () => { scene = 'route'; }]];
+  campScene();
+  const act = spotAct();
+  for (const [id, , x, y] of CAMP_SPOTS) buttons.push({ x: x - 70, y: y - 80, w: 140, h: 115, act: act[id] }); // click the thing itself
+  const spots = [[T.spot_smith, act.smith], [T.spot_fire, act.fire], [T.spot_leaders, act.leaders], [T.spot_trader, act.trader], [T.spot_journal, act.journal],
+    [T.spot_cordelia, act.cordelia], [T.spot_quests(questList().length), act.quests], [T.spot_map, act.map]];
   spots.forEach(([s, f], i) => btn(22 + i * 155, 556, 150, 54, s, f, { hot: i === 7 }));
 }
 function drawCampSquad() {
