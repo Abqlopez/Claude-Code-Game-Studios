@@ -26,6 +26,27 @@ function loadGame(n) {
   camp = null; s.camp.slot = n;
   keep(CAMP_KEY, JSON.stringify(s.camp)); keep(HERO_KEY, s.hero ? JSON.stringify(s.hero) : null); keep(BATTLE_KEY, s.battle || null);
   practice = false; hero = loadHero(); enterCamp(false);
+  // straight back into the battle you were in
+  const b = savedBattle();
+  if (scene === 'route' && b && b.body.includes('"campRun":true') && resumeBattle()) introScene();
+}
+// while you are building, the battle keeps itself: every couple of seconds and when the page closes
+function keepBattle() { if (camp && scene === 'play' && state.phase === 'build' && !state.won && state.campRun && heroUnit()) saveBattle(); }
+let keptAt = 0;
+companyTick = (orig => dt => { orig(dt); if ((keptAt += dt) > 2) { keptAt = 0; keepBattle(); } })(companyTick);
+addEventListener('pagehide', () => { keepBattle(); saveCamp(); });
+const canSave = (() => { try { localStorage.setItem('xtd-try', '1'); return localStorage.getItem('xtd-try') === '1'; } catch (e) { return false; } })();
+// a save file carries your slots to a newer version of the game
+const exportSlots = () => exportSave(JSON.stringify({ xtd: 1, slots: SLOT_COUNT.map(n => stored(SLOT_KEY(n))) }));
+function takeSlots(s) {
+  let d; try { d = JSON.parse(s); } catch (e) { return false; }
+  if (!d || d.xtd !== 1 || !Array.isArray(d.slots)) return false;
+  SLOT_COUNT.forEach((n, i) => { if (d.slots[i]) keep(SLOT_KEY(n), d.slots[i]); }); return true;
+}
+let fileNote = '';
+function importSlots() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+  i.onchange = () => i.files[0].text().then(s => { fileNote = takeSlots(s) ? 'Saves loaded. Press Back, then Load game.' : 'That is not a save file.'; }); i.click();
 }
 function newGame(n) {
   keep(SLOT_KEY(n), null); keep(BATTLE_KEY, null); keep(HERO_KEY, null);
@@ -85,6 +106,7 @@ scenes.title.draw = () => {
   ctx.fillStyle = '#c9a46a'; ctx.fillRect(92, 158, 340, 2);
   text('The world did not stop. Go and see it.', 92, 184, 19, '#f2ead2', 'left');
   titleItems().forEach((it, i) => { const R = titleRect(i), on = i === titleSel; panelBox(R, true, on); text(it.label, R.x + R.w / 2, R.y + 28, 22, on ? '#ffe2a0' : '#f2ead2', 'center', true); });
+  if (!canSave) text('This viewer cannot save. Open the file in Chrome, Edge or Safari.', 92, 280, 16, '#ffb0a0', 'left', true);
   text(BUILD, W - 16, H - 16, 13, '#c9b48a', 'right');
 };
 // ---- the save slots -----------------------------------------------------------------------
@@ -123,6 +145,9 @@ drawSettings = () => {
   btn(340, 236, 600, 46, T.set_auto(prefs.auto), () => { prefs.auto = !prefs.auto; savePrefs(); });
   btn(340, 294, 600, 46, T.skirmish_any_map_any_people, () => titleAction('skirmish'));
   text('The game saves itself into your slot as you play.', W / 2, 386, 16, '#9ee7ff', 'center');
-  CONTROLS.forEach((c, i) => text(c, W / 2, 440 + i * 30, 15, '#d8c8a8'));
+  btn(340, 410, 295, 46, 'Export saves', exportSlots);
+  btn(645, 410, 295, 46, 'Import saves', importSlots);
+  text(fileNote, W / 2, 478, 15, '#ffd75a', 'center');
+  CONTROLS.forEach((c, i) => text(c, W / 2, 516 + i * 30, 15, '#d8c8a8'));
   btn(1060, 640, 180, 46, T.back, () => { scene = 'title'; });
 };

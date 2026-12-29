@@ -41,15 +41,15 @@ playStop = (orig => id => {
   convo = null; bubble = null; orig(id);
   if (first) startTalk(INTRO_HELLO);
 })(playStop);
-endWave = (orig => () => {
-  orig();
+endWave = (orig => () => { orig(); introScene(); })(endWave);
+function introScene() {
   if (!introPending()) return;
   bubble = null; state.auto = false;
   startTalk(INTRO_LINES, () => {
     addLeader('vanguard'); camp.squad.martial = 'vanguard'; classPick = camp.squad; shopTab = 'martial';
     state.gold += INTRO.gold; saveCamp(); saveBattle();
   });
-})(endWave);
+}
 // the tips of the first battle are spoken too, not printed across the top
 companyTick = (orig => dt => {
   orig(dt);

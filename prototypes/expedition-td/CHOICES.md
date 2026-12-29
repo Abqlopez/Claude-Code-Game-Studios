@@ -217,3 +217,9 @@
 
 - "Wren" is gone: an unnamed hero is "Traveler" (old saves named Wren too).
 - Front cover shows only the hero in village clothes by the fire. No Idris or Voss, no save line.
+
+## v46
+
+- Saving: the prologue resumes where you left it; a battle saves every 2 seconds while you build and when the page closes; Continue drops you back into the battle. Quitting during Voss's arrival replays it instead of losing him.
+- Settings: Export saves / Import saves to carry slots to a new version. A warning shows if the viewer cannot save.
+- Mid-wave quits still restart that wave.

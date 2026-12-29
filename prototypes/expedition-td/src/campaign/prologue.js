@@ -78,11 +78,19 @@ const AMBUSH = () => [
   ...you('Why would you do all that?'), ...who('Idris', 'Because I turned back, and you have not yet.'),
   'Behind you, toward the village, something bellows. The hares were running from it, not from him.', ...who('Idris', 'Ah. They are heading for your gate.'), ...you('Tamsin. Magnolia.'), ...who('Idris', 'Then your adventure starts by walking the wrong way. Come on. Run!'),
 ];
-function startPrologue() { camp.flags.prologue = 'pending'; saveCamp(); pro = { seen: new Set(), dlg: null }; story(OPENING, () => enterArea('room')); }
+function startPrologue() {
+  const at = camp.flags.prologue === 'pending' && camp.flags.pro; // where you left off
+  camp.flags.prologue = 'pending'; saveCamp(); pro = { seen: new Set(at ? at.seen : []), dlg: null };
+  if (!at) return story(OPENING, () => enterArea('room'));
+  enterArea(at.area);
+  if (pro.seen.size) pro.dlg = null; // no second wake-up
+}
+function keepPrologue() { camp.flags.pro = { area: pro.area, seen: [...pro.seen] }; saveCamp(); }
 function enterArea(id) {
   const a = AREAS[id];
   Object.assign(pro, { area: id, x: a.start[0], y: a.start[1], face: 1, goal: null, dlg: null, fade: 1, met: false, saved: false });
   scene = 'walk';
+  keepPrologue();
   if (a.wake) say_(a.wake);
 }
 function endPrologue() { pro = null; camp.flags.prologue = 'done'; camp.journal.push(BOOK + '. Day one: the hills go on further than anyone said.', 'Day four: found a river that runs warm.'); saveCamp(); playStop('road'); }
@@ -92,7 +100,7 @@ function interact(t) {
   pro.face = t.x < pro.x ? -1 : 1;
   if (t.need && !t.need.every(n => pro.seen.has(n))) return say_(t.no);
   const lines = t.lines(pro.seen);
-  say_(lines, () => { if (t.after) t.after(pro.seen); pro.seen.add(t.id); if (t.then) t.then(); });
+  say_(lines, () => { if (t.after) t.after(pro.seen); pro.seen.add(t.id); keepPrologue(); if (t.then) t.then(); });
 }
 const nearest = () => thingList().filter(t => Math.hypot(t.x - pro.x, (t.y - pro.y) * 1.3) < 130).sort((p, q) => Math.hypot(p.x - pro.x, p.y - pro.y) - Math.hypot(q.x - pro.x, q.y - pro.y))[0];
 const lineNow = () => pro.dlg && pro.dlg.lines[pro.dlg.i];

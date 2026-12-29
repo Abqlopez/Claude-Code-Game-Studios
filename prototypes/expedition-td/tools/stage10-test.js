@@ -17,4 +17,10 @@ check('three slots save themselves and load back', run(`store['xtd-camp-slot1'] 
   titleAction('new'); finishCreate(); const second = camp.slot === 2; camp.crowns = 5; saveCamp(); leaveCamp(); loadGame(1); const back = camp.crowns === 77 && camp.slot === 1; leaveCamp();
   titleAction('new'); leaveCamp(); titleAction('new'); const full = scene === 'slots'; drawFrame(); scene = 'title'; drawFrame();
   fresh === 'new,settings' && made && second && back && full || [fresh, made, second, back, full, scene].join(' / ')`));
+check('quitting mid-prologue and mid-build loses nothing', run(`for (const n of [1, 2, 3]) delete store['xtd-camp-slot' + n]; delete store['xtd-camp']; camp = null; scene = 'title';
+  titleAction('new'); finishCreate(); while (scene === 'story') { clicks.push({ x: 1, y: 1 }); storyStep(); } pro.seen.add('desk'); pro.seen.add('window'); enterArea('village'); leaveCamp(); loadGame(1); const where = scene === 'walk' && pro.area === 'village' && pro.seen.has('desk');
+  endPrologue(); while (scene === 'talk') { clicks.push({ x: 1, y: 1 }); talkStep(); } startMap(mapIndex); playStop('road'); while (scene === 'talk') { clicks.push({ x: 1, y: 1 }); talkStep(); }
+  state.gold = 500; let didPut = false; for (let y = 120; y < 560 && !didPut; y += 20) for (let x = 200; x < 1100 && !didPut; x += 20) { state.placing = 'mc'; mouse.x = x; mouse.y = y; clicks.push({ x, y }); scenes.play.update(1 / 60); didPut = !!heroUnit(); }
+  for (let i = 0; i < 200; i++) companyTick(1 / 60); leaveCamp(); state.units = []; loadGame(1); const resumed = scene === 'play' && !!heroUnit() && state.stop === 'road';
+  where && didPut && resumed || [where, didPut, resumed, scene].join(' / ')`));
 console.log(bad ? bad + ' FAILED' : 'all Stage 10 checks pass'); process.exit(bad ? 1 : 0);
