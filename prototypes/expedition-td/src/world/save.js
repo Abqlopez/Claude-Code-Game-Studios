@@ -14,7 +14,7 @@ function saveBattle() {
   } catch (e) { /* private window or full */ }
 }
 const savedBattle = () => { try { return JSON.parse(localStorage.getItem(BATTLE_KEY)); } catch (e) { return null; } };
-const clearBattle = () => { try { localStorage.removeItem(BATTLE_KEY); } catch (e) { /* private window */ } };
+let clearBattle = () => { try { localStorage.removeItem(BATTLE_KEY); } catch (e) { /* private window */ } };
 function resumeBattle() {
   const s = savedBattle(); if (!s) return false;
   const i = MAPS.findIndex(m => m.id === s.map); if (i < 0) return false;

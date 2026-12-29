@@ -206,3 +206,9 @@
 
 - The camp tour covers only the smith, leaders and map. Every other spot is explained the first time you click it.
 - The trader only passes through: at camp after every third win or hunt, until the next one. Otherwise "Trader (away)".
+
+## v44
+
+- New main menu (Continue, New game, Load game, Settings) over a dusk campfire scene. The old hero and skirmish rows are gone; Skirmish is under Settings.
+- Three save slots that save themselves as you play, with Load, Delete and replace. An older campaign moves into a free slot.
+- Buttons and panels across the game are rounded and shaded.

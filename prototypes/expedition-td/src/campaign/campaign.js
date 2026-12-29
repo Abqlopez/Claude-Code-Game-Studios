@@ -4,7 +4,7 @@ const CAMP_KEY = 'xtd-camp';
 const freshCamp = () => ({ done: {}, flags: {}, joined: [], squad: {}, crowns: 0, dropped: {}, potions: 0, lanterns: 0, amulet: false, journal: [], won: 0, company: freshCompany() });
 let camp = null, campStop = null, skirmishCompany = null, skirmishPick = null, campNote = '';
 const readCamp = () => { try { return JSON.parse(localStorage.getItem(CAMP_KEY)); } catch (e) { return null; } };
-const saveCamp = () => { if (!camp) return; try { localStorage.setItem(CAMP_KEY, JSON.stringify(camp)); } catch (e) { /* private window */ } };
+let saveCamp = () => { if (!camp) return; try { localStorage.setItem(CAMP_KEY, JSON.stringify(camp)); } catch (e) { /* private window */ } };
 saveCompany = (orig => () => { if (camp) saveCamp(); else orig(); })(saveCompany);
 saveSquad = (orig => () => { if (camp) { camp.squad = classPick; saveCamp(); } else orig(); })(saveSquad);
 // Campaign: recruiting a leader unlocks their two followers for good, and the class's support (Followers page)

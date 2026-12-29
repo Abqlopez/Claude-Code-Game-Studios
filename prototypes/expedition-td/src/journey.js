@@ -116,7 +116,7 @@ function titleItems() {
   out.push({ id: 'skirmish', label: T.skirmish_any_map_any_people });
   return out;
 }
-const titleRect = i => ({ x: W / 2 - 260, y: 300 + i * 56, w: 520, h: 46 });
+let titleRect = i => ({ x: W / 2 - 260, y: 300 + i * 56, w: 520, h: 46 });
 function titleAction(id) {
   if (id === 'continue') { confirmNew = false; enterCamp(false); return; }
   if (id === 'new') {
