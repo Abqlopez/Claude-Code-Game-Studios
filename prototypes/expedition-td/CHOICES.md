@@ -212,3 +212,8 @@
 - New main menu (Continue, New game, Load game, Settings) over a dusk campfire scene. The old hero and skirmish rows are gone; Skirmish is under Settings.
 - Three save slots that save themselves as you play, with Load, Delete and replace. An older campaign moves into a free slot.
 - Buttons and panels across the game are rounded and shaded.
+
+## v45
+
+- "Wren" is gone: an unnamed hero is "Traveler" (old saves named Wren too).
+- Front cover shows only the hero in village clothes by the fire. No Idris or Voss, no save line.

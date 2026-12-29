@@ -7,14 +7,14 @@ const PRACTICE_KEY = 'expedition-td-practice';
 function unlockAll(h) { for (const k of [...Object.keys(HWEAPONS), ...Object.keys(HARMOR), ...Object.keys(HACC), ...Object.keys(KEEPSAKES)]) h.owned[k] = true; for (const k in ECHOES) h.echoes[k] = true; return h; }
 function enterPractice() { J = null; practice = true; hero = loadHero(PRACTICE_KEY) || unlockAll(newHero()); }
 function leavePractice() { if (practice) { practice = false; hero = loadHero(); } }
-function newHero(cls = 'ranger', wid = 'roadwarden', name = 'Wren') {
+function newHero(cls = 'ranger', wid = 'roadwarden', name = 'Traveler') {
   const C = CLASSES[cls];
   return { name, cls, look: { body: 0, skin: 1, face: 0, eyes: 0, hair: 0, hairColor: 1, beard: 0, mark: 0, color: 0, helmet: 0 },
     stats: Object.fromEntries(STATS.map((s, i) => [s, C.stats[i]])), level: 1, points: 0, xp: 0, resets: 0,
     weapon: wid, start: wid, armor: C.armor, acc: [null, null], owned: { [wid]: true, [C.armor]: true },
     wlv: {}, fill: {}, echo: {}, echoes: { [wid]: true }, outfits: {} };
 }
-function loadHero(key = HERO_KEY) { try { const s = JSON.parse(localStorage.getItem(key)); if (s && HWEAPONS[s.weapon]) return s; } catch (e) { /* no storage */ } return key === HERO_KEY ? newHero() : null; }
+function loadHero(key = HERO_KEY) { try { const s = JSON.parse(localStorage.getItem(key)); if (s && HWEAPONS[s.weapon]) { if (s.name === 'Wren') s.name = 'Traveler'; return s; } } catch (e) { /* no storage */ } return key === HERO_KEY ? newHero() : null; }
 function saveHero() { try { localStorage.setItem(practice ? PRACTICE_KEY : HERO_KEY, JSON.stringify(hero)); } catch (e) { /* no storage */ } if (J) { J.hero = hero; saveJ(); } }
 const missing = item => Object.entries(item.needs || {}).filter(([s, n]) => hero.stats[s] < n).map(([s, n]) => `${DTYPES[s].name} ${n}`);
 const weaponType = () => Object.keys(HWEAPONS[hero.weapon].needs)[0];

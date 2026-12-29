@@ -76,9 +76,7 @@ function campfireArt(h) {
   line(870, 618, 930, 596, '#3a2414', 9); line(870, 596, 930, 618, '#3a2414', 9);
   disc('#ff7a2a', 900, 588 - Math.sin(t * 7) * 3, 20, 32 + Math.sin(t * 9) * 5); disc('#ffd75a', 900, 596, 11, 18);
   for (let i = 0; i < 8; i++) { const p = (t * 0.35 + i / 8) % 1; ctx.globalAlpha = 1 - p; disc('#ffb060', 900 + Math.sin(i * 3 + t * 2) * 22 * p, 570 - p * 130, 2.5); } ctx.globalAlpha = 1;
-  drawPerson('mc', 800, 626, 1, t, { scale: 2, hero: h });
-  drawPerson('vanguard', 1020, 622, -1, t, { scale: 1.9 });
-  drawIdris({ x: 1125, y: 590 });
+  drawPerson('mc', 800, 626, 1, t, { scale: 2, hero: Object.assign({}, h, { plain: true }) }); // village clothes on the cover
 }
 scenes.title.draw = () => {
   const n = latestSlot(), s = n && readSlot(n);
@@ -87,7 +85,6 @@ scenes.title.draw = () => {
   ctx.fillStyle = '#c9a46a'; ctx.fillRect(92, 158, 340, 2);
   text('The world did not stop. Go and see it.', 92, 184, 19, '#f2ead2', 'left');
   titleItems().forEach((it, i) => { const R = titleRect(i), on = i === titleSel; panelBox(R, true, on); text(it.label, R.x + R.w / 2, R.y + 28, 22, on ? '#ffe2a0' : '#f2ead2', 'center', true); });
-  if (s) text(slotLine(s), 92, 280, 15, '#f2ead2', 'left');
   text(BUILD, W - 16, H - 16, 13, '#c9b48a', 'right');
 };
 // ---- the save slots -----------------------------------------------------------------------

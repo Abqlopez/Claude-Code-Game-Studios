@@ -358,7 +358,7 @@ Object.assign(T, {
 });
 // ---- Stage 3: the hero ----------------------------------------------------------------
 Object.assign(T, {
-  default_name: 'Wren', make_your_hero: 'Make your hero', name_is: n => `Name: ${n}`, name_prompt: 'Your hero\'s name', choose_class: 'Class (a head start, not a lock)', choose_weapon: 'Weapon',
+  default_name: 'Traveler', make_your_hero: 'Make your hero', name_is: n => `Name: ${n}`, name_prompt: 'Your hero\'s name', choose_class: 'Class (a head start, not a lock)', choose_weapon: 'Weapon',
   armor_is: (n, w) => `${n}: ${w}`, begin: 'Begin the journey', back: 'Back', done: 'Done', smith: 'Smith', copy_echo: 'Copy Echo',
   look: { body: 'Body', skin: 'Skin', face: 'Face', eyes: 'Eyes', hair: 'Hair', hairColor: 'Hair color', beard: 'Facial hair', mark: 'Scar / mark', color: 'Cloak color', helmet: 'Helmet' },
   tabs: { stats: 'Stats', weapons: 'Weapons', echoes: 'Echoes', armor: 'Armor', charms: 'Accessories' },
