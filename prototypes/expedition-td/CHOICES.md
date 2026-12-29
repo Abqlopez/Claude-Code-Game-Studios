@@ -201,3 +201,8 @@
 - The campfire is now a scene you can click: Magnolia, the journal, quest board, map table, trader, Cordelia, the fire, the leaders.
 - After the first battle Idris talks, then tours the camp: click all eight (map last). Skip button bottom right. Older saves do not see it.
 - Art is still placeholder.
+
+## v43
+
+- The camp tour covers only the smith, leaders and map. Every other spot is explained the first time you click it.
+- The trader only passes through: at camp after every third win or hunt, until the next one. Otherwise "Trader (away)".
