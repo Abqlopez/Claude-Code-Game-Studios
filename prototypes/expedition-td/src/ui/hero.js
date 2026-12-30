@@ -49,14 +49,15 @@ function gearGrid(list, worn, wear, priceOf, lines) {
       { hot: worn(id), off: !have && !price, sub: have ? (need.length ? T.needs(need.join(', ')) : L.sub) : price ? T.buy_for(price) : T.not_found_yet });
   });
 }
-const TABS = ['stats', 'weapons', 'echoes', 'armor', 'charms'];
+let TABS = ['stats', 'weapons', 'echoes', 'armor', 'charms'];
 function drawHero() {
   buttons = []; clear('#241d14');
   text(T.hero_title(hero.name, CLASSES[hero.cls].name), 60, 46, 28, '#ffe2a0', 'left', true);
   text(T.hero_line(hero.level, Math.floor(hero.xp), levelCost(hero.level), hero.points, wallet()), 60, 74, 15, '#d8c8a8', 'left');
-  TABS.forEach((t, i) => btn(60 + i * 140, 90, 132, 34, T.tabs[t], () => { heroTab = t; page = 0; heroNote = ''; }, { hot: heroTab === t }));
+  (heroTabs || TABS.filter(t => t !== 'outfits')).forEach((t, i) => btn(60 + i * 140, 90, 132, 34, T.tabs[t], () => { heroTab = t; page = 0; heroNote = ''; }, { hot: heroTab === t }));
   drawPerson('mc', 1180, 120, 1, clock.now(), { scale: 1.4, hero });
-  if (heroTab === 'stats') drawStatsTab();
+  if (heroTab === 'outfits') drawOutfits();
+  else if (heroTab === 'stats') drawStatsTab();
   else if (heroTab === 'weapons') drawWeaponTab();
   else if (heroTab === 'echoes') drawEchoTab();
   else if (heroTab === 'armor') gearGrid(Object.keys(HARMOR), id => hero.armor === id, id => { hero.armor = id; }, id => HARMOR[id].tier === 0 ? HERO.buyArmor : 0,

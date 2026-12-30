@@ -143,8 +143,9 @@ function warnNext() {
   const seen = state.warned || (state.warned = {});
   for (const q of state.queue) {
     if (q.t > state.waveT + NUM.spawn.warn) break;
-    if (q.kind === 'villager' || seen[q.kind] === state.wave) continue;
-    const first = seen[q.kind] == null; seen[q.kind] = state.wave;
+    const at = q.kind + '@' + q.ri;
+    if (q.kind === 'villager' || seen[at] === state.wave) continue;
+    const first = seen[q.kind] == null; seen[at] = state.wave; seen[q.kind] = state.wave;
     const p = M.roads[q.ri][0];
     fx({ type: 'text', x: Math.max(90, Math.min(1040, p[0] + 70)), y: Math.max(TOP + 40, Math.min(BOTTOM - 30, p[1] - 30)), s: T.sign[q.kind], c: '#ffd7a0', t: 2.2 });
     if (first) { sfx.windup(); say(T.foe_tip(ENEMY[q.kind].name, T.tip[q.kind]), 6); }

@@ -3,7 +3,8 @@
 const FACTION_LINES = {
   road: ['A notice nailed to the gate: "Exploring broke the world. Stay home. The Order of Stillness."'],
   halfspan: ['Prior Anselm, very gently: "I burn maps so that no one else dies looking. Give me yours?"'],
-  greyback: ['Marshal Isolde of the Crownless: "Voss. You left a crown on the floor. I picked it up."'],
+  greyback: ['Riders in grey stop at the edge of the burned field. The woman in front knows Voss by sight.', 'They are the Crownless: an army that lost its king and never went home. Voss used to command it.',
+    'Marshal Isolde of the Crownless: "Voss. You left a crown on the floor. I picked it up."', 'Voss: "Then carry it. I am done spending people, Isolde."', 'Marshal Isolde of the Crownless: "Your men still ask for you. Think about that."'],
   wolf: ['Soldiers of the Crownless help you bar the gate. They ask a lot about the mountain.'],
   hanamori: ['Grey robes and Crownless soldiers share one fire. They are working together.'],
   warden: ['Anselm reads the stone twice. "Nature did this? No. You did this. All of you who would not stay."'],

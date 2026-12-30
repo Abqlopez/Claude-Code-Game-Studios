@@ -6,7 +6,7 @@ const CAMP_SPOTS = [ // [id, name, x, y of the feet]
 ];
 const traderHere = () => (camp.won + (camp.hunts || 0)) % 3 === 2; // every third win, until the next one
 const spotsNow = () => CAMP_SPOTS.filter(s => s[0] !== 'trader' || traderHere());
-const rawAct = () => ({ smith: () => openHero('campfire'), journal: () => { scene = 'journal'; }, quests: () => { scene = 'quests'; }, map: () => { scene = 'route'; }, trader: () => { if (traderHere()) scene = 'trader'; },
+let rawAct = () => ({ smith: () => openHero('campfire'), journal: () => { scene = 'journal'; }, quests: () => { scene = 'quests'; }, map: () => { scene = 'route'; }, trader: () => { if (traderHere()) scene = 'trader'; },
   cordelia: () => { cordeliaLine = CORDELIA_LINES[camp.won % CORDELIA_LINES.length]; scene = 'cordelia'; }, fire: () => { fitSquad(); scene = 'campsquad'; }, leaders: openCompany });
 // after the tour, everything else is explained the first time it is clicked
 function spotAct() {
@@ -48,10 +48,10 @@ const TOUR_HELLO = [
 ];
 const TOUR = {
   leaders: ['Idris: "Now, you have already met Voss. He\'s a martial leader."', 'Idris: "There are five classes: Martial, Ranger, Arcane, Wildborn and Engineer. In time you can find leaders for every one."',
-    'Idris: "Each leader brings two followers of their own. No leader, no followers."', 'Idris: "You can bring one leader of each class. You start with room for one, and beating great beasts makes more room."',
+    'Idris: "Each leader brings two followers of their own. No leader, no followers."', 'Idris: "You can bring one leader of each class, all five if you have them."',
     'Idris: "Click them here to talk. They remember how you treat them. Trust them and let them trust each other."', 'Voss: "I trust nobody who talks this much."'],
   smith: ['Idris: "You know Magnolia Hearthwright."', 'Magnolia: "The Order burned my forge for mending explorers\' gear. So I picked up my anvil and followed you, fool."',
-    'Idris: "Fight with a weapon until its bar fills, and she can make it stronger."', 'Magnolia: "Your stat points, armor and charms too. Come see me. And wipe your boots."'],
+    'Idris: "Fight with a weapon until its bar fills, and she can make it stronger."', 'Magnolia: "Armor and charms too. Stat points and clothes are your business, in your tent. Wipe your boots."'],
   cordelia: ['Idris: "This is Cordelia Embermantle."', 'Cordelia: "Hello, love. You look cold."', 'Idris: "She has no lesson for you and nothing to sell. She doesn\'t fight."',
     'Cordelia: "When it gets heavy, come and sit. I\'ll hold you a while. That\'s all."', 'Idris: "Do not skip her. I did, once, for about forty years."'],
   fire: ['Idris: "The fire. Here you pick who walks with you into the next battle."', 'Idris: "Choose for the road ahead, not for who you like best. You\'ll want to do the second."'],

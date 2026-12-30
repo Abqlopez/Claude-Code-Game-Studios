@@ -74,6 +74,7 @@ function trySelectOrPlace(x, y) {
   for (let i = 0; i < abils().length; i++) if (inR(abilRect(i), x, y)) { useAbility(i); return; }
   if (state.mode !== 'journey' && !usingSquad() && inR(SHELF_RECT, x, y)) { toggleShelf(); return; }
   if (tabClick(x, y)) return;
+  if (state.selected && inR(layoutSide(state.selected), x, y)) { panelClick(x, y); return; }
   if (y < TOP && x > 1090 && x < 1215) { if (y < 27) state.speed = state.speed % 3 + 1; else state.auto = !state.auto; return; }
   if (y <= BOTTOM && twistClick(x, y)) return;
   if (y <= BOTTOM && ruinClick(x, y)) return;

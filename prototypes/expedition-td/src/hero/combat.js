@@ -5,6 +5,7 @@ function heroStats(u) {
   const grows = k => (W0.grows[k] || 0) * lv;
   // bonuses from armor, accessories and keepsakes are added together first
   let dmg = 0, rate = 0, range = 0, hp = 0;
+  if (u.high) range += tune.high_ground_range;
   if (wears('fang')) dmg += 0.08; if (wears('quickstep')) rate += 0.07; if (wears('falconer')) range += 0.06; if (wears('heartwood')) hp += 0.15;
   if (hero.armor === 'leathers') range += 0.08;
   if (['gatewarden', 'oathbreaker', 'burningking'].includes(hero.armor)) rate -= 0.1;

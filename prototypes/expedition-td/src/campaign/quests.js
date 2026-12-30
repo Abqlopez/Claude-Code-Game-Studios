@@ -30,7 +30,7 @@ let questRun = null, remnantNow = null;
 const rem = id => (camp.remnant || {})[id];
 const countRem = what => ['seasons', 'sky', 'earth', 'life'].filter(id => rem(id) === what).length;
 const questDone = k => !!(camp.quests && camp.quests[k]);
-const questReady = k => !!(QUESTS[k] && camp.joined.includes(k) && !company.gone[k] && !unavailable(k) && !questDone(k) && !camp.done.climb && ((camp.fought || {})[k] || 0) >= QUEST_RULE.battles && (k !== 'wilhelmina' || camp.done.warden));
+let questReady = k => !!(QUESTS[k] && camp.joined.includes(k) && !company.gone[k] && !unavailable(k) && !questDone(k) && !camp.done.climb && ((camp.fought || {})[k] || 0) >= QUEST_RULE.battles && (k !== 'wilhelmina' || camp.done.warden));
 const questList = () => Object.keys(QUESTS).filter(questReady);
 const keepsakeOf = k => Object.entries(KEEPSAKES).find(([, v]) => v[2] === KINDS[k].name || v[2] === KINDS[k].short);
 function startQuest(k) {

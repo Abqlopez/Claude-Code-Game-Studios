@@ -49,22 +49,24 @@ function drawHUD() {
   text(T.echo_lv(echoLevel()), SKILL_RECT.x + SKILL_RECT.w / 2, SKILL_RECT.y + 63, 11, '#9ee7ff');
   const u = state.selected;
   if (u) {
-    const st = stats(u);
-    text(KINDS[u.kind].short + (u.high ? T.hill : ''), 796, BOTTOM + 20, 14, '#fff4d8', 'left', true);
-    text(T.hp(Math.ceil(u.hp), Math.round(st.maxhp)), 796, BOTTOM + 40, 13, '#c9b48a', 'left');
+    const P = layoutSide(u), X = P.x + 14, st = stats(u);
+    panelBox(P, true, false);
+    text(KINDS[u.kind].short + (u.high ? T.hill : ''), X, P.y + 26, 20, '#fff4d8', 'left', true);
+    text(T.hp(Math.ceil(u.hp), Math.round(st.maxhp)), X, P.y + 54, 13, '#c9b48a', 'left');
     const line3 = CREW[u.kind] ? T.crew_job(st) : u.kind === 'houndmaster' ? T.hounds(state.units.filter(h => h.pet === u.id).length) : u.kind === 'support' ? T.heal_n(st.heal) : isSupport(u.kind) ? T.support_job[u.kind] : u.kind === 'merchant' ? `+${Math.round(st.income)} / ${tune.merchant_tick}s` : T.dmg_n(st.dmg.toFixed(1));
-    text(line3, 796, BOTTOM + 58, 13, '#c9b48a', 'left');
+    text(line3, X, P.y + 76, 13, '#c9b48a', 'left');
     const dt1 = dtypeOf(u);
-    if (dt1 && u.kind !== 'support' && !isSupport(u.kind)) { ctx.font = `13px ${FONT}`; text(DTYPES[dt1].name, 796 + ctx.measureText(line3).width + 10, BOTTOM + 58, 13, DTYPES[dt1].c, 'left', true); }
-    if ((u.bonds || []).length) text(u.bonds.map(b => b.name).join(', '), 796, BOTTOM + 76, 13, '#ffd75a', 'left');
-    else if (isSupport(u.kind)) text(leaderFor(u) ? T.class_buff : T.no_leader_aura, 796, BOTTOM + 76, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
-    else if (isFollower(u.kind)) text(leaderFor(u) ? T.class_aura[KINDS[u.kind].cls] : T.no_leader_aura, 796, BOTTOM + 76, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
-    else if (isLeader(u.kind)) text(T.leader((u.kind === 'ryo' && u.c >= 4) || u.kind === 'hask' || u.kind === 'cassia' || (CREW[u.kind] && stats(u).air) ? T.hits_flyers : T.ground), 796, BOTTOM + 76, 13, '#ffd75a', 'left');
-    if (u.kind === 'cassia' && u.c >= 1) text(T.bounty_gold_this_wave(state.bountyPaid, tune.bounty_cap, u.c >= 5 ? T.most_wanted_collected(u.collected || 0) : ''), 892, BOTTOM - 14, 14, '#ffd75a', 'left', true);
+    if (dt1 && u.kind !== 'support' && !isSupport(u.kind)) { ctx.font = `13px ${FONT}`; text(DTYPES[dt1].name, X, P.y + 98, 13, DTYPES[dt1].c, 'left', true); }
+    if ((u.bonds || []).length) text(u.bonds.map(b => b.name).join(', '), X, P.y + 120, 13, '#ffd75a', 'left');
+    else if (isSupport(u.kind)) text(leaderFor(u) ? T.class_buff : T.no_leader_aura, X, P.y + 120, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
+    else if (isFollower(u.kind)) text(leaderFor(u) ? T.class_aura[KINDS[u.kind].cls] : T.no_leader_aura, X, P.y + 120, 13, leaderFor(u) ? '#ffd75a' : '#a89880', 'left');
+    else if (isLeader(u.kind)) text(T.leader((u.kind === 'ryo' && u.c >= 4) || u.kind === 'hask' || u.kind === 'cassia' || (CREW[u.kind] && stats(u).air) ? T.hits_flyers : T.ground), X, P.y + 120, 13, '#ffd75a', 'left');
+    if (u.kind === 'cassia' && u.c >= 1) text(T.bounty_gold_this_wave(state.bountyPaid, tune.bounty_cap, u.c >= 5 ? T.most_wanted_collected(u.collected || 0) : ''), X, P.y + 144, 12, '#ffd75a', 'left', true);
     if (u.kind === 'mc') {
       const can = state.phase === 'build';
-      text(`${HWEAPONS[hero.weapon].name} · ${HARMOR[hero.armor].name}`, UP_RECT[0].x + 4, UP_RECT[0].y + 30, 13, '#9ee7ff', 'left', true);
-      text(T.hero_gear, UP_RECT[0].x + 4, UP_RECT[0].y + 52, 13, '#a89880', 'left');
+      text(HWEAPONS[hero.weapon].name, X, P.y + 180, 15, '#9ee7ff', 'left', true);
+      text(HARMOR[hero.armor].name, X, P.y + 204, 15, '#9ee7ff', 'left', true);
+      text(T.hero_gear, X, P.y + 232, 13, '#a89880', 'left');
     } else if (isLeader(u.kind)) {
       for (let p = 0; p < 3; p++) {
         const r = UP3_RECT[p], tier = tierOf(u, p), ok = canUpLeader(u, p), c = tier < 5 ? upPrice(u, tier) : 0;
@@ -75,8 +77,7 @@ function drawHUD() {
         else text(capReason(u, p), r.x + 7, r.y + 52, 11, '#a89880', 'left');
       }
       panelBox(SELL_RECT, true, false);
-      text(T.x_sell, SELL_RECT.x + 36, SELL_RECT.y + 24, 14, '#fff4d8', 'center', true);
-      text(`+${Math.floor(u.spent * tune.sell_refund)}`, SELL_RECT.x + 36, SELL_RECT.y + 50, 14, '#ffd75a');
+      text(`${T.x_sell}  +${Math.floor(u.spent * tune.sell_refund)}`, SELL_RECT.x + SELL_RECT.w / 2, SELL_RECT.y + 27, 14, '#ffd75a', 'center', true);
     } else {
       for (let p = 0; p < 2; p++) {
         const r = UP_RECT[p], tier = p === 0 ? u.a : u.b, ok = canUp(u, p), c = tier < 4 ? upPrice(u, tier) : 0;
@@ -86,9 +87,11 @@ function drawHUD() {
         else text(capReason(u, p), r.x + 10, r.y + 46, 13, '#a89880', 'left');
       }
       panelBox(SELL_RECT, true, false);
-      text(T.x_sell, SELL_RECT.x + 36, SELL_RECT.y + 24, 14, '#fff4d8', 'center', true);
-      text(`+${Math.floor(u.spent * tune.sell_refund)}`, SELL_RECT.x + 36, SELL_RECT.y + 50, 14, '#ffd75a');
+      text(`${T.x_sell}  +${Math.floor(u.spent * tune.sell_refund)}`, SELL_RECT.x + SELL_RECT.w / 2, SELL_RECT.y + 27, 14, '#ffd75a', 'center', true);
     }
+    panelBox(AIM_RECT, true, false);
+    text('Target (T)', AIM_RECT.x + AIM_RECT.w / 2, AIM_RECT.y + 17, 12, '#c9b48a');
+    text(AIMS.find(a => a[0] === (u.aim || ''))[1], AIM_RECT.x + AIM_RECT.w / 2, AIM_RECT.y + 35, 14, '#fff4d8', 'center', true);
   } else text(T.click_a_person_to_see, 900, BOTTOM + 44, 14, '#a89880', 'left');
   if (usingSquad()) drawTabs();
   else if (state.mode !== 'journey' && !camp) { panelBox(SHELF_RECT, true, supportShelf); text(supportShelf ? T.back_to_squad : T.show_supports, SHELF_RECT.x + SHELF_RECT.w / 2, SHELF_RECT.y + 12, 13, '#fff4d8', 'center', true); }

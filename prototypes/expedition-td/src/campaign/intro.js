@@ -2,7 +2,7 @@
 // ---- The introduction: Idris Vell walks you through the first battle, and Voss joins before wave 5 --
 const INTRO = { stop: 'road', wave: 4, gold: 800 };
 // who can talk in a cut scene: the name in front of a line, and who to draw (no name: the narrator)
-const VOICES = { You: null, Tamsin: null, Magnolia: null, Cordelia: null, Idris: null, Voss: 'vanguard', Hask: 'hask', Morwenna: 'morwenna', Brynja: 'brynja', Lucian: 'lucian', Kestrane: 'kestrane', Wilhelmina: 'wilhelmina', 'Prior Anselm': '#8a8a92', 'Marshal Isolde': '#7a2a2a' };
+const VOICES = { You: null, Tamsin: null, Magnolia: null, Cordelia: null, Idris: null, Voss: 'vanguard', Ryo: 'ryo', Cassia: 'cassia', EverDean: 'everdean', Aldous: 'aldous', Octavia: 'octavia', Rosalind: 'rosalind', Ottoline: 'ottoline', Osric: 'osric', Hask: 'hask', Morwenna: 'morwenna', Brynja: 'brynja', Lucian: 'lucian', Kestrane: 'kestrane', Wilhelmina: 'wilhelmina', 'Prior Anselm': '#8a8a92', 'Marshal Isolde': '#7a2a2a' };
 const SPOT = { x: 860, y: 590 };
 const INTRO_HELLO = [
   'Idris: "There is your gate, and there they come. If it falls, we\'re done."',
@@ -24,6 +24,7 @@ const INTRO_LINES = [
   'Idris: "Still hiding behind a fence, Commander?"',
   'Voss: "Don\'t call me that." He looks at you. "Recruit. You\'re holding it wrong."',
   'Voss: "I watched four waves. You didn\'t run. That\'s the part I can\'t teach."',
+  'Voss: "I walked out on an army because I was tired of spending people. I will not watch this village spend you."',
   'Voss: "Move over. ...Oh, I\'ve missed this."',
   'Idris: "He didn\'t come alone. Knights take the hits meant for others. Put one on the road."',
   'Idris: "Spearmen punch through armor, several in a line. Put them behind the Knight."',

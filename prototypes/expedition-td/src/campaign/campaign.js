@@ -22,7 +22,7 @@ function enterCamp(fresh) {
 }
 function leaveCamp() { if (camp) { saveCamp(); company = skirmishCompany; classPick = skirmishPick; camp = null; campStop = null; } scene = 'title'; }
 const stopById = id => STOPS.find(s => s.id === id);
-const cp_slots = () => 1 + ['greyback', 'wolf', 'lighthouse', 'warden'].filter(id => camp.done[id]).length;
+const cp_slots = () => CLASS_ORDER.length; // one of each class; no other limit
 const regionDone = r => STOPS.some(s => s.region === r && s.boss && camp.done[s.id]);
 const mainOrder = () => STOPS.filter(s => !s.side);
 const nextMain = () => mainOrder().find(s => !camp.done[s.id]);
@@ -86,8 +86,7 @@ function campaignEnd(won) { // called once when a campaign battle is over
       const ok = (!s.cond || s.cond(ctx)) && (!s.potion || camp.potions > 0) && (!s.amulet || camp.amulet);
       if (ok) { if (s.potion) camp.potions--; addLeader(s.join); lines.push(T.joins(KINDS[s.join].short)); } else lines.push(T.quest_failed(KINDS[s.join].short, s.quest));
     }
-    if (first && !s.side) lines.push(T.hero_points(1, gainPoints(1)));
-    if (first && s.boss) lines.push(T.slots_now(cp_slots()));
+    if (first) { const n = grantPoints(s.side ? 1 : 3); lines.push(n + ' stat point' + (n > 1 ? 's' : '') + ' to spend in your tent.'); }
     if (first) camp.journal.push(s.name + ': ' + (s.lines || [''])[(s.lines || ['']).length - 1]);
   } else {
     const drop = Math.floor(camp.crowns * 0.2);
@@ -101,4 +100,4 @@ companyEnd = (orig => won => { orig(won); if (camp && state.stop) campaignEnd(wo
 companyTick = (orig => dt => { orig(dt); if (state.lantern) for (const e of state.enemies) e.revealT = Math.max(e.revealT || 0, state.t + 0.5); if (state.stop) { const s = stopById(state.stop), tip = s && s.teach && state.phase === 'wave' && state.waveT < 0.1 && TIPS[s.teach][state.wave - 1]; if (tip) say(tip, 4); } })(companyTick);
 resumeBattle = (orig => () => { const ok = orig(); if (ok && state.stop && camp) { const s = stopById(state.stop); state.waves = stopWaves(s, MAPS.find(m => m.id === s.map)); campStop = s.id; } return ok; })(resumeBattle);
 function hunt(r) { const boss = STOPS.find(s => s.region === r && s.boss); campStop = null; fitSquad(); testSquad = SQUAD; shopTab = pickedClasses()[0] || 'martial'; startMap(MAPS.findIndex(m => m.id === boss.map)); state.waves = state.waves.slice(0, 15); state.huntRegion = r; scene = 'play'; }
-companyEnd = (orig => won => { orig(won); if (camp && state.huntRegion && !state.paid) { state.paid = true; if (won) { const pay = 30 + state.huntRegion * 10; camp.hunts = (camp.hunts || 0) + 1; camp.crowns += pay; fillWeapon(state.kills); campNote = [T.hunt_won(pay), T.hero_points(1, gainPoints(1))]; saveHero(); saveCamp(); } else campNote = [T.hunt_lost]; } })(companyEnd);
+companyEnd = (orig => won => { orig(won); if (camp && state.huntRegion && !state.paid) { state.paid = true; if (won) { const pay = 30 + state.huntRegion * 10; camp.hunts = (camp.hunts || 0) + 1; camp.crowns += pay; fillWeapon(state.kills); campNote = [T.hunt_won(pay), grantPoints(1) + ' stat point to spend.']; saveHero(); saveCamp(); } else campNote = [T.hunt_lost]; } })(companyEnd);

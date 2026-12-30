@@ -85,7 +85,7 @@ function drawTwist() {
   ctx.save();
   for (const b of M.blocks) { ctx.fillStyle = '#2f4a34'; ctx.fillRect(b.x - b.r, b.y - b.r * 1.6, b.r * 2, b.r * 1.8); ctx.fillStyle = '#44624a'; ctx.fillRect(b.x - b.r, b.y - b.r * 1.9, b.r * 2, b.r * 0.4); }
   if (M.patches) pts(M.patches).forEach((p, i) => { oval(p, 46, T_.ash[i] ? '#4a4640' : T_.burning.includes(i) ? '#e8702a' : '#e2c04a'); if (T_.burning.includes(i)) text(T.fire, p.x, p.y, 11, '#fff', 'center', true); });
-  pts(M.fires).forEach(f => { oval(f, TWIST_N.warm, 'rgba(255,150,60,0.16)'); dot(f, '#ff9a3a', T.campfire_word); });
+  pts(M.fires).forEach(f => { oval(f, TWIST_N.warm, 'rgba(255,150,60,0.16)'); dot(f, '#ff9a3a', 'Warm spot'); });
   pts(M.lamps).forEach((l, i) => { if (!T_.out[i]) oval(l, TWIST_N.lamp, 'rgba(255,230,140,0.13)'); dot(l, T_.out[i] ? '#555' : '#ffe98a', T.lamp_word); });
   pts(M.shelters).forEach(s => { ctx.fillStyle = '#777b84'; ctx.fillRect(s.x - 30, s.y - 26, 60, 26); });
   if (M.spring) { const p = pts([M.spring])[0]; oval(p, TWIST_N.spring, 'rgba(90,200,220,0.2)', '#8fe0f0'); oval(p, 26, '#4fa8c8'); }
@@ -97,7 +97,9 @@ function drawTwist() {
   if (M.twist === 'freeze') pts(M.circles).forEach((p, i) => oval(p, TWIST_N.circle, T_.lit === i ? 'rgba(120,180,255,0.35)' : null, T_.lit === i ? '#ff3a2a' : '#b8c8e0'));
   if (M.twist === 'solstice') { ctx.fillStyle = 'rgba(235,245,255,0.28)'; ctx.fillRect(0, gy(4.5), W, BOTTOM - gy(4.5)); }
   if (M.twist === 'fog') { ctx.fillStyle = 'rgba(200,210,215,0.14)'; ctx.fillRect(0, TOP, W, BOTTOM - TOP); }
-  if (snowing() || gusting()) { ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(0, TOP, W, BOTTOM - TOP); text(snowing() ? T.snowstorm : T.gust, W / 2, TOP + 24, 16, '#203040', 'center', true); }
+  if (snowing() || gusting()) { ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(0, TOP, W, BOTTOM - TOP); text(snowing() ? 'SNOWSTORM: range is 25% shorter. People inside a campfire circle stay warm.' : T.gust, W / 2, TOP + 24, 16, '#203040', 'center', true); }
+  if (snowing()) for (const u of state.units) if (!pts(M.fires).some(f => twNear(u, f, TWIST_N.warm))) text('cold', u.x, u.y - 68, 13, '#d8f0ff', 'center', true);
+  if (M.twist === 'snow' && state.phase === 'build' && (state.wave + 1) % TWIST_N.snowEvery === 0) text('A snowstorm comes with the next wave. Stand by the fires.', W / 2, TOP + 56, 16, '#eaf6ff', 'center', true);
   ctx.restore();
 }
 killEnemy = (orig => e => { // Shipwreck Row: what dies on glowing coral gets up once

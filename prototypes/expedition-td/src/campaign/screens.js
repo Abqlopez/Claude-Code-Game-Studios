@@ -46,8 +46,8 @@ function drawCampfire() {
   const act = spotAct();
   for (const [id, , x, y] of spotsNow()) buttons.push({ x: x - 70, y: y - 80, w: 140, h: 115, act: act[id] }); // click the thing itself
   const spots = [[T.spot_smith, act.smith], [T.spot_fire, act.fire], [T.spot_leaders, act.leaders], [traderHere() ? T.spot_trader : T.spot_trader_away, act.trader], [T.spot_journal, act.journal],
-    [T.spot_cordelia, act.cordelia], [T.spot_quests(questList().length), act.quests], [T.spot_map, act.map]];
-  spots.forEach(([s, f], i) => btn(22 + i * 155, 556, 150, 54, s, f, { hot: i === 7, off: s === T.spot_trader_away }));
+    [T.spot_cordelia, act.cordelia], [T.spot_quests(questList().length), act.quests], ['Your tent', act.tent], [T.spot_map, act.map]];
+  spots.forEach(([s, f], i) => btn(14 + i * 140, 556, 134, 54, s, f, { hot: i === 8, off: s === T.spot_trader_away }));
 }
 function drawCampSquad() {
   buttons = []; clear('#241d14');

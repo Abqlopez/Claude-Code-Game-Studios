@@ -223,3 +223,15 @@
 - Saving: the prologue resumes where you left it; a battle saves every 2 seconds while you build and when the page closes; Continue drops you back into the battle. Quitting during Voss's arrival replays it instead of losing him.
 - Settings: Export saves / Import saves to carry slots to a new version. A warning shows if the viewer cannot save.
 - Mid-wave quits still restart that wave.
+
+## v47
+Fixes from the first full playtest. New code: `src/campaign/playtest.js`; test: `tools/stage11-test.js`.
+- Economy: start gold 650 to 500, wave bonus lower, campaign kill gold x0.7, followers cost x1.6, follower upgrades x0.8 of list (was x0.5).
+- Knight Champion line: holds 3 (was 4), less range and damage, knockback 12 (was 30).
+- Upgrade tier cap by region: 2, 3, 4, then 5. Hero battle level cap 8 in region 1.
+- Bugs: stat points were paid as 1 experience each; hero got no high-ground range; only one side of a split group was announced.
+- Stat points: 3 per new main stop, 1 per side stop or hunt, and paid back for stops already won.
+- Leader quests are three battles (6, 9, 12 waves) with a regular battle with that leader between.
+- No leader slot limit (still one per class). Join scenes for every leader (draft lines). Target button (T). Unit side bar.
+- Your tent (stats, outfits, cloak, helmet). Weapon, armor and charm shop shows numbers, class and needs.
+- Region 1 Greyback has 55% HP. Elites break free after 7 s. Snow is explained and warned.

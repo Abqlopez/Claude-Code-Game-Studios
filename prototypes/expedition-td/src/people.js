@@ -16,7 +16,7 @@ function canUp(u, p) { // 2 paths x 4 tiers: tier 4 in one, only tier 2 in the o
   const next = (p === 0 ? u.a : u.b) + 1, other = p === 0 ? u.b : u.a;
   return next <= NUM.canUp.next_limit && !(next > NUM.canUp.next_limit_2 && other > NUM.canUp.other_limit);
 }
-const capReason = (u, p) => isLeader(u.kind) ? (tierOf(u, p) >= NUM.capReason.tierOf_limit ? T.maxed : [u.a, u.b, u.c || 0].filter((v, i) => i !== p && v > 0).length >= NUM.capReason.length_limit ? T.two_paths_max : T.tier_3_elsewhere)
+let capReason = (u, p) => isLeader(u.kind) ? (tierOf(u, p) >= NUM.capReason.tierOf_limit ? T.maxed : [u.a, u.b, u.c || 0].filter((v, i) => i !== p && v > 0).length >= NUM.capReason.length_limit ? T.two_paths_max : T.tier_3_elsewhere)
   : (p === 0 ? u.a : u.b) >= NUM.capReason._limit ? T.maxed : T.locked_other_path;
 
 function inspireMul(u) {

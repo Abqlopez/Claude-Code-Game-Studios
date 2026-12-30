@@ -76,6 +76,7 @@ function simUnits(dt) {
     const inRange = enemiesInRange(u, st.range, st.air);
     const foes = MELEE.has(u.kind) ? inRange : inRange.filter(e => isAir(e) || hasLos(u, e.x, aimY(e)));
     for (const e of state.enemies) if (e.blockedBy === u && e.hp > 0 && !hidden(e) && !foes.includes(e)) foes.push(e); // always hit what you hold, hero included
+    if (u.aim) aimSort(u, foes);
     if (inRange.length && !foes.length) u.blind = true;
     if (u.kind === 'shield') {
       if (u.b >= 3 && u.abil <= 0 && foes.length) {
@@ -322,7 +323,7 @@ function simEnemies(dt) {
     }
     if (e.blockedBy) {
       const b = e.blockedBy; e.face = b.x < e.x ? -1 : 1;
-      if (e.kind === 'greyback' && (e.holdT = (e.holdT || 0) + dt) >= tune.boss_hold) { // a few seconds per guard, then it shoves through
+      if ((e.kind === 'greyback' || ENEMY[e.kind].elite) && (e.holdT = (e.holdT || 0) + dt) >= (e.kind === 'greyback' ? tune.boss_hold : 7)) { // big ones cannot be pinned for ever // a few seconds per guard, then it shoves through
         e.holdT = 0; (e.passed = e.passed || []).push(b.pet || b.id); e.blockedBy = null;
         fx({ type: 'text', x: e.x, y: e.y - 50, s: T.breaks_through, c: '#ff8a5a', t: 1 }); state.shake = 0.25; continue;
       }
