@@ -21,7 +21,7 @@ const T = {
   lantern_lit: 'The lantern is lit: Hidden enemies show themselves.', camp_won: (n, c) => n + ' is safe. +' + c + ' Crowns.', joins: n => n + ' joins the crew!', quest_failed: (n, q) => n + ' did not join. ' + q, slots_now: n => 'Leader slots: ' + n + '.',
   camp_lost: (n, c) => 'Lost at ' + n + '. You dropped ' + c + ' Crowns there. Win to take them back.', hunt_won: c => 'Hunt won. +' + c + ' Crowns.', hunt_lost: 'The Hunt got away.',
   story_next: (a, b) => a + ' / ' + b + '  ·  click to go on, Esc to skip', bear_q: 'The bear watches you. It has not moved.', bear_spare: 'Lower your weapon', bear_fight: 'Drive it off',
-  route_title: 'The Long Road', route_line: (c, j) => c + ' Crowns  ·  ' + j + ' leaders joined', region_name: [null, 'Emberwheat Vale', 'Frostroot Wilds', 'Breathing Coast', 'Testament Sands', 'Kneeling City', 'Unmoving Summit'],
+  route_title: 'The Long Road', route_line: (c, j) => c + ' Crowns  ·  ' + j + (j === 1 ? ' leader joined' : ' leaders joined'), region_name: [null, 'Emberwheat Vale', 'Frostroot Wilds', 'Breathing Coast', 'Testament Sands', 'Kneeling City', 'Unmoving Summit'],
   main_road: 'Main road', side_stops: 'Side stops', stop_line: (w, b) => w + ' waves' + (b ? '  ·  BOSS' : ''), hunt_button: 'Hunt (repeat)', to_camp: 'Campfire', camp_title: 'The Campfire',
   spot_smith: 'Smith and hero', spot_fire: 'Pick squad', spot_leaders: 'The leaders', spot_trader: 'Trader', spot_trader_away: 'Trader (away)', spot_journal: 'Journal', spot_cordelia: 'Cordelia', spot_map: 'The map', camp_squad: () => 'Who walks with you? (one leader per class)',
   trader_title: c => 'Trader  ·  ' + c + ' Crowns', buy_potion: n => 'Health potion (you have ' + n + ')', buy_lantern: n => 'Lantern (you have ' + n + ')', buy_amulet: 'Old amulet', have_amulet: 'You have the amulet', price: c => c + ' Crowns', journal_empty: 'No pages yet.', get_up: 'Press any button to get up.',
@@ -319,7 +319,7 @@ const CONTROLS = [
   'Mouse: aim and click    1-6: pick a person    Click or Enter: place    Arrows: move the cursor',
   'Click a person: U / I / O upgrade a path, X sell    Click off, Esc or right-click: cancel',
   'Q or W: the hero\'s Echo (aims at the cursor)    Hero build: "Your hero" here, or H on the journey road',
-  'Space: next wave    F: speed    P: pause    M: mute',
+  'Space: next wave    T: change who they aim at    F: speed    P: pause    M: mute',
 ];
 Object.assign(T, { battle_one: 'battle' });
 Object.assign(T, { holds: n => `${n} holds!`, hounds: n => `${n} hound(s)`, heal_n: n => `heal ${n}`, dmg_n: n => `dmg ${n}`, fell_at: n => `${n} fell.`, n_battles: n => `${n} battles` });

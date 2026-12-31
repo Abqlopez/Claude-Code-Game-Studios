@@ -5,7 +5,7 @@ function btn(x, y, w, h, label, act, o = {}) { // drawn now, clickable until the
   panelBox({ x, y, w, h }, !o.off, !!o.hot);
   text(label, x + w / 2, y + h / 2 + (o.sub ? -5 : 5), o.size || 14, o.off ? '#8a7a62' : o.hot ? '#ffe2a0' : '#fff4d8', 'center', true);
   if (o.sub) text(o.sub, x + w / 2, y + h / 2 + 13, 11, '#c9b48a');
-  buttons.push({ x, y, w, h, act });
+  buttons.push({ x, y, w, h, act: o.off ? () => sfx.deny() : act }); // greyed out means it does nothing
 }
 function clickButtons() { while (clicks.length) { const c = clicks.shift(), b = buttons.find(b => inR(b, c.x, c.y)); if (b) { b.act(); sfx.place(); } } }
 function openCreate() { draft = newHero('martial', 'wayfarer', ''); draft.name = T.default_name; scene = 'create'; }

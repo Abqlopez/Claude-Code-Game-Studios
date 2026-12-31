@@ -8,12 +8,12 @@ run(`function fresh() { startMap(0); state.placing = null; state.phase = 'wave';
   function mk(k, d = 200) { const e = spawn(k, 0); e.mode = ENEMY[k].flying ? 'fly' : 'walk'; e.d = d; const p = posAt(M.roadPaths[0], d); e.x = p.x; e.y = p.y; return e; }
   function steps(s) { for (let i = 0; i < s * 60; i++) simEnemies(1 / 60); }`);
 const kinds = run(`Object.keys(ENEMY).filter(k => !ENEMY[k].small)`);
-check('32 enemies, got ' + kinds.length, kinds.length === 32);
-check('every enemy has a sign, a tip and numbers', run(`Object.keys(ENEMY).every(k => T.sign[k] && T.tip[k] && ENEMY[k].hp > 0 && ENEMY[k].gate > 0)`));
+check('40 enemies, got ' + kinds.length, kinds.length === 40);
+check('every enemy has a sign, a tip and numbers', run(`Object.keys(ENEMY).every(k => T.sign[k] && T.tip[k] && ENEMY[k].hp > 0 && (ENEMY[k].gate > 0 || ENEMY[k].decoy))`));
 for (const k of kinds) {
   try { // a full squad against it, from the test-menu path to its death or the gate
     run(`testSquad = 4; fresh(); bot.on = true; for (let i = 0; i < 40; i++) botStep(), bot.wait = 0; state.phase = 'wave'; state.queue = []; mk('${k}', 0);`);
-    run(`for (let i = 0; i < 60 * 90 && state.phase === 'wave'; i++) { bot.wait = 99; simStep(1 / 60); if (i % 20 === 0) drawWorld(); }`);
+    run(`for (let i = 0; i < 60 * 200 && state.phase === 'wave'; i++) { bot.wait = 99; simStep(1 / 60); if (i % 20 === 0) drawWorld(); }`);
     check(k + ' ends', run(`state.phase !== 'wave' || !state.enemies.length`));
   } catch (err) { check(k + ': ' + err.message, false); }
 }

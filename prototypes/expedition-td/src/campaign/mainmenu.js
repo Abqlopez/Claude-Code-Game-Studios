@@ -120,6 +120,7 @@ function pickSlot(n) {
   if (slotAsk !== 'new' + n) { slotAsk = 'new' + n; return; }
   newGame(n);
 }
+let askedAt = 0; // a double tap is not a yes
 function drawSlots() {
   buttons = []; duskSky(); ctx.fillStyle = 'rgba(20,14,8,0.55)'; ctx.fillRect(0, 0, W, H);
   text(slotMode === 'load' ? 'Load game' : 'Every slot is full. Which one do you replace?', W / 2, 80, 32, '#ffe2a0', 'center', true);
@@ -131,8 +132,8 @@ function drawSlots() {
     text(`Slot ${n}  ·  ${slotLine(s)}`, 400, y + 32, 20, '#fff4d8', 'left', true);
     if (s.hero) text(`Level ${s.hero.level} ${CLASSES[s.hero.cls].name}  ·  ${Object.keys(s.camp.done).length} of ${STOPS.length} places  ·  ${s.camp.crowns} Crowns`, 400, y + 66, 16, '#c9b48a', 'left');
     text(ago(s.saved), 400, y + 96, 14, '#9a8a6a', 'left');
-    btn(850, y + 18, 150, 46, slotMode === 'load' ? 'Load' : slotAsk === 'new' + n ? 'Sure? Erases it' : 'Replace', () => pickSlot(n), { hot: true });
-    btn(850, y + 76, 150, 36, slotAsk === 'del' + n ? 'Sure? Delete' : 'Delete', () => { if (slotAsk !== 'del' + n) { slotAsk = 'del' + n; return; } slotAsk = null; const c = readCamp(); if (c && c.slot === n) keep(CAMP_KEY, null); keep(SLOT_KEY(n), null); });
+    btn(850, y + 18, 150, 46, slotMode === 'load' ? 'Load' : slotAsk === 'new' + n ? 'Sure? Erases it' : 'Replace', () => { if (slotMode !== 'load') { if (slotAsk !== 'new' + n) askedAt = Date.now(); else if (Date.now() - askedAt < 700) return; } pickSlot(n); }, { hot: true });
+    btn(850, y + 76, 150, 36, slotAsk === 'del' + n ? 'Sure? Delete' : 'Delete', () => { if (slotAsk !== 'del' + n) { slotAsk = 'del' + n; askedAt = Date.now(); return; } if (Date.now() - askedAt < 700) return; slotAsk = null; const c = readCamp(); if (c && c.slot === n) keep(CAMP_KEY, null); keep(SLOT_KEY(n), null); });
   });
   btn(1060, 640, 180, 46, 'Back', () => { scene = 'title'; });
 }

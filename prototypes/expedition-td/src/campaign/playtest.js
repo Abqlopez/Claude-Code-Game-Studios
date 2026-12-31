@@ -116,7 +116,7 @@ function shopList(ids, info) {
   text(it.name, X, 168, 24, '#ffe2a0', 'left', true);
   text(it.who, X, 196, 15, '#9ee7ff', 'left');
   it.lines.forEach((l, i) => wrapText(l, X, 232 + i * 44, 450, 16, '#f2ead2'));
-  it.actions.forEach(([label, act, off], i) => btn(X, 500 + i * 52, 450, 46, label, act, { off, hot: !off }));
+  it.actions.forEach(([label, act, off], i) => btn(X, 500 + i * 52, 450, 46, label, off ? () => sfx.deny() : act, { off, hot: !off }));
 }
 const buyLine = (id, price) => [`Buy for ${price} (you have ${wallet()})`, () => buyItem(id, price), wallet() < price];
 drawWeaponTab = () => shopList(Object.keys(HWEAPONS), id => {

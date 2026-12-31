@@ -235,3 +235,11 @@ Fixes from the first full playtest. New code: `src/campaign/playtest.js`; test: 
 - No leader slot limit (still one per class). Join scenes for every leader (draft lines). Target button (T). Unit side bar.
 - Your tent (stats, outfits, cloak, helmet). Weapon, armor and charm shop shows numbers, class and needs.
 - Region 1 Greyback has 55% HP. Elites break free after 7 s. Snow is explained and warned.
+
+## v48
+Found by the new four-player test (`tools/persona-test.js speed|quit|cheat|kid`) and a full test run.
+- Hunts no longer give stat points (they could be repeated for ever).
+- Greyed-out buttons did their thing anyway: equipping weapons without the stats, playing locked endings, starting Free Play early.
+- Deleting or replacing a save ignores a second tap inside 0.7 s.
+- Controls list shows T. "1 leader joined".
+- Stage 2 test brought up to date (40 enemies, decoy has no gate damage, longer boss window).
